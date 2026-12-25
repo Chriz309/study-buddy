@@ -10,6 +10,7 @@ const wardrobe = require('../shared/wardrobe');
 const fs = require('fs');
 const geo = require('../shared/geometry');
 const watchdog = require('./watchdog');
+const launch = require('./launch');               // pure: which launches may open the Shop & Settings window (never the start-up one)
 const wake = require('./wake');                   // pure: when a wake signal should rebuild the windows
 const pacing = require('./pacing');
 const economy_ = require('./economy');           // idle-points maths (pure): rate, clock-safe tick, wake detection
@@ -96,8 +97,15 @@ function checkGraphicsOnce() {
   app.relaunch(); app.exit(0);
 }
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
-app.on('second-instance', () => { bringBuddyBack(); openSettings(); });
+const startedAt = Date.now();
+const uptime = () => Date.now() - startedAt;
+// The losing copy stops HERE. app.quit() alone let it carry on through 'ready': it loaded the save, showed a second buddy for a moment and wrote the save back over the running copy's.
+if (!app.requestSingleInstanceLock()) { app.exit(0); return; }
+app.on('second-instance', (_e, argv) => {
+  const what = launch.onSecondLaunch(argv, uptime()); devLog('second launch', what);
+  if (what === 'ignore') return;
+  bringBuddyBack(); if (what === 'window') openSettings();
+});
 
 // --- single moving pet window -------------------------------------------
 let userHidden = false;   // user hid the buddy via the tray/GUI
@@ -538,7 +546,9 @@ function setStartOnBoot(enabled) {
 // electron.exe (or a temp build) and survive the test session.
 function applyLoginItem(enabled) {
   if (!app.isPackaged || DEV) return;
-  try { app.setLoginItemSettings({ openAtLogin: enabled, args: ['--hidden'] }); } catch {}
+  try { app.setLoginItemSettings({ openAtLogin: enabled, args: [launch.HIDDEN_ARG] }); } catch {}
+  // remove the entry an older version left behind under another name: it started the app a second time at login
+  if (process.platform === 'win32') for (const name of launch.STALE_LOGIN_NAMES) { try { app.setLoginItemSettings({ openAtLogin: false, name }); } catch {} }
 }
 
 // --- auto update ---------------------------------------------------------
@@ -1109,5 +1119,5 @@ app.on('ready', () => {
   setTimeout(checkGraphicsOnce, 6000);   // see "Software-graphics safety net" at the top  // window-awareness / fullscreen poll (Windows), gentler on CPU
 });
 app.on('window-all-closed', () => { /* keep running in tray */ });
-app.on('activate', () => openSettings());   // macOS: clicking the Dock icon opens Shop & Settings
+app.on('activate', () => { if (launch.activateOpensWindow(uptime())) openSettings(); });   // macOS: clicking the Dock icon opens Shop & Settings; the launch itself does not
 app.on('before-quit', () => { app.isQuiting = true; clearTimeout(anticTimer); try { companions.destroyAll(); } catch {} try { if (mischief) mischief.stop('quit'); if (mischiefHost) mischiefHost.close(); killProbes(); } catch {} try { toy.destroy(); } catch {} try { fgProbe.stop(); } catch {} store.saveNow(); });

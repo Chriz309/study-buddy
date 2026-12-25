@@ -1,0 +1,22 @@
+'use strict';
+// What a launch means (pure, no Electron). Study Buddy starts silently: only the buddy appears. The Shop & Settings window
+// opens when the user asks for it (tray, double-click on the buddy, or opening the app again while it is already running).
+//
+// Why this needs rules: v0.9.1 set a Windows app id, and Electron names the "start on login" registry entry after that id.
+// Everyone who updated kept the entry with the old name too, so Windows started the app twice at login, and the second
+// launch opened the window. The old entry is removed (STALE_LOGIN_NAMES) and a background launch never opens anything.
+const HIDDEN_ARG = '--hidden';                                  // passed by our own login entry
+const STARTUP_QUIET_MS = 15000;                                 // a second launch this soon after the first is start-up noise, not a request
+const STALE_LOGIN_NAMES = ['electron.app.Study Buddy'];         // names Electron used before the app id was set
+
+const isBackgroundLaunch = (argv) => Array.isArray(argv) && argv.includes(HIDDEN_ARG);
+
+// A second copy was started while this one runs. 'ignore' = do nothing, 'buddy' = show the buddy, 'window' = buddy + Shop & Settings.
+function onSecondLaunch(argv, uptimeMs) {
+  if (isBackgroundLaunch(argv)) return 'ignore';
+  return uptimeMs < STARTUP_QUIET_MS ? 'buddy' : 'window';
+}
+// macOS raises "activate" for the launch itself as well as for a click on the Dock icon.
+const activateOpensWindow = (uptimeMs) => uptimeMs >= STARTUP_QUIET_MS;
+
+module.exports = { HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };

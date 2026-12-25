@@ -5,7 +5,7 @@ const fgProbe = require('./fgprobe');   // Windows foreground-window + fullscree
 const fsdetect = require('./fullscreen');   // pure: which displays are covered by a fullscreen app
 const store = require('./store');
 const engine = require('./engine');
-const { CHARACTERS, CURRENCY, DEV_TOOLS, GUMBALL_COST, GUMBALL_STEP, RARITIES, PERSONALITIES, characterById, sizeFor, rollPool, lockedIds, tierUnlocked, pickWeighted, COSMETICS } = require('../shared/catalog');
+const { CHARACTERS, CURRENCY, DEV_TOOLS, gumballPrice, RARITIES, PERSONALITIES, characterById, sizeFor, rollPool, lockedIds, tierUnlocked, pickWeighted, COSMETICS } = require('../shared/catalog');
 const wardrobe = require('../shared/wardrobe');
 const { cleanPatch } = require('../shared/settings');
 const fs = require('fs');
@@ -670,13 +670,8 @@ function applySettingsPatch(patch) {
   syncEngineSettings(); pushState(); refreshTrayMenu(); scheduleAntic(); if (mischief) { if (!mischiefEnabled()) mischief.stop('stopped'); mischief.refresh(); } return fullState();
 }
 // (the old direct 'buddy:unlock' purchase is gone: buddies only come out of the gumball machine)
-// Each buddy you already own makes the next crank GUMBALL_STEP times pricier (rounded to 1k).
-function gumballCost() {
-  const s = store.get();
-  const ownedImpl = CHARACTERS.filter(c => c.implemented && s.owned.includes(c.id)).length;
-  const raw = GUMBALL_COST * Math.pow(GUMBALL_STEP, Math.max(0, ownedImpl - 1));
-  return Math.round(raw / 1000) * 1000;
-}
+// Each buddy you already own makes the next crank pricier: catalog.js gumballPrice.
+const gumballCost = () => gumballPrice(store.get().owned);
 // Gumball machine: spend Sparks for a random buddy you don't own yet.
 ipcMain.handle('buddy:roll', () => {
   const s = store.get();

@@ -106,3 +106,14 @@ test('sizeFor: Blob reads one size step smaller (its M is the old S), others unc
   assert.ok(Math.abs(sizeFor('blob', 110) - 72) <= 2, String(sizeFor('blob', 110)));
   assert.equal(sizeFor('cat', 110), 110); assert.equal(sizeFor('wizard', 72), 72); assert.equal(sizeFor('nope', 50), 50);
 });
+
+test('crank price: a whole number for every collection, never cheaper with more buddies, never above the ceiling or the 0.9.1 price', () => {
+  const ids = cat.IMPLEMENTED_IDS; let last = 0;
+  for (let n = 0; n <= ids.length; n++) { const p = cat.gumballPrice(ids.slice(0, n)); assert.ok(Number.isInteger(p) && p > 0, n + ': ' + p); assert.ok(p >= last && p <= cat.GUMBALL_MAX && p <= 300000 * 1.6 ** Math.max(0, n - 1)); last = p; }
+  assert.equal(cat.gumballPrice(['blob']), cat.GUMBALL_COST); assert.equal(cat.gumballPrice(['blob', 'cat']), 180000); assert.equal(cat.gumballPrice(['blob', 'gone', 'cat']), 180000); assert.equal(cat.gumballPrice(null), cat.GUMBALL_COST);
+});
+
+test('main.js only takes names from the catalogue that exist there (a missing one is silently undefined)', () => {
+  const m = require('fs').readFileSync(require('path').join(__dirname, '../src/main/main.js'), 'utf8'), names = /const \{([^}]*)\} = require\('\.\.\/shared\/catalog'\)/.exec(m)[1].split(',').map(s => s.split(':')[0].trim()).filter(Boolean);
+  assert.ok(names.length > 5); for (const n of names) assert.notEqual(cat[n], undefined, n);
+});

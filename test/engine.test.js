@@ -179,3 +179,8 @@ test('Reduce motion really reduces motion: no climbing, jumping or fading, and a
     assert.ok(on.dist > 0, 'still alive');
   }
 });
+
+test('the ghost talks about as often as the others, not four times as much', () => {
+  const g = hourly('float', 'hop', {}, 3).say, b = hourly('walk', 'hop', {}, 3).say;
+  assert.ok(g < b * 1.6 && g > b * 0.4, `ghost ${g}/h, blob ${b}/h`);
+});

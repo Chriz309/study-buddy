@@ -212,7 +212,7 @@ const Engine = {
       else if(this.pos.x+this.size<W0-4){ this.pos.x=W1; this._wrapping=false; this.target={x:rnd(W0+(W1-W0)*0.6,W1-60),y:this.pos.y+this.size/2}; }
       this.pos.y=clamp(this.pos.y,H0,H1-this.size);
     } else { this.pos.x=clamp(this.pos.x,W0,W1-this.size); this.pos.y=clamp(this.pos.y,H0,H1-this.size); }
-    if(now>this.nextDecision) this.decideFloat(now);
+    if(now>this.nextDecision&&this.state!=='sleep') this.decideFloat(now);   // a nap is a nap: it used to be cut off by the next decision (and announced again)
   },
   decideFloat(now){ const r=Math.random(), W0=this.world.x0,W1=this.world.x1,H0=this.world.y0,H1=this.world.y1;
     if(this.settings.stayPut){                       // hover in place, no roaming/wrap
@@ -224,11 +224,11 @@ const Engine = {
       this.target={ x:clamp(cx+rnd(-k,k),W0+20,W1-20), y:clamp(cy+rnd(-k,k)*0.4,H0+20,H0+(H1-H0)*0.78) };
       if(r>0.93) this.nap(); else { if(r>0.86) this.hooks.event&&this.hooks.event('say',{kind:'idle'}); this.setState('idle',0); }
       this.nextDecision=now+rnd(6000,11000); return; }
-    if(r<0.14) this.nap();
-    else if(r<0.30){ this.hooks.event&&this.hooks.event('phase'); this.setState('idle',0); }      // phase out/in
-    else if(r<0.44){ const goRight=this.pos.x<(W0+W1)/2; this._wrapping=true;                       // vanish through a wall, emerge opposite
+    if(r<0.07) this.nap();
+    else if(r<0.23){ this.hooks.event&&this.hooks.event('phase'); this.setState('idle',0); }      // phase out/in
+    else if(r<0.37){ const goRight=this.pos.x<(W0+W1)/2; this._wrapping=true;                       // vanish through a wall, emerge opposite
       this.target={x:goRight?W1+this.size*1.6:W0-this.size*1.6, y:clamp(this.pos.y+this.size/2,H0+30,H0+(H1-H0)*0.7)}; this.setState('idle',0); }
-    else { this._wrapping=false; this.target=this._floatPoint(); if(Math.random()<.35)this.hooks.event&&this.hooks.event('say',{kind:'idle'}); this.setState('idle',0); }
+    else { this._wrapping=false; this.target=this._floatPoint(); if(Math.random()<.08)this.hooks.event&&this.hooks.event('say',{kind:'idle'}); this.setState('idle',0); }
     this.nextDecision=now+rnd(2600,4800);
   },
   // --- safety: keep the pet reachable ---------------------------------------

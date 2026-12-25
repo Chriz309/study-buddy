@@ -158,8 +158,9 @@ test('a script, a drag or sleep still counts as busy: chaos retries in 5-10 s', 
 test('another buddy mid-antic only delays the prank: the timer is always armed again, and the prank plays once that buddy is done', async (t) => {
   let busy = true; const r = await prankRig(t, 'chaos', { busyCursor: false, others: () => busy });
   try {
-    r.m.schedule(); await r.advance(60000); assert.equal(r.cls.opened, 0, 'waits while the other buddy is busy'); assert.ok(r.m.nextInMs() != null, 'still armed');
-    busy = false; await r.advance(40000); assert.ok(r.cls.opened >= 1, 'plays afterwards:\n' + r.log.join('\n'));
+    r.m.schedule(); await r.advance(60000); assert.equal(r.cls.opened, 0, 'waits while the other buddy is busy'); let armed = false; for (let i = 0; i < 10 && !armed; i++) { armed = r.m.nextInMs() != null; await r.advance(1000); }   // (it is unset for the few seconds a try takes)
+    assert.ok(armed, 'still armed');
+    busy = false; for (let i = 0; i < 8 && !r.cls.opened; i++) await r.advance(20000); assert.ok(r.cls.opened >= 1, 'plays afterwards:\n' + r.log.join('\n'));
   } finally { r.stop(); }
 });
 

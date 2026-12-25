@@ -152,7 +152,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   // ---- streams from main ----
   window.buddy.onState((s)=>{ settings=s.settings||settings; colorsMap=s.colors||colorsMap; if(settings){ jelly.squish=jiggle()*jellyScale; document.body.classList.toggle('rm',!!settings.reduceMotion); applySize(); }
     const want=forcedChar||s.active; if(want&&want!==curChar) loadChar(want); else applyColor(); });
-  window.buddy.getState().then((s)=>{ settings=s.settings; colorsMap=s.colors||colorsMap; if(settings){ jelly.squish=jiggle()*jellyScale; applySize(); } const want=forcedChar||s.active; if(want&&want!==curChar) loadChar(want); else applyColor(); });
+  window.buddy.getState().then((s)=>{ settings=s.settings; colorsMap=s.colors||colorsMap; if(settings){ jelly.squish=jiggle()*jellyScale; document.body.classList.toggle('rm',!!settings.reduceMotion); applySize(); } const want=forcedChar||s.active; if(want&&want!==curChar) loadChar(want); else applyColor(); });
 
   window.buddy.onPet((p)=>{
     const was=pet.show, prevFacing=pet.facing; pet=p; if(studyShown) placeStudy(); if(studyFocus&&reads()&&p.show) setPose(poseFor(p.state));   // keep reading through blinks / state changes

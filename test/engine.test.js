@@ -162,3 +162,20 @@ test('peek reaches the screen edge and looks, instead of hopping against it unti
     assert.ok(looked > 0 && looked < 8000, 'looked after ' + looked); assert.ok(r < 0.5 ? E.pos.x <= 1 : E.pos.x >= 1920 - SIZE - 1, 'at the edge: ' + E.pos.x);
   } } finally { Math.random = realRandom; }
 });
+
+// what a buddy does in `hours` simulated hours at 30 fps
+function hourly(move, gait, settings, hours = 1) {
+  const realRandom = Math.random; let seed = 99; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  try {
+    const { E, events } = setup(LAYOUTS.single, { move, gait }); Object.assign(E.settings, settings); if (move === 'float') { E.onFloor = false; E.pos.y = 300; }
+    let now = 1000, dist = 0, climb = 0, px = E.pos.x, py = E.pos.y; for (let i = 0; i < hours * 3600 * 30; i++) { now += 1000 / 30; E.tick(now); dist += Math.hypot(E.pos.x - px, E.pos.y - py); px = E.pos.x; py = E.pos.y; if (E.state === 'climb') climb++; }
+    const n = (k) => events.filter(e => e === k).length; return { hop: n('hop') / hours, jump: n('jump') / hours, phase: n('phase') / hours, say: n('say') / hours, dist: dist / hours, climb };
+  } finally { Math.random = realRandom; }
+}
+test('Reduce motion really reduces motion: no climbing, jumping or fading, and at least four fifths less travel', () => {
+  for (const [move, gait] of [['walk', 'hop'], ['walk', 'step'], ['float', 'hop']]) {
+    const on = hourly(move, gait, { reduceMotion: true }), off = hourly(move, gait, { reduceMotion: false });
+    assert.ok(on.dist < off.dist * 0.2, `${move}/${gait}: ${Math.round(on.dist)} px/h with, ${Math.round(off.dist)} without`); assert.equal(on.climb, 0); assert.equal(on.jump, 0); assert.equal(on.phase, 0);
+    assert.ok(on.dist > 0, 'still alive');
+  }
+});

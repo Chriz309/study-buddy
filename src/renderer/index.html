@@ -43,6 +43,11 @@ body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none
 #trail { position: absolute; left: 0; top: 0; z-index: 9; display: none; pointer-events: none; }
 #trail i { position: absolute; display: block; image-rendering: pixelated; animation: tflick .16s steps(2) infinite alternate; }
 @keyframes tflick { from { transform: scale(1); opacity: 1;} to { transform: scale(var(--ts,.7)); opacity: .75;} }
+/* Reduce motion: effects fade in place instead of flying, and the fire trail holds still (the engine calms the movement itself) */
+.rm .heart, .rm .zzz, .rm .pop { animation: rmfade 1.6s ease-out forwards; }
+.rm .smoke, .rm .dust, .rm .sparkle { display: none; }
+.rm #trail i { animation: none; }
+@keyframes rmfade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes zfloat { 0% { opacity: 0; transform: translate(0,0) scale(.6);} 20% { opacity: 1;} 100% { opacity: 0; transform: translate(16px,-42px) scale(1.1);} }
   </style>
 </head>

@@ -99,15 +99,18 @@ const Engine = {
     if(per==='naughty'){w.climb+=1.3;w.peek+=1;w.jump+=1;}
     if(per==='chill'){w.idle+=1;w.sit+=.6;}
     if(this.gait==='step'){ w.climb=0; w.peek=0; w.toWindow=0; w.bounce=0; }
+    // Reduce motion: no climbing, peeking, jumping or bouncing, a short walk now and then, long rests
+    if(this.settings.reduceMotion){ w.climb=w.peek=w.jump=w.bounce=w.toWindow=0; w.walk=0.5; w.idle+=2; w.sit+=2; }
     w.zoom=0;   // no random sprints: every buddy keeps a normal walking pace (user request, 0.9.0)  // cats don't wall-climb or slime-bounce
     for(const k of this.recent) if(w[k]!=null) w[k]*=0.35;
     const keys=Object.keys(w); let sum=keys.reduce((a,k)=>a+Math.max(0,w[k]),0), r=Math.random()*sum, ch='idle';
     for(const k of keys){ r-=Math.max(0,w[k]); if(r<=0){ch=k;break;} }
     this.recent.unshift(ch); this.recent=this.recent.slice(0,2); this.run(ch);
-    this.nextDecision=now+rnd(1500,3800)/((per==='hyper'?1.8:per==='sleepy'?.7:1)*(1+0.5*mis)); },
+    this.nextDecision=now+rnd(1500,3800)/((per==='hyper'?1.8:per==='sleepy'?.7:1)*(1+0.5*mis))*(this.settings.reduceMotion?2.5:1); },
   run(b){ const mid=this.size/2,x0=this.world.x0,x1=this.world.x1; this._zoom=false;
     switch(b){
       case 'walk': { let a=x0+mid, b=x1-mid; if(this.onLedge()){ a=this.ledge.x0+mid*0.5; b=this.ledge.x1-mid*0.5; } // hop along the window edge when perched
+        if(this.settings.reduceMotion){ const c=this.pos.x+mid, r=this.size*3; a=Math.max(a,c-r); b=Math.max(a,Math.min(b,c+r)); }   // a few steps, not the whole screen
         this.target=this._onFloorX(rnd(a,b)); this.setState('walk',1e9); break; }
       case 'zoom': { const a=x0+mid, b2=x1-mid, cx=this.pos.x+mid, far=(cx-a)>(b2-cx)?[a,cx-(b2-a)*0.35]:[cx+(b2-a)*0.35,b2];   // a long dash to the far side
         this.target=this._onFloorX(clamp(rnd(Math.min(far[0],far[1]),Math.max(far[0],far[1])),a,b2)); this._zoom=true; this.setState('walk',1e9); this.hooks.event&&this.hooks.event('wiggle'); break; }
@@ -191,7 +194,7 @@ const Engine = {
     if(this.state==='drag'){ return; }
     if(this.isSpeaking(now)&&!this._wrapping) return;                // hover still while a line shows (a wall-dash in flight is not interrupted)
     if(this.state!=='sleep'){
-      if(!this.target||typeof this.target!=='object') this.target = this.settings.stayPut
+      if(!this.target||typeof this.target!=='object') this.target = (this.settings.stayPut||this.settings.reduceMotion)   // arrived: wait there until the next decision
         ? {x:this.pos.x+this.size/2, y:this.pos.y+this.size/2} : this._floatPoint();
       const slow=this._wrapping?1.05:0.6;                              // ghost drifts gently (was too fast)
       const tx=this.target.x-this.size/2, ty=this.target.y-this.size/2, e=Math.min(1,dt*slow*(this.settings.speed||1));
@@ -216,6 +219,11 @@ const Engine = {
       this._wrapping=false; this.target={x:this.pos.x+this.size/2, y:this.pos.y+this.size/2};
       if(!this.settings.focus){ if(r<0.30) this.hooks.event&&this.hooks.event('phase'); else if(r<0.45) this.nap(); else if(r<0.6) this.hooks.event&&this.hooks.event('say',{kind:'idle'}); }
       this.setState('idle',0); this.nextDecision=now+rnd(2600,4800); return; }
+    if(this.settings.reduceMotion){                  // hover where it is, drift a little now and then; no fading, no wall dash
+      this._wrapping=false; const cx=this.pos.x+this.size/2, cy=this.pos.y+this.size/2, k=r<0.25?this.size*2:0;
+      this.target={ x:clamp(cx+rnd(-k,k),W0+20,W1-20), y:clamp(cy+rnd(-k,k)*0.4,H0+20,H0+(H1-H0)*0.78) };
+      if(r>0.93) this.nap(); else { if(r>0.86) this.hooks.event&&this.hooks.event('say',{kind:'idle'}); this.setState('idle',0); }
+      this.nextDecision=now+rnd(6000,11000); return; }
     if(r<0.14) this.nap();
     else if(r<0.30){ this.hooks.event&&this.hooks.event('phase'); this.setState('idle',0); }      // phase out/in
     else if(r<0.44){ const goRight=this.pos.x<(W0+W1)/2; this._wrapping=true;                       // vanish through a wall, emerge opposite

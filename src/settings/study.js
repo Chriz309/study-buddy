@@ -81,9 +81,9 @@
     const ring = $('#stRing'); ring.classList.toggle('idle', idle); ring.classList.toggle('brk', !idle && st.phase !== 'focus');
     $('#stDots').innerHTML = d.show ? Array.from({ length: d.of }, (_, i) => '<span class="dot' + (i < d.done ? ' on' : i + 1 === d.current ? ' now' : '') + '"></span>').join('') +
       '<span class="lbl">Block ' + (d.current || Math.min(d.done + 1, d.of)) + ' of ' + d.of + '</span>' : '';
-    $('#stSub').textContent = idle ? 'Pick a rhythm to begin. Your buddy will keep you company.' : st.phase === 'focus' ? 'Stay with one task. Your buddy is being quiet.' : 'Break time. Stand up, stretch, drink some water.';
+    $('#stSub').textContent = idle ? 'Pick a rhythm to begin. Your buddy will keep you company.' : st.waiting ? 'Break is over. Start the next block when you are ready.' : st.phase === 'focus' ? 'Stay with one task. Your buddy is being quiet.' : 'Break time. Stand up, stretch, drink some water.';
     root.querySelectorAll('[data-c],[data-when]').forEach(b => { b.disabled = !c[b.dataset.when || b.dataset.c]; });
-    const pb = $('#stPause'); pb.dataset.c = c.resume ? 'resume' : 'pause'; pb.textContent = c.resume ? 'Resume' : 'Pause'; pb.disabled = !(c.pause || c.resume);
+    const pb = $('#stPause'); pb.dataset.c = c.resume ? 'resume' : 'pause'; pb.textContent = st.waiting ? 'Start next block' : c.resume ? 'Resume' : 'Pause'; pb.classList.toggle('primary', !!st.waiting); pb.disabled = !(c.pause || c.resume);
   }
   function paintStats() {
     const st = view && view.stats; if (!st) return;

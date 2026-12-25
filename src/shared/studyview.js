@@ -9,7 +9,7 @@
   const api = {}, MORE = {};   // MORE: the requests of the features below, action -> (arg, extra) => command or null (see parseCommand)
   const pad = (n) => String(n).padStart(2, '0');
   const clock = (ms) => { const s = Math.max(0, Math.ceil((Number(ms) || 0) / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
-  const phaseLabel = (st) => !st || st.phase === 'idle' ? 'Ready' : st.phase === 'focus' ? 'Focus' : st.long ? 'Long break' : 'Short break';
+  const phaseLabel = (st) => st && st.waiting ? 'Break over' : !st || st.phase === 'idle' ? 'Ready' : st.phase === 'focus' ? 'Focus' : st.long ? 'Long break' : 'Short break';
   // block dots for the 25/5 rhythm: how many focus blocks are finished in the current set of 4 (a long break shows all 4)
   function dots(st) {
     if (!st || st.phase === 'idle' || st.preset !== '25/5') return { done: 0, of: 4, show: false };
@@ -24,7 +24,7 @@
   // which controls make sense right now
   function controls(st) {
     const idle = !st || st.phase === 'idle';
-    return { start: idle, pause: !idle && !st.paused, resume: !idle && !!st.paused, skip: !idle, stop: !idle };
+    return { start: idle, pause: !idle && !st.paused && !st.waiting, resume: !idle && !!(st.paused || st.waiting), skip: !idle && !st.waiting, stop: !idle };
   }
   // what the user typed in a number field -> a whole number in range; empty or nonsense -> the value it had before
   function clampNumber(text, range, was) {
@@ -59,6 +59,7 @@
       'Start 25 / 5: focus for 25 minutes, then a 5 minute short break. After 4 focus blocks you get a 15 minute long break.',
       'Start 50 / 10: focus for 50 minutes, then a 10 minute break. Great for deep work like past papers or long readings.',
       'Start custom: pick your own lengths, 5 to 120 minutes of focus and 1 to 30 minutes of break. There is no long break here.',
+      'After a break the timer waits for you. In Settings you can let the next block start by itself.',
     ],
     buddyTitle: 'What your buddy does',
     buddy: [

@@ -90,6 +90,7 @@ const DEFAULTS = {
     hideBuddies: [],           // multi-pet: owned buddies the user chose NOT to show (ids)            // show every owned pet at once (future multi-pet)
     studyFocusMin: 40,         // study timer: the user's own (custom) focus and break lengths in minutes, see CUSTOM in src/shared/studyview.js
     studyBreakMin: 8,
+    studyAuto: false,          // start the next focus block by itself when a break ends (false: wait for the user, so nobody earns sessions while away)
     studyNotify: true,         // system notification when a focus block or a break ends (the buddy may be hidden behind a fullscreen app)
     antics: true,              // now-and-then special antics (cat butterfly chase, Captain Cram's stunts)
     deskMischief: true,        // desktop mischief (overlay illusions, Windows): ON by default since 0.7.1. An explicit false (turned off, or tray "Stop mischief") stays off

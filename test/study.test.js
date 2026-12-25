@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const S = require('../src/main/study');
+const V = require('../src/shared/studyview');
 
 const MIN = 60000;
 function rig() {
@@ -52,7 +53,7 @@ test('time asleep does not count: no bonus for a slept-through block, the countd
 
 test('a clock set backwards never lengthens a block or pays early; a short hiccup is not a sleep', () => {
   const r = rig(); r.st.start('25/5'); r.adv(5 * MIN);
-  r.jump(-2 * 60 * MIN); assert.equal(r.st.status().remainingMs, 25 * MIN); assert.equal(r.types('focusComplete').length, 0);
+  r.jump(-2 * 60 * MIN); assert.equal(r.st.status().remainingMs, 20 * MIN, 'keeps the 20 minutes that were left'); assert.equal(r.types('focusComplete').length, 0);
   const q = rig(); q.st.start('25/5'); q.jump(S.SLEEP_GAP_MS); assert.equal(q.types('slept').length, 0); assert.equal(q.st.status().remainingMs, 25 * MIN - S.SLEEP_GAP_MS);
 });
 
@@ -126,4 +127,20 @@ test('main.js wires the focus gate into antics, mischief, chatter and the engine
   assert.ok(src.includes("enabled: mischiefEnabled() && !studyFocusing()"));
   assert.ok(src.includes("type === 'say' && studyFocusing()"));
   assert.ok(src.includes("stayPut: !!s.stayPut || focus, focus"));
+});
+
+test('after a break the timer waits for the user: no sessions while nobody is there', () => {
+  let t = 1e6, auto = false; const ev = []; const st = S.createStudy({ now: () => t, emit: (e) => ev.push(e.type), autoNext: () => auto });
+  const run = (min) => { for (let i = 0; i < min * 60; i++) { t += 1000; st.tick(); } }, n = (k) => ev.filter(x => x === k).length;
+  st.start('25/5'); run(8 * 60);   // left alone for eight hours
+  assert.equal(n('focusComplete'), 1); assert.equal(n('breakComplete'), 1); let s = st.status(); assert.equal(s.waiting, true); assert.equal(s.remainingMs, 0); assert.equal(S.isFocusing(s), false, 'the buddy is free to play');
+  assert.match(S.statusLine(s, { today: 1 }), /ready when you are/); assert.equal(V.phaseLabel(s), 'Break over'); const c = V.controls(s); assert.deepEqual([c.pause, c.resume, c.skip, c.stop], [false, true, false, true]);
+  assert.equal(st.pause(), false); assert.equal(st.resume(), true); s = st.status(); assert.deepEqual([s.phase, s.waiting, s.remainingMs, s.cycle], ['focus', false, 25 * 60000, 1]);
+  run(30); assert.equal(st.status().waiting, true); st.stop(); assert.deepEqual([st.status().phase, st.status().waiting], ['idle', false]);
+  auto = true; st.start('25/5'); run(31); assert.equal(st.status().phase, 'focus', 'starts by itself when the user asked for that');
+});
+
+test('setting the clock back does not make a running block longer', () => {
+  let t = 1e9; const st = S.createStudy({ now: () => t }); st.start('25/5');
+  for (let i = 0; i < 60; i++) { t += 1000; st.tick(); } t -= 3600000; st.tick(); assert.ok(Math.abs(st.status().remainingMs - 24 * 60000) < 1500, 'left ' + st.status().remainingMs);
 });

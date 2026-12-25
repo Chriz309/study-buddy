@@ -73,15 +73,18 @@ const isFocusing = (st) => !!st && st.phase === 'focus' && !st.paused;
 const focusGate = (st) => (isFocusing(st) ? 'study-focus' : null);
 
 function statusLine(st, view) {
+  if (st.waiting) return 'Break is over: ready when you are';
   if (st.phase === 'idle') return 'Today: ' + view.today + (view.today === 1 ? ' session' : ' sessions');
   return (st.phase === 'focus' ? 'Focus' : st.long ? 'Long break' : 'Break') + ' ' + fmt(st.remainingMs) + (st.paused ? ' (paused)' : ' left');
 }
 
-// opts: { now, emit }. start(key, { focusMs, breakMs }) replaces the block lengths (no long break): 'custom' needs them, dev runs use them on a preset.
-function createStudy({ now = Date.now, emit = () => {} } = {}) {
-  let phase = 'idle', paused = false, preset = null, cfg = null, endAt = 0, left = 0, total = 0, done = 0, isLong = false, seenAt = 0;
+// opts: { now, emit, autoNext }. autoNext() = false: after a break the timer waits (status().waiting) until resume() or skip() starts the next focus block,
+// so sessions are only counted for somebody who is there.
+// start(key, { focusMs, breakMs }) replaces the block lengths (no long break): 'custom' needs them, dev runs use them on a preset.
+function createStudy({ now = Date.now, emit = () => {}, autoNext = () => true } = {}) {
+  let phase = 'idle', paused = false, preset = null, cfg = null, endAt = 0, left = 0, total = 0, done = 0, isLong = false, seenAt = 0, waiting = false;
   const fire = (e) => { try { emit(e); } catch {} };
-  function begin(p, ms, long) { phase = p; isLong = !!long; total = ms; endAt = now() + ms; seenAt = now(); left = ms; paused = false; fire({ type: 'phase', phase: p, long: isLong }); }
+  function begin(p, ms, long) { phase = p; isLong = !!long; total = ms; endAt = now() + ms; seenAt = now(); left = ms; paused = waiting = false; fire({ type: 'phase', phase: p, long: isLong }); }
   const startFocus = () => begin('focus', cfg.focusMs, false);
   function startBreak() { const long = !!(cfg.longMs && cfg.every && done > 0 && done % cfg.every === 0); begin('break', long ? cfg.longMs : cfg.breakMs, long); }
   function finish() {   // the current block ran out
@@ -89,9 +92,12 @@ function createStudy({ now = Date.now, emit = () => {} } = {}) {
       done++; const minutes = cfg.focusMs / MIN;
       fire({ type: 'focusComplete', minutes, bonus: bonusFor(minutes), cycle: done });
       startBreak();
-    } else if (phase === 'break') { fire({ type: 'breakComplete' }); startFocus(); }
+    } else if (phase === 'break') {
+      const go = !!autoNext(); if (!go) { waiting = true; left = 0; }
+      fire({ type: 'breakComplete', waiting }); if (go) startFocus(); else fire({ type: 'waiting' });
+    }
   }
-  function remaining() { return phase === 'idle' ? 0 : paused ? left : Math.min(total, Math.max(0, endAt - now())); }
+  function remaining() { return phase === 'idle' || waiting ? 0 : paused ? left : Math.min(total, Math.max(0, endAt - now())); }
   return {
     start(key, over) {
       const own = key === 'custom' && over && over.focusMs > 0 && over.breakMs > 0, p = own ? { focus: 0, brk: 0, long: 0, every: 0 } : PRESETS[key]; if (!p) return false;
@@ -99,22 +105,23 @@ function createStudy({ now = Date.now, emit = () => {} } = {}) {
       cfg = { focusMs: (over && over.focusMs) || p.focus * MIN, breakMs: (over && over.breakMs) || p.brk * MIN, longMs: over ? 0 : p.long * MIN, every: over ? 0 : p.every };
       startFocus(); return true;
     },
-    pause() { if (phase === 'idle' || paused) return false; left = remaining(); paused = true; fire({ type: 'paused' }); return true; },
-    resume() { if (phase === 'idle' || !paused) return false; endAt = now() + left; seenAt = now(); paused = false; fire({ type: 'resumed' }); return true; },
-    stop() { if (phase === 'idle') return false; phase = 'idle'; paused = false; fire({ type: 'stopped' }); fire({ type: 'phase', phase: 'idle' }); return true; },
+    pause() { if (phase === 'idle' || paused || waiting) return false; left = remaining(); paused = true; fire({ type: 'paused' }); return true; },
+    resume() { if (waiting) { startFocus(); return true; } if (phase === 'idle' || !paused) return false; endAt = now() + left; seenAt = now(); paused = false; fire({ type: 'resumed' }); return true; },
+    stop() { if (phase === 'idle') return false; phase = 'idle'; paused = waiting = false; fire({ type: 'stopped' }); fire({ type: 'phase', phase: 'idle' }); return true; },
     skip() {   // skipping a focus block pays nothing; skipping a break starts the next focus
       if (phase === 'idle') return false;
       if (phase === 'focus') { done++; startBreak(); } else startFocus();
       return true;
     },
     tick() {
-      if (phase === 'idle' || paused) return false;
+      if (phase === 'idle' || paused || waiting) return false;
       const t = now(), gap = t - seenAt; seenAt = t;
       if (gap > SLEEP_GAP_MS) { endAt += gap; fire({ type: 'slept', ms: gap }); }   // asleep: the countdown froze
+      else if (gap < 0) endAt += gap;   // the clock was set back: the block does not get longer
       if (t >= endAt) { finish(); return true; }
       return false;
     },
-    status() { return { phase, paused, remainingMs: remaining(), totalMs: total, long: isLong, preset, cycle: done }; },
+    status() { return { phase, paused, waiting, remainingMs: remaining(), totalMs: total, long: isLong, preset, cycle: done }; },
   };
 }
 

@@ -880,7 +880,7 @@ function startAntic(name) {
 
 // --- study timer (pomodoro) ----------------------------------------------------------------------
 // The state machine is src/main/study.js (pure, wall clock). Here: tray menu, tick, calm focus (engine stayPut + no antics/mischief/chatter), celebration, stats.
-const studyTimer = study.createStudy({ now: Date.now, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
+const studyTimer = study.createStudy({ now: Date.now, autoNext: () => store.get().settings.studyAuto === true, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
 const studyStatus = () => studyTimer.status();
 const studyFocusing = () => study.isFocusing(studyStatus());
 const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
@@ -894,8 +894,11 @@ studyParts.history = () => study.viewHistory(store.get().study, study.dayKey(Dat
 studyDo.goal = (c) => { store.set({ settings: { studyGoal: c.goal } }); pushState(); return true; };
 // The buddy is hidden behind fullscreen apps (lecture videos, PDFs) and can be hidden by hand: the end of a block must still reach the user.
 // A normal system notification (Windows itself holds it back during presentations / Do Not Disturb). Off with settings.studyNotify = false.
-function studyNotify(title, body) {
-  try { if (store.get().settings.studyNotify === false || !Notification.isSupported()) return; new Notification({ title, body, icon: path.join(ASSETS, 'icon.png') }).show(); } catch (e) { logError('notify', e); }
+let studyNote = null;
+function studyNotify(title, body, onClick) {
+  try { if (store.get().settings.studyNotify === false || !Notification.isSupported()) return; const n = new Notification({ title, body, icon: path.join(ASSETS, 'icon.png') });
+    if (onClick) { studyNote = n; n.on('click', () => { try { onClick(); } catch (e) { logError('notify click', e); } }); }   // kept: a collected notification loses its click
+    n.show(); } catch (e) { logError('notify', e); }
 }
 function sendStudy() { const st = studyStatus(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('study', st); }
 function studyCelebrate(bonus, goalBonus) {
@@ -915,7 +918,8 @@ function onStudyEvent(e) {
     else studyNotify('Focus block done', '+' + e.bonus + ' Sparks. Time for a break.');
     return;
   }
-  if (e.type === 'breakComplete') { studySay('studyBreak'); studyNotify('Break is over', 'Ready for the next focus block?'); return; }
+  if (e.type === 'breakComplete') { studySay('studyBreak'); if (e.waiting) studyNotify('Break is over', 'Click here to start the next focus block.', () => { if (studyStatus().waiting) studyCommand('resume'); });
+    else studyNotify('Break is over', 'The next focus block has started.'); return; }
   if (e.type === 'slept') { devLog('study: timer held for ' + Math.round(e.ms / 1000) + ' s of sleep'); return; }
   if (e.type === 'stopped') { studySay('studyStop'); return; }
   syncEngineSettings();   // phase / pause / resume: re-evaluate calm mode
@@ -942,7 +946,7 @@ const studyCustomItem = () => { const c = studyCustom(); return { label: 'Start 
 // No always-on interval: a one-second timeout that is armed only while a block is running (and re-arms itself). It advances the clock
 // (also finishing a block that ended while the PC slept) and refreshes the ring + tooltip.
 let studyTickT = null;
-function armStudyTick() { const st = studyStatus(); if (!studyTickT && st.phase !== 'idle' && !st.paused) studyTickT = setTimeout(studyTick, 1000); }
+function armStudyTick() { const st = studyStatus(); if (!studyTickT && st.phase !== 'idle' && !st.paused && !st.waiting) studyTickT = setTimeout(studyTick, 1000); }
 function studyTick() {
   studyTickT = null;
   try {
@@ -957,8 +961,8 @@ function studyMenu() {
     { label: study.statusLine(st, studyView().stats), enabled: false }, { type: 'separator' },
     { label: 'Start 25 / 5', click: () => studyCommand('start', '25/5') }, { label: 'Start 50 / 10', click: () => studyCommand('start', '50/10') },
     studyCustomItem(),
-    { label: st.paused ? 'Resume' : 'Pause', enabled: !idle, click: () => studyCommand(st.paused ? 'resume' : 'pause') },
-    { label: 'Skip', enabled: !idle, click: () => studyCommand('skip') }, { label: 'Stop', enabled: !idle, click: () => studyCommand('stop') },
+    { label: st.waiting ? 'Start next block' : st.paused ? 'Resume' : 'Pause', enabled: !idle, click: () => studyCommand(st.paused || st.waiting ? 'resume' : 'pause') },
+    { label: 'Skip', enabled: !idle && !st.waiting, click: () => studyCommand('skip') }, { label: 'Stop', enabled: !idle, click: () => studyCommand('stop') },
   ] };
 }
 // DEV run: pomo:<minutes> = that many minutes of focus and of break (pomo:1 = 1 + 1), pomo:s<seconds> (pomo:s10), pomo:25/5, pomo:50/10, pomo:pause|resume|skip|stop

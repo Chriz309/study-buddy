@@ -222,6 +222,7 @@
         rowToggle('Speech bubbles', 'Let it say things now and then.', 'speech') +
         rowRange('Chattiness', 'How often it speaks up (floaty pets talk less).', 'chatter', 0, 1, 0.1)) +
       group('Study',
+        rowToggle('Start the next block by itself', 'Off: after a break the timer waits until you are back and press Start next block.', 'studyAuto') +
         rowToggle('Study alerts', 'Notify me when a focus block or break ends.', 'studyNotify')) +
       group('App',
         rowToggle('Pause idle points', 'Stop earning Sparks and settle down.', 'paused') +

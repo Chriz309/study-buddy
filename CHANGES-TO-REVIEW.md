@@ -23,24 +23,25 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 | 3 | **Maple** the red panda, rare | has a cup of tea, tumbles, reads a book | [frames](docs/review/maple-frames.png), [Customise](docs/review/maple-customise.png) | `d5c48f4` |
 | 4 | **Hoot** the teal owl, unique | flies a lap, turns its head all the way round, teaches | [frames](docs/review/hoot-frames.png), [costumes](docs/review/hoot-costumes.png), [flight](docs/review/hoot-flight.png), [Customise](docs/review/customise-hoot.png) | `ffbd7ad` |
 | 5 | **Ember** the berry-pink baby dragon, legendary | toasts a marshmallow, flies a loop-the-loop, fire hiccups | [frames](docs/review/ember-frames.png), [costumes](docs/review/ember-costumes.png), [antics](docs/review/ember-antics.png) | `64dd95c` *clean* |
+| 21 | **Pebble** the penguin, rare | slides across the floor on the belly, brings you the perfect pebble, goes fishing | [frames](docs/review/pebble-frames.png), [costumes](docs/review/pebble-costumes.png), [antics](docs/review/pebble-antics.png) | `a288c9d` |
 
 ## 3. Prices and Sparks
 
 | # | Change | Before | Now | Commit |
 |---|---|---|---|---|
 | 6 | First new buddy from the gumball machine | 300,000 | **100,000** | `4cfaf29` |
-| | Each next buddy | 1.6 times more | 1.8 times more, still cheaper than before for every buddy | `fc5658d` |
+| | Each next buddy | 1.6 times more | 1.8 times more, but never above 1,000,000. Cheaper than before for every buddy | `fc5658d`, `8571ef9` |
 | | A finished focus minute | 60 Sparks, about what the app earns by itself anyway | **4 times** what your buddies earn by themselves, feeding not counted | |
 | | Daily study goal bonus (new, see 9) | none | **50 Sparks per minute of your goal**, so 5,000 for 100 minutes, at most 10,000 | `fc5658d` |
 
 Calculated for the app being open 5 hours a day. "Feeds a lot" buys every level that pays itself back within a day.
 
-| | First new buddy | All 7 new buddies |
+| | First new buddy | All 8 other buddies |
 |---|---|---|
-| 0.9.1 prices, 2 hours of study a day | day 12 (feeds a lot: 4) | day 234 (feeds a lot: 37) |
-| 0.9.1 prices, no study | day 17 (4) | day 273 (38) |
-| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 56 (feeds a lot: 17)** |
-| **New, no study** | **day 6 (2)** | **day 150 (21)** |
+| 0.9.1 prices, 2 hours of study a day | day 12 (feeds a lot: 4) | day 340 (feeds a lot: 50) |
+| 0.9.1 prices, no study | day 17 (4) | day 391 (52) |
+| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 40 (feeds a lot: 13)** |
+| **New, no study** | **day 6 (2)** | **day 108 (16)** |
 
 Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1.
 
@@ -80,7 +81,7 @@ Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version num
 
 ## Before you publish
 
-This test build is called **0.10.0-beta.1**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
+This test build is called **0.10.0-beta.2**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Please try these on your own PC
 

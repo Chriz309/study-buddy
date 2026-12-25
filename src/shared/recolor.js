@@ -9,14 +9,15 @@
                     panda: [[59, 118, 50], [100, 156, 68], [105, 168, 71], [121, 175, 77]],   // Maple's scarf (palette pinned in assets/panda-src/sprite.json)
                     owl: [[29, 95, 105], [44, 138, 138], [72, 173, 162]],   // Hoot's feathers (scripts/draw_owl.js: d, m, l)
                     dragon: [[160, 47, 107], [221, 84, 144], [255, 143, 184]],   // Ember's scales (scripts/draw_dragon.js: d, m, l)
-                    penguin: [[42, 53, 102], [63, 81, 160], [107, 130, 214]] };   // Pebble's coat (scripts/draw_penguin.js: d, m, l)
-  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68], owl: [44, 138, 138], dragon: [221, 84, 144], penguin: [63, 81, 160] };
+                    penguin: [[42, 53, 102], [63, 81, 160], [107, 130, 214]],   // Pebble's coat (scripts/draw_penguin.js: d, m, l)
+                    fox: [[201, 133, 63], [240, 180, 92], [255, 217, 143]] };   // Dune's fur (scripts/draw_fox.js: d, m, l)
+  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68], owl: [44, 138, 138], dragon: [221, 84, 144], penguin: [63, 81, 160], fox: [240, 180, 92] };
   const SW_HUE = 205, SWBASE = '#2fa8ff';   // the swatch base colour and its hue
   const PALETTE = [0, 45, 90, 140, 190, 250, 300];
   // Merlo's own robe is purple (hue ~255). The 45 swatch (hue 250) was purple again, so he had two purples and no blue, and the
   // "original" swatch was drawn blue. His second swatch is 360 instead: a full turn of the swatch (blue) that is not the value 0 (original).
   // Maple's scarf is green (hue ~98), so the 250 swatch (hue 95) would be the same green again: she gets that blue instead too.
-  const PALETTE_BY = { wizard: [0, 360, 90, 140, 190, 250, 300], panda: [0, 360, 45, 90, 140, 190, 300], dragon: [0, 360, 45, 90, 190, 250, 300] };   // (Ember is pink already: no 140)
+  const PALETTE_BY = { fox: [0, 360, 45, 90, 140, 250, 300], wizard: [0, 360, 90, 140, 190, 250, 300], panda: [0, 360, 45, 90, 140, 190, 300], dragon: [0, 360, 45, 90, 190, 250, 300] };   // (Ember is pink already: no 140)
 
   function hueOf(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0;
     const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4); return h * 60; }

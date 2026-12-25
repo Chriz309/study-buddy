@@ -50,9 +50,9 @@ Your Sparks and buddies are kept.
   countdown to your exams. Your buddy reads along quietly while you focus.
 - **Sparks**: your buddies earn them on their own, and a finished focus minute pays
   4 times as much. Feeding a buddy raises what it earns on its own.
-- **9 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
+- **10 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
   cat, Boo the ghost, Captain Cram the hero, Merlo the wizard, Maple the red panda, Hoot the owl,
-  Pebble the penguin and Ember the baby dragon. Each has its own voice lines and special antics.
+  Pebble the penguin, Dune the fennec fox and Ember the baby dragon. Each has its own voice lines and special antics.
 - **Several buddies at once**, plus names, colours, hats, glasses and scarves.
 - **Personality & mischief**, from chill to naughty, with harmless desktop pranks (Windows).
 - **Fits in**: size, speed, speech bubbles, reduce motion, start on login, pause.

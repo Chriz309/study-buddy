@@ -600,6 +600,56 @@
         "Much obliged. Gulp.",
         "A snack! Top marks for you."]
     },
+    fox: {
+      greet: [
+        "I heard you coming from the hallway!",
+        "Hi! Big ears, big hello.",
+        "Dune here. What are we looking for today?",
+        "You're back! I dug a small hole. Sorry."],
+      idle: [
+        "Did you hear that? No? Just me then.",
+        "My ears are bigger than my plans.",
+        "Something crunched. Was it you?",
+        "I buried a snack. I forgot where.",
+        "The desert is quiet. Your fan is not.",
+        "I can hear a biscuit from three rooms away.",
+        "If you're curious, you're already learning.",
+        "Dig a little deeper. That's where it gets good.",
+        "I'm not lost. I'm exploring.",
+        "Your keyboard sounds happy today.",
+        "Ears up, worries down.",
+        "Sip some water. Desert advice.",
+        "I ran in a circle. It was wonderful.",
+        "One question can open a whole tunnel.",
+        "Is there sand in your keyboard? Not my fault.",
+        "Look away for a moment. Far away. Good.",
+        "I like it here. It's warm and it hums."],
+      pet: [
+        "Behind the ear! Yes! That one!",
+        "My foot is thumping. That's good.",
+        "Hehe! More, please!",
+        "So soft, right? I know."],
+      sleep: [
+        "zzz... crunchy beetle... zzz",
+        "Tail over nose. Goodnight.",
+        "zzz... ears still on... zzz",
+        "Curling up in the warm sand."],
+      study: [
+        "Follow the question. Where does it go?",
+        "Dig into one paragraph. Just one.",
+        "Pounce on the easy one first.",
+        "I'll listen. Explain it to me out loud.",
+        "Lost the trail? Go back one step.",
+        "Small holes make long tunnels. Keep digging.",
+        "Shh. I can hear you getting smarter.",
+        "What's the main idea? Sniff it out.",
+        "Ears on, phone off. Ready?"],
+      fed: [
+        "Crunch! Best sound there is.",
+        "I heard that snack before I saw it.",
+        "Yum! I'll bury none of it.",
+        "Nom nom. Tail wag."]
+    },
     penguin: {
       greet: [
         "Waddle waddle. Hi!",
@@ -731,6 +781,7 @@
     wizard: ["The daily quest is complete!", "Goal reached. The stars take note.", "A full day's magic. Well cast, scholar!"],
     panda: ["Goal reached! This calls for tea.", "Whole goal done. Happy little roll!", "You did it all today. Tail hug!"],
     owl: ["Goal met! Straight to the honour roll.", "Hoo did it? You did it!", "Top marks today. I am most proud."],
+    fox: ["Goal caught! What a pounce!", "Daily goal done! Zoomies time!", "You dug all the way through! Yes!"],
     penguin: ["Goal reached! Victory slide!", "Daily goal done! You get my best pebble.", "You did it! Flippers up!"],
     dragon: ["Goal roasted! You were on fire!", "Daily goal done. Into the hoard it goes!", "You did it! Victory puff!"],
   };
@@ -745,6 +796,7 @@
     wizard: ["Double-click me to reveal the shop.", "Two clicks upon me, and a shop appears!"],
     panda: ["Double-click me, the shop is open!", "Come in! Double-click me for the shop."],
     owl: ["Lesson one: double-click me for the shop.", "Double-click me. Hoo knew? A shop!"],
+    fox: ["Double-click me! I found a shop.", "Two clicks on me and the shop pops up!"],
     penguin: ["Double-click me! I'll waddle to the shop.", "Two clicks on me and the shop opens!"],
     dragon: ["Double-click me! My hoard has a shop.", "Two clicks on me open the treasure shop!"],
   };
@@ -786,6 +838,11 @@
       studyDone: ["Break time! You earned it.", "Class dismissed! Splendid work.", "Top marks! Go stretch your wings."],
       studyBreak: ["Ready for another round?", "The bell rang. Shall we go on?", "Back to class? I saved your seat."],
       studyStop: ["Early recess? Quite all right.", "We'll pick it up later. Wise choice."] },
+    fox: {
+      studyStart: ["Ears down, eyes on the page. Go.", "Quiet paws. I'm right here.", "Let's see what you dig up."],
+      studyDone: ["Break time! Go run a lap!", "Done! I heard every page turn!", "Caught it! Time to stretch!"],
+      studyBreak: ["Ready to dig a bit deeper?", "I hear a question calling. Go?", "One more pounce?"],
+      studyStop: ["That's fine. The trail will keep.", "Okay! We'll dig again later."] },
     penguin: {
       studyStart: ["Quiet as snow. Off you go.", "Reading time. I'll sit with you.", "Cool head, warm tea. Go."],
       studyDone: ["Break time! Shake those flippers!", "Done! Smooth as ice!", "Block finished! Waddle about a bit."],
@@ -808,6 +865,7 @@
     wizard: ["{exam} is {when}. Brew steadily.", "{exam} {when}. The stars look kind."],
     panda: ["{exam} {when}. Small steps, warm tea.", "{exam} {when}. One cosy page a day."],
     owl: ["{exam} is {when}. Test yourself today.", "{exam} {when}. A little daily is wise."],
+    fox: ["{exam} is {when}. Dig a little daily.", "{exam} {when}. I hear it coming."],
     penguin: ["{exam} is {when}. One pebble a day.", "{exam} {when}. Small steps count."],
     dragon: ["{exam} is {when}. Keep the fire going.", "{exam} {when}. One spark a day."],
   };
@@ -820,6 +878,7 @@
     wizard: ["{exam} tomorrow. The spell is ready.", "Rest now, scholar. {exam} tomorrow."],
     panda: ["{exam} tomorrow. Warm tea, early bed.", "{exam} is tomorrow. You did the work."],
     owl: ["{exam} tomorrow. Sleep is revision too.", "{exam} is tomorrow. You did your homework."],
+    fox: ["{exam} tomorrow. Curl up early tonight.", "{exam} is tomorrow. You know the trail."],
     penguin: ["{exam} tomorrow. Early night, warm feet.", "{exam} is tomorrow. You've done the steps."],
     dragon: ["{exam} tomorrow. Rest your flame tonight.", "You're ready. {exam} is tomorrow. Rawr!"],
   };
@@ -832,6 +891,7 @@
     wizard: ["{exam} today. Cast what you know!", "May the runes favour you in {exam}."],
     panda: ["{exam} today. My scarf's on for luck!", "Deep breath. {exam} is today. You can!"],
     owl: ["{exam} today. Read each question twice.", "It's {exam} day. Show them hoo knows!"],
+    fox: ["{exam} today! Ears up. Pounce!", "It's {exam} day. Sharp ears, calm paws."],
     penguin: ["{exam} today! Stay cool. Dive in!", "It's {exam} day. Take my lucky pebble!"],
     dragon: ["{exam} today! Go breathe some fire!", "It's {exam} day. Fierce and calm. Go!"],
   };

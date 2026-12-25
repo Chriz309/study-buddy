@@ -116,7 +116,7 @@ test('focus gate: only a running focus block suppresses antics and mischief', ()
 
 test('study speech lines: every character, short, no em or en dashes', () => {
   const { STUDY, STUDY_KINDS, MAX_LEN, getPool, createPicker } = require('../src/renderer/lines');
-  for (const c of ['blob', 'ghost', 'cat', 'hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin']) for (const k of STUDY_KINDS) {
+  for (const c of ['blob', 'ghost', 'cat', 'hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox']) for (const k of STUDY_KINDS) {
     const pool = STUDY[c][k]; assert.ok(pool.length >= 2, c + '.' + k);
     for (const l of pool) { assert.ok(l.length > 0 && l.length <= MAX_LEN, l); assert.ok(!/[\u2013\u2014]/.test(l), l); }
     assert.equal(getPool(c, k, 12).pool, pool);

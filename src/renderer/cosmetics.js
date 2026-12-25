@@ -101,7 +101,15 @@
     slide1: P(null, [62, 52, 3, 0, 0.5], null), slide2: P(null, [62, 52, 3, 0, 0.5], null),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN };
+  // ---- Dune: 72x72 frames, items at 2x; hats sit between the big ears. In the sand there is nothing to hang a tie on. ----
+  const fen = (dy, tie = true) => P([36, 20 + dy, 2, 0], [36, 32 + dy, 3, 0], tie ? [36, 50 + dy, 2, 0] : null);
+  const FOX = { w: 72, h: 72, poses: {
+    idle: fen(0), happy: fen(0), listen: fen(0), surprised: fen(-1), sad: fen(0), read: fen(1, false), peek: fen(22, false), sleep: P([32, 45, 2, 0], [31, 56, 3, 0], null),
+    walk1: P([48, 20, 2, 0], [55, 29, 3, 0, 0.5], [47, 46, 2, 0]), walk2: P([48, 19, 2, 0], [55, 28, 3, 0, 0.5], [47, 45, 2, 0]), leap: P([48, 21, 2, 0], [55, 29, 3, 0, 0.5], null),
+    dig1: P(null, null, null), dig2: P(null, null, null),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

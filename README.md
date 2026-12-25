@@ -49,7 +49,7 @@ Your Sparks and buddies are kept.
 - **Study timer**: 25/5, 50/10 or your own length, a daily goal, your last 7 days and a
   countdown to your exams. Your buddy reads along quietly while you focus.
 - **Sparks**: your buddies earn them on their own, and a finished focus minute pays
-  4 times as much. Feeding a buddy raises what it earns.
+  4 times as much. Feeding a buddy raises what it earns on its own.
 - **8 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
   cat, Boo the ghost, Captain Cram the hero, Merlo the wizard, Maple the red panda, Hoot the owl and
   Ember the baby dragon. Each has its own voice lines and special antics.

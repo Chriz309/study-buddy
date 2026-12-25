@@ -25,6 +25,14 @@ jobs:
       # package-lock.json pins every library version, so builds are reproducible
       - run: npm ci --no-audit --no-fund
 
+      # A test version (1.2.3-beta.1) makes electron-builder write beta.yml instead of latest.yml: published from main, no installed app could update any more.
+      - name: Only plain version numbers are released (main)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version $V is a test version. Set a plain one (like 0.10.0) in package.json before publishing."; exit 1; }
+
       # Never build or publish a release whose tests fail (a push to main reaches every installed app).
       - name: Run tests
         run: npm test

@@ -22,7 +22,7 @@ test('history keeps the newest 60 days, also across a clock that jumped far ahea
   s = block(s, '2031-01-01', 25).stats; s = block(s, day, 25).stats;
   assert.equal(s.days.length, 60); assert.equal(S.viewHistory(s, day, 100).days.filter(d => d.min).length, 7);
 });
-test('daily goal: 5000 Sparks once, the moment the day reaches it; 0 turns it off', () => {
+test('daily goal: 50 Sparks per goal minute, once, the moment the day reaches it; 0 turns it off', () => {
   let r = block({}, '2026-06-10', 50); assert.equal(r.reached, false); assert.equal(r.goalBonus, 0);
   r = block(r.stats, '2026-06-10', 50); assert.equal(r.reached, true); assert.equal(r.goalBonus, 5000); assert.equal(r.stats.sparks, 29000);
   r = block(r.stats, '2026-06-10', 50); assert.equal(r.reached, false); assert.equal(r.stats.sparks, 41000);
@@ -58,7 +58,7 @@ test('daily goal: whole minutes from 0 to 960 pass the gate; a damaged setting i
   for (const g of [0, 5, 100, 960]) { assert.deepEqual(SV.parseCommand('goal', g), { action: 'goal', goal: g }); assert.equal(SV.goalOf({ studyGoal: g }), g); }
   for (const bad of [-1, 961, 1.5, NaN, Infinity, '100', null, undefined, {}, [], true]) { assert.equal(SV.parseCommand('goal', bad), null, String(bad)); assert.equal(SV.goalOf({ studyGoal: bad }), 100, String(bad)); }
   assert.equal(SV.goalOf(null), 100); assert.equal(require('../src/shared/catalog').DEFAULTS.settings.studyGoal, SV.GOAL.def);
-  assert.ok(SV.allText().join(' ').includes('bonus of ' + require('../src/main/study').GOAL_BONUS + ' Sparks'));
+  assert.ok(SV.allText().join(' ').includes(require('../src/main/study').GOAL_PAY + ' Sparks for every minute of your goal'));
 });
 function loadStore(dir) {
   const orig = Module._load;
@@ -77,7 +77,14 @@ test('study: a 0.9.1 save (no history) keeps its stats, and the history survives
     const store = loadStore(dir); store.load(); assert.deepEqual(store.get().study, old); assert.equal(store.get().settings.studyGoal, 100);
     store.set({ study: S.recordFocus(store.get().study, { day: '2026-06-10', minutes: 50, bonus: 3000, goal: 50 }).stats }); store.saveNow();
     const again = loadStore(dir); again.load();
-    assert.deepEqual(again.get().study.days, [{ day: '2026-06-10', min: 50, goal: true }]); assert.equal(again.get().study.total, 13); assert.equal(again.get().study.sparks, 26000);
+    assert.deepEqual(again.get().study.days, [{ day: '2026-06-10', min: 50, goal: true }]); assert.equal(again.get().study.total, 13); assert.equal(again.get().study.sparks, 23500);
     assert.equal(S.recordFocus(again.get().study, { day: '2026-06-10', minutes: 50, bonus: 3000, goal: 50 }).reached, false, 'a restart does not pay again');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the bonus grows with the goal, so a tiny goal is no shortcut; study pay does not count feed levels', () => {
+  assert.deepEqual([0, 1, 100, 200, 960].map(S.goalBonusFor), [0, 50, 5000, 10000, 10000]); assert.equal(S.recordFocus({}, { day: '2026-06-10', minutes: 5, bonus: 0, goal: 1 }).goalBonus, 50);
+  const main = require('fs').readFileSync(require('path').join(__dirname, '../src/main/main.js'), 'utf8');
+  assert.ok(/rate: unfedRate/.test(main) && /unfedRate = \(\) => economy_\.sparkRate\(store\.get\(\)\.owned, null\)/.test(main));
+  assert.ok(/if \(name && !store\.get\(\)\.settings\.reduceMotion/.test(main), 'no big antic after a block with Reduce motion on');
 });

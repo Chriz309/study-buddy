@@ -5,11 +5,11 @@
 // block's end moves out by that gap (the countdown simply froze). A block used to complete on wake and pay its
 // full bonus, so closing the lid for 25 minutes was a free session. A clock set backwards never lengthens a block.
 const PRESETS = { '25/5': { focus: 25, brk: 5, long: 15, every: 4 }, '50/10': { focus: 50, brk: 10, long: 0, every: 0 } };
-const STUDY_PAY = 4;          // a finished focus minute pays this many times what the buddies earn on their own in a minute
+const STUDY_PAY = 4;          // a finished focus minute pays this many times what the buddies earn on their own in a minute, feeding not counted
 const MIN = 60000;
 const SLEEP_GAP_MS = 20000;   // ticks are 1 s apart: a gap this long means the PC slept (or the process was frozen)
 
-// rate = Sparks per second the buddies earn on their own (economy.js sparkRate)
+// rate = Sparks per second the buddies earn WITHOUT their feed levels: feeding is cheap and has no end, so counting it here paid it back five times over
 const perMinute = (rate) => Math.round(STUDY_PAY * 60 * Math.max(1, Number(rate) || 1));
 const bonusFor = (minutes, rate) => Math.round(perMinute(rate) * minutes);
 const pad = (n) => String(n).padStart(2, '0');
@@ -34,7 +34,9 @@ function viewStats(stats, day) {
 
 // ---- history + daily goal: stats.days = [{ day: 'YYYY-MM-DD', min, goal? }], oldest first; goal: true = that day's bonus has been paid ----
 // The newest HISTORY_DAYS entries are kept, counted by entry and not by age, so a clock that jumps far ahead for a moment cannot wipe the history.
-const HISTORY_DAYS = 60, GOAL_BONUS = 5000, DAY_MAX_MIN = 24 * 60;
+const HISTORY_DAYS = 60, GOAL_PAY = 50, GOAL_PAY_MAX = 200, DAY_MAX_MIN = 24 * 60;
+// the bonus grows with the goal (50 Sparks per minute, up to 200 minutes), so a tiny goal is no trick to earn the full bonus
+const goalBonusFor = (goal) => (goal > 0 ? Math.round(GOAL_PAY * Math.min(GOAL_PAY_MAX, goal)) : 0);
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const isDayKey = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
 const minutesOf = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(DAY_MAX_MIN, Math.round(v * 100) / 100) : 0);
@@ -56,8 +58,9 @@ function recordFocus(stats, { day, minutes, bonus, goal }) {
   if (!e) { e = { day, min: 0 }; days.push(e); }
   e.min = minutesOf(e.min + (Number(minutes) || 0)); days = days.sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-HISTORY_DAYS);
   const reached = goal > 0 && e.min >= goal && !e.goal && days.includes(e);
-  if (reached) { e.goal = true; s.sparks += GOAL_BONUS; }
-  return { stats: { ...s, days }, reached, goalBonus: reached ? GOAL_BONUS : 0 };
+  const goalBonus = reached ? goalBonusFor(goal) : 0;
+  if (reached) { e.goal = true; s.sparks += goalBonus; }
+  return { stats: { ...s, days }, reached, goalBonus };
 }
 // the last n days for the Study tab, oldest first, today last
 function viewHistory(stats, day, goal, n = 7) {
@@ -127,4 +130,4 @@ function createStudy({ now = Date.now, emit = () => {}, autoNext = () => true, r
   };
 }
 
-module.exports = { SLEEP_GAP_MS, PRESETS, STUDY_PAY, perMinute, bonusFor, fmt, dayKey, prevDay, recordSession, recordFocus, viewHistory, cleanDays, HISTORY_DAYS, GOAL_BONUS, viewStats, isFocusing, focusGate, statusLine, createStudy, EMPTY_STATS };
+module.exports = { SLEEP_GAP_MS, PRESETS, STUDY_PAY, perMinute, bonusFor, fmt, dayKey, prevDay, recordSession, recordFocus, viewHistory, cleanDays, HISTORY_DAYS, GOAL_PAY, goalBonusFor, viewStats, isFocusing, focusGate, statusLine, createStudy, EMPTY_STATS };

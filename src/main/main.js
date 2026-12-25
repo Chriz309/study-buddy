@@ -5,7 +5,7 @@ const fgProbe = require('./fgprobe');   // Windows foreground-window + fullscree
 const fsdetect = require('./fullscreen');   // pure: which displays are covered by a fullscreen app
 const store = require('./store');
 const engine = require('./engine');
-const { CHARACTERS, CURRENCY, DEV_TOOLS, GUMBALL_COST, RARITIES, PERSONALITIES, characterById, sizeFor, rollPool, lockedIds, tierUnlocked, pickWeighted, COSMETICS } = require('../shared/catalog');
+const { CHARACTERS, CURRENCY, DEV_TOOLS, GUMBALL_COST, GUMBALL_STEP, RARITIES, PERSONALITIES, characterById, sizeFor, rollPool, lockedIds, tierUnlocked, pickWeighted, COSMETICS } = require('../shared/catalog');
 const wardrobe = require('../shared/wardrobe');
 const { cleanPatch } = require('../shared/settings');
 const fs = require('fs');
@@ -496,6 +496,7 @@ function pushState() {
 // --- economy -------------------------------------------------------------
 // every owned buddy's feed level counts (the Care text always said "your whole collection earns faster"; only the active one used to)
 function sparkRate() { const s = store.get(); return economy_.sparkRate(s.owned, s.levels); }
+const unfedRate = () => economy_.sparkRate(store.get().owned, null);   // what study pay is based on
 let lastTick = Date.now();
 // The tick pays for at most a few seconds: a sleeping PC (timers frozen for hours) or a clock change used to pay, or take away, the whole gap.
 setInterval(() => { const now = Date.now(); const gap = now - lastTick; lastTick = now;
@@ -669,11 +670,11 @@ function applySettingsPatch(patch) {
   syncEngineSettings(); pushState(); refreshTrayMenu(); scheduleAntic(); if (mischief) { if (!mischiefEnabled()) mischief.stop('stopped'); mischief.refresh(); } return fullState();
 }
 // (the old direct 'buddy:unlock' purchase is gone: buddies only come out of the gumball machine)
-// Each buddy you already own makes the next crank 1.6x pricier (rounded to 1k).
+// Each buddy you already own makes the next crank GUMBALL_STEP times pricier (rounded to 1k).
 function gumballCost() {
   const s = store.get();
   const ownedImpl = CHARACTERS.filter(c => c.implemented && s.owned.includes(c.id)).length;
-  const raw = GUMBALL_COST * Math.pow(1.6, Math.max(0, ownedImpl - 1));
+  const raw = GUMBALL_COST * Math.pow(GUMBALL_STEP, Math.max(0, ownedImpl - 1));
   return Math.round(raw / 1000) * 1000;
 }
 // Gumball machine: spend Sparks for a random buddy you don't own yet.
@@ -895,11 +896,11 @@ function startAntic(name) {
 
 // --- study timer (pomodoro) ----------------------------------------------------------------------
 // The state machine is src/main/study.js (pure, wall clock). Here: tray menu, tick, calm focus (engine stayPut + no antics/mischief/chatter), celebration, stats.
-const studyTimer = study.createStudy({ now: Date.now, autoNext: () => store.get().settings.studyAuto === true, rate: sparkRate, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
+const studyTimer = study.createStudy({ now: Date.now, autoNext: () => store.get().settings.studyAuto === true, rate: unfedRate, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
 const studyStatus = () => studyTimer.status();
 const studyFocusing = () => study.isFocusing(studyStatus());
 const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
-const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), perMin: study.perMinute(sparkRate()), goalBonus: study.GOAL_BONUS, sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
+const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), perMin: study.perMinute(unfedRate()), goalBonus: study.goalBonusFor(studyGoal()), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
   ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
 const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'loop' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
@@ -920,7 +921,7 @@ function studyCelebrate(bonus, goalBonus) {
   petEventOut('popup', { text: '+' + bonus + ' ⚡' }); studySay(goalBonus ? 'studyGoal' : 'studyDone');
   if (goalBonus) setTimeout(() => { petEventOut('popup', { text: 'Daily goal! +' + goalBonus + ' ⚡' }); petEventOut('burst', { n: 18 }); }, 1500);   // after the first pop-up has faded
   const name = STUDY_CELEBRATE[store.get().active]; let ok = false;
-  if (name && !fsDisplays.size && !userHidden && petWin && petWin._shown) { try { engine.settle(); ok = engine.canStartScript(true) && startAntic(name); } catch (e) { logError('study celebrate', e); } }
+  if (name && !store.get().settings.reduceMotion && !fsDisplays.size && !userHidden && petWin && petWin._shown) { try { engine.settle(); ok = engine.canStartScript(true) && startAntic(name); } catch (e) { logError('study celebrate', e); } }
   if (!ok) { petEventOut('sparkle', { n: 14 }); petEventOut('happy'); }
 }
 function onStudyEvent(e) {

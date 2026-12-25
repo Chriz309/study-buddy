@@ -27,7 +27,7 @@ test('parseCommand validates the action and the preset on the main side', () => 
 });
 test('explainer copy has no em or en dashes and mentions the key facts', () => {
   const all = SV.allText().join('\n'); assert.ok(!/[–—]/.test(all));
-  assert.ok(/4 times/.test(all) && all.includes(require('../src/main/study').GOAL_BONUS + ' Sparks') && /25/.test(all) && /50/.test(all) && /15 minute/.test(all) && /tray/i.test(all));
+  assert.ok(/4 times/.test(all) && all.includes(require('../src/main/study').GOAL_PAY + ' Sparks') && /25/.test(all) && /50/.test(all) && /15 minute/.test(all) && /tray/i.test(all));
   for (const f of ['src/settings/study.js', 'src/shared/studyview.js']) assert.ok(!/[–—]/.test(fs.readFileSync(f, 'utf8')), f);
 });
 test('study tab is wired: nav button, section, scripts, preload and main handler', () => {

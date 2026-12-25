@@ -39,7 +39,7 @@ function statusLine(st, view) {
   return (st.phase === 'focus' ? 'Focus' : st.long ? 'Long break' : 'Break') + ' ' + fmt(st.remainingMs) + (st.paused ? ' (paused)' : ' left');
 }
 
-// opts: { now, emit }. Dev overrides: start(key, { focusMs, breakMs }) replaces the block lengths (no long break).
+// opts: { now, emit }. start(key, { focusMs, breakMs }) replaces the block lengths (no long break): 'custom' needs them, dev runs use them on a preset.
 function createStudy({ now = Date.now, emit = () => {} } = {}) {
   let phase = 'idle', paused = false, preset = null, cfg = null, endAt = 0, left = 0, total = 0, done = 0, isLong = false, seenAt = 0;
   const fire = (e) => { try { emit(e); } catch {} };
@@ -56,7 +56,7 @@ function createStudy({ now = Date.now, emit = () => {} } = {}) {
   function remaining() { return phase === 'idle' ? 0 : paused ? left : Math.min(total, Math.max(0, endAt - now())); }
   return {
     start(key, over) {
-      const p = PRESETS[key]; if (!p) return false;
+      const own = key === 'custom' && over && over.focusMs > 0 && over.breakMs > 0, p = own ? { focus: 0, brk: 0, long: 0, every: 0 } : PRESETS[key]; if (!p) return false;
       preset = key; done = 0;
       cfg = { focusMs: (over && over.focusMs) || p.focus * MIN, breakMs: (over && over.breakMs) || p.brk * MIN, longMs: over ? 0 : p.long * MIN, every: over ? 0 : p.every };
       startFocus(); return true;

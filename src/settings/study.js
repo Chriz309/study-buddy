@@ -27,6 +27,11 @@
           <button class="btn sm" data-c="skip">Skip</button>
           <button class="btn sm" data-c="stop">Stop</button>
         </div>
+        <form class="st-form st-custom" id="stCustom" aria-label="Custom timer" novalidate>
+          <label class="st-lab">Focus (min)<input class="field sm" id="stFocus" type="number" inputmode="numeric" step="5" min="${SV.CUSTOM.focus[0]}" max="${SV.CUSTOM.focus[1]}"></label>
+          <label class="st-lab">Break (min)<input class="field sm" id="stBreak" type="number" inputmode="numeric" step="1" min="${SV.CUSTOM.brk[0]}" max="${SV.CUSTOM.brk[1]}"></label>
+          <button class="btn" type="submit" data-when="start">Start custom</button>
+        </form>
       </div>
       <div class="card st-stats" id="stStats"></div>
     </div>
@@ -69,6 +74,18 @@
   const painters = [];   // one per feature below; each redraws its own part from `view`
   function paint() { paintTimer(); paintStats(); painters.forEach(f => f()); }
   window.addEventListener('focus', () => window.buddy.getState().then((s) => { view = s.study; paint(); }).catch(() => {}));   // a new day may have begun while the window was in the background
+  // ---- custom lengths: typed freely, put in range when the field is left (or Enter / Start is pressed) and remembered by main ----
+  {
+    const form = $('#stCustom'), fFocus = $('#stFocus'), fBreak = $('#stBreak'), CU = SV.CUSTOM;
+    const now = () => (view && view.custom) || CU.def;
+    const read = () => {
+      const was = now(), c = { focus: SV.clampNumber(fFocus.value, CU.focus, was.focus), brk: SV.clampNumber(fBreak.value, CU.brk, was.brk) };
+      fFocus.value = c.focus; fBreak.value = c.brk; return c;
+    };
+    form.addEventListener('change', () => send('custom', undefined, read()));
+    form.addEventListener('submit', (e) => { e.preventDefault(); send('startCustom', undefined, read()); });
+    painters.push(() => { const c = now(); if (document.activeElement !== fFocus) fFocus.value = c.focus; if (document.activeElement !== fBreak) fBreak.value = c.brk; });
+  }
   // a light 1 s redraw only while the window is open, the timer is running and this section is on screen (main's tick does the rest)
   window.buddy.onStudy((s) => { view = { ...(view || {}), ...s }; if (root.parentElement.classList.contains('active')) paintTimer(); });
   window.buddy.onState((s) => { view = s.study; paint(); });

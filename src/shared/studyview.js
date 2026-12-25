@@ -33,12 +33,27 @@
     if (action === 'start') return PRESET_KEYS.includes(arg) ? { action, preset: arg } : null;
     return { action };
   }
+  // ---- custom timer: the user's own block lengths in minutes ----
+  const CUSTOM = { focus: [5, 120], brk: [1, 30], def: { focus: 40, brk: 8 } };
+  // as remembered in the settings: anything missing, damaged or out of range becomes the default, so a bad save can never start a bad timer
+  function customOf(settings) {
+    const s = isObj(settings) ? settings : {}, f = whole(s.studyFocusMin, CUSTOM.focus), b = whole(s.studyBreakMin, CUSTOM.brk);
+    return { focus: f == null ? CUSTOM.def.focus : f, brk: b == null ? CUSTOM.def.brk : b };
+  }
+  const lengths = (action) => (_arg, o) => {
+    const focus = isObj(o) ? whole(o.focus, CUSTOM.focus) : null, brk = isObj(o) ? whole(o.brk, CUSTOM.brk) : null;
+    return focus == null || brk == null ? null : { action, focus, brk };
+  };
+  MORE.custom = lengths('custom'); MORE.startCustom = lengths('startCustom');   // only remember { focus, brk } / remember and start
+  Object.assign(api, { CUSTOM, customOf });
+
   const EXPLAINER = {
     title: 'What is the study timer?',
     intro: 'The Pomodoro method is a simple way to beat procrastination: work with full focus for a short block, then rest. Short blocks feel easy to start, and the breaks keep your brain fresh for the whole evening.',
     rhythm: [
       'Start 25 / 5: focus for 25 minutes, then a 5 minute short break. After 4 focus blocks you get a 15 minute long break.',
       'Start 50 / 10: focus for 50 minutes, then a 10 minute break. Great for deep work like past papers or long readings.',
+      'Start custom: pick your own lengths, 5 to 120 minutes of focus and 1 to 30 minutes of break. There is no long break here.',
     ],
     buddyTitle: 'What your buddy does',
     buddy: [

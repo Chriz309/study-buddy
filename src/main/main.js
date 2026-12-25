@@ -924,6 +924,12 @@ function studyCommand(action, arg, extra) {
   if (c.action === 'start') { startStudy(c.preset); return true; }
   return !!studyTimer[c.action]();
 }
+// custom lengths: remembered in the settings; the Study tab and the tray start a timer with them
+const studyCustom = () => studyView_.customOf(store.get().settings);
+studyParts.custom = studyCustom;
+studyDo.custom = (c) => { store.set({ settings: { studyFocusMin: c.focus, studyBreakMin: c.brk } }); pushState(); refreshTrayMenu(); return true; };
+studyDo.startCustom = (c) => { studyDo.custom(c); startStudy('custom', { focusMs: c.focus * 60000, breakMs: c.brk * 60000 }); return true; };
+const studyCustomItem = () => { const c = studyCustom(); return { label: 'Start custom (' + c.focus + ' / ' + c.brk + ')', click: () => studyCommand('startCustom', undefined, studyCustom()) }; };
 // No always-on interval: a one-second timeout that is armed only while a block is running (and re-arms itself). It advances the clock
 // (also finishing a block that ended while the PC slept) and refreshes the ring + tooltip.
 let studyTickT = null;
@@ -941,6 +947,7 @@ function studyMenu() {
   return { label: 'Study timer', submenu: [
     { label: study.statusLine(st, studyView().stats), enabled: false }, { type: 'separator' },
     { label: 'Start 25 / 5', click: () => studyCommand('start', '25/5') }, { label: 'Start 50 / 10', click: () => studyCommand('start', '50/10') },
+    studyCustomItem(),
     { label: st.paused ? 'Resume' : 'Pause', enabled: !idle, click: () => studyCommand(st.paused ? 'resume' : 'pause') },
     { label: 'Skip', enabled: !idle, click: () => studyCommand('skip') }, { label: 'Stop', enabled: !idle, click: () => studyCommand('stop') },
   ] };

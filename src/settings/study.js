@@ -30,6 +30,8 @@
       </div>
       <div class="card st-stats" id="stStats"></div>
     </div>
+    <!-- history and goal -->
+    <!-- exams -->
     <details class="card st-help">
       <summary><span>${esc(E.title)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="body"><p>${esc(E.intro)}</p><ul>${li(E.rhythm)}</ul>
@@ -48,7 +50,7 @@
     $('#stDots').innerHTML = d.show ? Array.from({ length: d.of }, (_, i) => '<span class="dot' + (i < d.done ? ' on' : i + 1 === d.current ? ' now' : '') + '"></span>').join('') +
       '<span class="lbl">Block ' + (d.current || Math.min(d.done + 1, d.of)) + ' of ' + d.of + '</span>' : '';
     $('#stSub').textContent = idle ? 'Pick a rhythm to begin. Your buddy will keep you company.' : st.phase === 'focus' ? 'Stay with one task. Your buddy is being quiet.' : 'Break time. Stand up, stretch, drink some water.';
-    root.querySelectorAll('[data-c]').forEach(b => { const k = b.dataset.c; b.disabled = !c[k]; });
+    root.querySelectorAll('[data-c],[data-when]').forEach(b => { b.disabled = !c[b.dataset.when || b.dataset.c]; });
     const pb = $('#stPause'); pb.dataset.c = c.resume ? 'resume' : 'pause'; pb.textContent = c.resume ? 'Resume' : 'Pause'; pb.disabled = !(c.pause || c.resume);
   }
   function paintStats() {
@@ -59,9 +61,14 @@
   }
   root.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-c]'); if (!b || b.disabled) return;
-    window.buddy.studyCmd(b.dataset.c, b.dataset.p).then((r) => { if (r && r.study) { view = r.study; paint(); } }).catch(() => {});
+    send(b.dataset.c, b.dataset.p);
   });
-  function paint() { paintTimer(); paintStats(); }
+  function send(action, arg, extra) {
+    return window.buddy.studyCmd(action, arg, extra).then((r) => { if (r && r.study) { view = r.study; paint(); } return r; }).catch(() => null);
+  }
+  const painters = [];   // one per feature below; each redraws its own part from `view`
+  function paint() { paintTimer(); paintStats(); painters.forEach(f => f()); }
+  window.addEventListener('focus', () => window.buddy.getState().then((s) => { view = s.study; paint(); }).catch(() => {}));   // a new day may have begun while the window was in the background
   // a light 1 s redraw only while the window is open, the timer is running and this section is on screen (main's tick does the rest)
   window.buddy.onStudy((s) => { view = { ...(view || {}), ...s }; if (root.parentElement.classList.contains('active')) paintTimer(); });
   window.buddy.onState((s) => { view = s.study; paint(); });

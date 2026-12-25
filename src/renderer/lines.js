@@ -569,6 +569,9 @@
       "Past midnight. A glass of water would be nice."]
   };
 
+  // Later additions, one entry per kind: { any: [...], <character>: [...] }. A character without lines of its own says the `any` lines.
+  const EXTRA = {};
+
   // Study timer lines (pomodoro): start of a focus block, focus done, break over, stopped early. Short, no dashes.
   const STUDY = {
     blob: {
@@ -609,6 +612,7 @@
 
   // Pool for (character, kind). Unknown kind falls back to idle, unknown character to blob.
   function getPool(charId, kind, hour) {
+    if (Object.hasOwn(EXTRA, kind)) return { kind, pool: EXTRA[kind][charId] || EXTRA[kind].any, night: false };
     if (STUDY_KINDS.includes(kind)) return { kind, pool: (STUDY[charId] || STUDY.blob)[kind], night: false };
     const voice = LINES[charId] || LINES.blob;
     const k = voice[kind] ? kind : 'idle';
@@ -656,6 +660,6 @@
     return { pick };
   }
 
-  const api = { LINES, SHARED, STUDY, STUDY_KINDS, KINDS, MAX_LEN, getPool, createPicker, isNight };
+  const api = { LINES, SHARED, STUDY, STUDY_KINDS, EXTRA, KINDS, MAX_LEN, getPool, createPicker, isNight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SBLines = api;
 })(typeof window !== 'undefined' ? window : this);

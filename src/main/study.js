@@ -17,11 +17,12 @@ const prevDay = (key) => { const [y, m, d] = key.split('-').map(Number); return 
 
 // ---- stats: { total, streak, lastDay, today, todayDay } (persisted in the save as `study`) ----
 const EMPTY_STATS = { total: 0, streak: 0, lastDay: '', today: 0, todayDay: '' };
+const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 function recordSession(stats, day, bonus) {
-  const s = { ...EMPTY_STATS, ...stats };
+  const s = { ...EMPTY_STATS, ...(isObj(stats) ? stats : {}) };   // everything else stored in `study` is carried over untouched
   const today = s.todayDay === day ? s.today + 1 : 1;
   const streak = s.lastDay === day ? Math.max(1, s.streak) : s.lastDay === prevDay(day) ? s.streak + 1 : 1;
-  return { total: s.total + 1, streak, lastDay: day, today, todayDay: day, sparks: (Number(s.sparks) || 0) + (Number(bonus) || 0) };
+  return { ...s, total: s.total + 1, streak, lastDay: day, today, todayDay: day, sparks: (Number(s.sparks) || 0) + (Number(bonus) || 0) };
 }
 // what to show on a given day: a stale "today" is 0, a streak that missed yesterday is 0
 function viewStats(stats, day) {

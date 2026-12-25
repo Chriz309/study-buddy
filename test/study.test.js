@@ -87,6 +87,11 @@ test('stats: same day counts up, streak grows on consecutive days and resets aft
   assert.equal(S.prevDay('2026-03-01'), '2026-02-28'); assert.equal(S.prevDay('2026-01-01'), '2025-12-31');
 });
 
+test('stats: whatever else is stored in `study` is carried over, and a damaged entry starts fresh', () => {
+  assert.deepEqual(S.recordSession({ total: 4, extra: [1] }, '2026-06-10', 60), { total: 5, streak: 1, lastDay: '2026-06-10', today: 1, todayDay: '2026-06-10', extra: [1], sparks: 60 });
+  for (const junk of [null, 'x', 7, [1]]) assert.equal(S.recordSession(junk, '2026-06-10').total, 1);
+});
+
 test('status line text', () => {
   const v = { today: 3, total: 9, streak: 2 };
   assert.equal(S.statusLine({ phase: 'idle' }, v), 'Today: 3 sessions'); assert.equal(S.statusLine({ phase: 'idle' }, { today: 1 }), 'Today: 1 session');

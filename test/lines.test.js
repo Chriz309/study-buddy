@@ -90,3 +90,13 @@ test('pick is deterministic for a seeded rng', () => {
   const a = createPicker(rng(42)), b = createPicker(rng(42));
   for (let i = 0; i < 60; i++) assert.equal(a.pick('hero', 'study', 12), b.pick('hero', 'study', 12));
 });
+
+test('later study lines (EXTRA): own lines for every character, a generic pool for characters added later, all short and plain', () => {
+  const { EXTRA } = require('../src/renderer/lines');
+  for (const k of Object.keys(EXTRA)) for (const c of [...CHARS, 'any']) {
+    const pool = EXTRA[k][c]; assert.ok(pool && pool.length >= 2, k + '.' + c); assert.equal(new Set(pool).size, pool.length);
+    for (const l of pool) { assert.ok(l.length > 0 && l.length <= MAX_LEN, l); assert.ok(!/[\u2013\u2014<>]/.test(l), l); }
+    assert.equal(getPool(c, k, 12).pool, pool);
+    assert.equal(getPool('someone_new', k, 12).pool, EXTRA[k].any); assert.ok(createPicker(() => 0.5).pick('someone_new', k, 12));
+  }
+});

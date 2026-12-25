@@ -753,7 +753,7 @@ ipcMain.on('pet:release', (_e, a) => { const sat = satOf(a); if (sat) return sat
 ipcMain.on('pet:tap', (_e, a) => { const sat = satOf(a); if (sat) return sat.tap(); engine.petted(); });
 ipcMain.on('pet:speaking', (_e, ms, a) => { const sat = satOf(a); if (sat) return sat.speaking(ms); engine.holdForSpeech(Date.now(), Number(ms)); });   // a speech line is showing: stand still until it is gone
 
-ipcMain.handle('study:cmd', (_e, action, preset) => ({ ok: studyCommand(action, preset), study: studyView() }));
+ipcMain.handle('study:cmd', (_e, action, arg, extra) => { const r = studyCommand(action, arg, extra); return { ok: r === true, reason: typeof r === 'string' ? r : '', study: studyView() }; });
 ipcMain.on('app:openSettings', () => openSettings());
 ipcMain.on('app:toggle', (_e, key) => toggle(key));
 ipcMain.on('app:hideBuddy', () => { hideBuddy(); refreshTrayMenu(); pushState(); });
@@ -881,7 +881,9 @@ function startAntic(name) {
 const studyTimer = study.createStudy({ now: Date.now, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
 const studyStatus = () => studyTimer.status();
 const studyFocusing = () => study.isFocusing(studyStatus());
-const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) } });
+const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
+const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
+  ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
 const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
 // The buddy is hidden behind fullscreen apps (lecture videos, PDFs) and can be hidden by hand: the end of a block must still reach the user.
@@ -916,8 +918,9 @@ function onStudyEvent(e) {
 }
 function startStudy(key, over) { if (studyTimer.start(key, over)) studySay('studyStart'); }
 // the one place the tray and the settings Study tab both go through (the renderer's request is validated first)
-function studyCommand(action, preset) {
-  const c = studyView_.parseCommand(action, preset); if (!c) return false;
+function studyCommand(action, arg, extra) {
+  const c = studyView_.parseCommand(action, arg, extra); if (!c) return false;
+  if (studyDo[c.action]) return studyDo[c.action](c);
   if (c.action === 'start') { startStudy(c.preset); return true; }
   return !!studyTimer[c.action]();
 }

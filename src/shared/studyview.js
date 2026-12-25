@@ -4,6 +4,9 @@
 (function (root) {
   const PRESET_KEYS = ['25/5', '50/10'];
   const ACTIONS = ['start', 'pause', 'resume', 'skip', 'stop'];
+  const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  const whole = (v, [min, max]) => (Number.isInteger(v) && v >= min && v <= max ? v : null);   // the number itself when it is a whole number in range, else null
+  const api = {}, MORE = {};   // MORE: the requests of the features below, action -> (arg, extra) => command or null (see parseCommand)
   const pad = (n) => String(n).padStart(2, '0');
   const clock = (ms) => { const s = Math.max(0, Math.ceil((Number(ms) || 0) / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
   const phaseLabel = (st) => !st || st.phase === 'idle' ? 'Ready' : st.phase === 'focus' ? 'Focus' : st.long ? 'Long break' : 'Short break';
@@ -18,10 +21,16 @@
     const idle = !st || st.phase === 'idle';
     return { start: idle, pause: !idle && !st.paused, resume: !idle && !!st.paused, skip: !idle, stop: !idle };
   }
-  // main-side validation of a renderer request: returns { action, preset? } or null
-  function parseCommand(action, preset) {
+  // what the user typed in a number field -> a whole number in range; empty or nonsense -> the value it had before
+  function clampNumber(text, range, was) {
+    const n = String(text == null ? '' : text).trim() === '' ? NaN : Math.round(Number(text));
+    return Number.isFinite(n) ? Math.min(range[1], Math.max(range[0], n)) : was;
+  }
+  // main-side validation of a renderer request: returns { action, ... } or null. Nothing the page sends is used unless it comes out of here.
+  function parseCommand(action, arg, extra) {
+    if (typeof action === 'string' && Object.hasOwn(MORE, action)) return MORE[action](arg, extra);
     if (!ACTIONS.includes(action)) return null;
-    if (action === 'start') return PRESET_KEYS.includes(preset) ? { action, preset } : null;
+    if (action === 'start') return PRESET_KEYS.includes(arg) ? { action, preset: arg } : null;
     return { action };
   }
   const EXPLAINER = {
@@ -47,6 +56,6 @@
     tray: 'The tray menu has the same controls: right-click the buddy icon and open Study timer.',
   };
   const allText = () => [EXPLAINER.title, EXPLAINER.intro, ...EXPLAINER.rhythm, EXPLAINER.buddyTitle, ...EXPLAINER.buddy, EXPLAINER.tipsTitle, ...EXPLAINER.tips, EXPLAINER.tray];
-  const api = { PRESET_KEYS, ACTIONS, clock, phaseLabel, dots, controls, parseCommand, EXPLAINER, allText };
+  Object.assign(api, { PRESET_KEYS, ACTIONS, clock, phaseLabel, dots, controls, clampNumber, parseCommand, EXPLAINER, allText });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.StudyView = api;
 })(typeof window !== 'undefined' ? window : this);

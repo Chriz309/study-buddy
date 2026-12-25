@@ -7,7 +7,7 @@ contextBridge.exposeInMainWorld('buddy', {
   onSparks:      (cb) => ipcRenderer.on('sparks', (_e, n) => cb(n)),
   onStudy:       (cb) => ipcRenderer.on('study', (_e, s) => cb(s)),   // study timer tick: { phase, paused, remainingMs, totalMs }
 
-  studyCmd:      (action, preset) => ipcRenderer.invoke('study:cmd', action, preset),   // start(preset '25/5'|'50/10') | pause | resume | skip | stop, validated in main
+  studyCmd:      (action, arg, extra) => ipcRenderer.invoke('study:cmd', action, arg, extra),   // start('25/5'|'50/10'), pause, resume, skip, stop and the feature commands in shared/studyview.js: all validated in main (parseCommand)
 
   // pet rendering stream (per-display overlay)
   onPet:         (cb) => ipcRenderer.on('pet', (_e, p) => cb(p)),

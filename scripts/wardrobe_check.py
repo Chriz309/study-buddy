@@ -35,12 +35,12 @@ def with_face(im):
     return im
 
 
-BASE = {'hero': js_frames('art-hero.js'), 'wizard': js_frames('art-wizard.js'), 'panda': js_frames('art-panda.js'), 'owl': js_frames('art-owl.js'), 'dragon': js_frames('art-dragon.js'), 'penguin': js_frames('art-penguin.js'), 'fox': js_frames('art-fox.js'), 'octopus': js_frames('art-octopus.js'),
+BASE = {'hero': js_frames('art-hero.js'), 'wizard': js_frames('art-wizard.js'), 'panda': js_frames('art-panda.js'), 'owl': js_frames('art-owl.js'), 'dragon': js_frames('art-dragon.js'), 'penguin': js_frames('art-penguin.js'), 'fox': js_frames('art-fox.js'), 'octopus': js_frames('art-octopus.js'), 'capybara': js_frames('art-capybara.js'),
         'cat': {**js_frames('art-cat.js'), **js_frames('art-cat-mischief.js')},
         'blob': {'front': with_face(body('art.js')), 'back': body('art.js')},
         'ghost': {'front': with_face(body('art-ghost.js')), 'back': body('art-ghost.js')}}
-TARGET_H = {'hero': 160, 'wizard': 144, 'cat': 200, 'blob': 130, 'ghost': 160, 'panda': 216, 'owl': 216, 'dragon': 216, 'penguin': 216, 'fox': 216, 'octopus': 216}
-PIXEL = ('hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus')
+TARGET_H = {'hero': 160, 'wizard': 144, 'cat': 200, 'blob': 130, 'ghost': 160, 'panda': 216, 'owl': 216, 'dragon': 216, 'penguin': 216, 'fox': 216, 'octopus': 216, 'capybara': 216}
+PIXEL = ('hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus', 'capybara')
 
 
 def render(char, p):

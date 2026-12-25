@@ -14,6 +14,7 @@
     panda:  { file: 'art-panda.js',  pose: 'idle',  get: () => (window.PANDA_ART || {}).idle, px: true },
     owl:    { file: 'art-owl.js',    pose: 'idle',  get: () => (window.OWL_ART || {}).idle, px: true },
     octopus: { file: 'art-octopus.js', pose: 'idle', get: () => (window.OCTOPUS_ART || {}).idle, px: true },
+    capybara: { file: 'art-capybara.js', pose: 'idle', get: () => (window.CAPYBARA_ART || {}).idle, px: true },
     fox: { file: 'art-fox.js', pose: 'idle', get: () => (window.FOX_ART || {}).idle, px: true },
     penguin: { file: 'art-penguin.js', pose: 'idle', get: () => (window.PENGUIN_ART || {}).idle, px: true },
     dragon: { file: 'art-dragon.js', pose: 'idle',  get: () => (window.DRAGON_ART || {}).idle, px: true },

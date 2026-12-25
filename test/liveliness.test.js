@@ -9,7 +9,7 @@ const { createManager } = require('../src/main/mischief/manager');
 const { LAYOUTS, freshEngine, rng } = require('./helpers');
 
 const SIZE = 100, LAYOUT = LAYOUTS.single, DISP = LAYOUT[0];
-const CHARS = { blob: { move: 'walk', gait: 'hop' }, cat: { move: 'walk', gait: 'step' }, hero: { move: 'walk', gait: 'step' }, wizard: { move: 'walk', gait: 'step' }, panda: { move: 'walk', gait: 'step' }, owl: { move: 'walk', gait: 'step' }, dragon: { move: 'walk', gait: 'step' }, penguin: { move: 'walk', gait: 'step' }, fox: { move: 'walk', gait: 'step' }, ghost: { move: 'float', gait: 'hop' }, octopus: { move: 'float', gait: 'hop' } };
+const CHARS = { blob: { move: 'walk', gait: 'hop' }, cat: { move: 'walk', gait: 'step' }, hero: { move: 'walk', gait: 'step' }, wizard: { move: 'walk', gait: 'step' }, panda: { move: 'walk', gait: 'step' }, owl: { move: 'walk', gait: 'step' }, dragon: { move: 'walk', gait: 'step' }, penguin: { move: 'walk', gait: 'step' }, fox: { move: 'walk', gait: 'step' }, ghost: { move: 'float', gait: 'hop' }, octopus: { move: 'float', gait: 'hop' }, capybara: { move: 'walk', gait: 'step' } };
 
 // 10 simulated minutes at 60 fps. Mirrors main.js: the antic planner decides when, a walking sprite is settled, a busy one retries in 8 s.
 function simulate(charId, mischief, seed, minutes = 10) {

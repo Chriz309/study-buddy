@@ -23,7 +23,7 @@ FakeWin.getAllWindows = () => FakeWin.all.filter(w => !w.destroyed);
 const live = () => FakeWin.all.filter(w => !w.destroyed);
 
 const petBox = (M) => { const Wd = Math.max(Math.round(M * 1.6), 240), Ht = Math.max(Math.round(M * 2.45), 210); return { Wd, Ht, localX: Math.round((Wd - M) / 2), localY: Ht - Math.round(M * 0.22) - M }; };
-const FAKE_IDS = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'blob', 'ghost', 'cat', 'hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus']);
+const FAKE_IDS = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'blob', 'ghost', 'cat', 'hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus', 'capybara']);
 
 function setup(over = {}) {
   FakeWin.all = [];

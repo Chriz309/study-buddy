@@ -16,7 +16,7 @@ const RESCUE_MIN_DROP = 150, RESCUE_COOLDOWN_MS = 20000;
 const FROG = { sc: 0.6, hue: 100 };
 
 // who plays which part: [the one that starts it, the partner]
-const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'] };
+const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'], show: ['hero', 'capybara'] };
 const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 const centre = (p) => ({ x: p.x + p.size / 2, y: p.y + p.size / 2 });
 const dist = (a, b) => { const p = centre(a), q = centre(b); return Math.hypot(p.x - q.x, p.y - q.y); };
@@ -223,6 +223,16 @@ function createSession(kind, A, B, o) {
         once('a', () => { ev(ea, 'popup', { text: 'Top marks!' }); ev(eb, 'sparkle', { n: 10 }); ev(eb, 'happy'); });
         if (sh.pt >= 1.7) finish();
       },
+    },
+    // show: the hero strikes a pose, the capybara goes on eating
+    show: {
+      approach(dt) { faceTo(eb, ea); setSt(eb, 'idle'); if (come(ea, eb, 1.2, dt)) go('flex'); },
+      flex() {
+        still(ea, 'flex'); still(eb, Math.floor(sh.pt / 0.7) % 2 ? 'melon2' : 'melon1');
+        once('look', () => { ev(ea, 'popup', { text: 'Behold!' }); ev(ea, 'sparkle', { n: 10 }); }); if (sh.pt > 2) once('see', () => { ev(ea, 'popup', { text: 'Did you see?' }); ev(ea, 'sparkle', { n: 6 }); }); if (sh.pt > 3.3) once('nice', () => ev(eb, 'popup', { text: 'Nice.' }));
+        if (sh.pt >= 4.4) go('friends');
+      },
+      friends() { still(ea, 'happy'); still(eb, 'happy'); once('hearts', () => { ev(ea, 'happy'); ev(eb, 'happy'); }); if (sh.pt >= 1.5) finish(); },
     },
     // rescue: the hero dashes under the falling buddy, catches it (no parachute), sets it down, hearts + a line
     rescue: {

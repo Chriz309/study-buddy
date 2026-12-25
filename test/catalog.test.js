@@ -26,17 +26,23 @@ test('Merlo is a legendary tier-3 walker in the gumball pool at legendary weight
 
 test('gumball: every unowned buddy is in the pool from the first crank, any tier', () => {
   const ids = (o) => cat.rollPool(o).map(c => c.id).sort();
-  assert.deepEqual(ids(['blob']), ['cat', 'dragon', 'fox', 'ghost', 'hero', 'octopus', 'owl', 'panda', 'penguin', 'wizard']);
-  assert.deepEqual(ids(['blob', 'ghost']), ['cat', 'dragon', 'fox', 'hero', 'octopus', 'owl', 'panda', 'penguin', 'wizard']);
-  assert.deepEqual(ids(['blob', 'cat', 'dragon', 'fox', 'ghost', 'hero', 'octopus', 'owl', 'panda', 'penguin', 'wizard']), []);
+  assert.deepEqual(ids(['blob']), ['capybara', 'cat', 'dragon', 'fox', 'ghost', 'hero', 'octopus', 'owl', 'panda', 'penguin', 'wizard']);
+  assert.deepEqual(ids(['blob', 'ghost']), ['capybara', 'cat', 'dragon', 'fox', 'hero', 'octopus', 'owl', 'panda', 'penguin', 'wizard']);
+  assert.deepEqual(ids(['blob', 'capybara', 'cat', 'dragon', 'fox', 'ghost', 'hero', 'octopus', 'owl', 'panda', 'penguin', 'wizard']), []);
   assert.deepEqual(cat.lockedIds(['blob']), []);
 });
 
+test('every buddy has a known rarity', () => {
+  for (const c of cat.CHARACTERS) { assert.ok(cat.RARITIES[c.rarity], c.id + ' rarity ' + c.rarity); }
+});
+
 test('gumball: picks are rarity-weighted, the unique hero can come out of the first crank but less often', () => {
-  const pool = cat.rollPool(['blob']); const n = { ghost: 0, cat: 0, hero: 0, owl: 0, dragon: 0, penguin: 0, fox: 0, octopus: 0, panda: 0, wizard: 0 };
+  const pool = cat.rollPool(['blob']); const n = { ghost: 0, cat: 0, hero: 0, owl: 0, dragon: 0, penguin: 0, fox: 0, octopus: 0, capybara: 0, panda: 0, wizard: 0 };
   let seed = 7; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 20000; i++) n[cat.pickWeighted(pool, rand).id]++;
-  assert.ok(n.hero > 1000, 'hero shows up'); const w = (id) => cat.RARITIES[cat.characterById(id).rarity].weight, sum = pool.reduce((a, c) => a + w(c.id), 0), rolls = Object.values(n).reduce((a, b) => a + b, 0);
+  const w = (id) => cat.RARITIES[cat.characterById(id).rarity].weight, sum = pool.reduce((a, c) => a + w(c.id), 0), rolls = Object.values(n).reduce((a, b) => a + b, 0);
+  assert.ok(n.hero > rolls * w('hero') / sum * 0.8, 'hero shows up as often as its rarity says');   // a share, not a fixed count: every new buddy makes the others a little rarer
+  assert.ok(n.hero < n.cat, 'but less often than an uncommon one');
   for (const id of Object.keys(n)) assert.ok(Math.abs(n[id] / rolls - w(id) / sum) < 0.015, id + ' should match its rarity: ' + JSON.stringify(n));
   assert.equal(cat.pickWeighted(pool, () => 0).id, pool[0].id); assert.equal(cat.pickWeighted(pool, () => 0.999999).id, pool[pool.length - 1].id);
 });

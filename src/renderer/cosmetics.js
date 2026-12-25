@@ -117,7 +117,16 @@
     walk1: P([54, 11, 2, 30], [51, 36, 3, -20], null), walk2: P([54, 11, 2, 30], [51, 36, 3, -20], null), jug1: jug, jug2: jug, jug3: jug, ink2: P(null, null, null),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS };
+  // ---- Biscuit: 72x72 frames, items at 2x; a flat head made for hats. In the tub and under the oranges the head is taken. ----
+  const cap = (dy, tie = true) => P([36, 13 + dy, 2, 0], [36, 26 + dy, 3, 0], tie ? [36, 51 + dy, 2, 0] : null);
+  const CAPYBARA = { w: 72, h: 72, poses: {
+    idle: cap(0), happy: cap(0), sad: cap(0), surprised: cap(-1), read: cap(1, false), melon1: cap(0, false), melon2: cap(0, false), sleep: P([33, 35, 2, 0], [32, 47, 3, 0], null),
+    walk1: P([51, 18, 2, 12], [55, 25, 3, 0, 0.5], [46, 42, 2, 0]), walk2: P([51, 17, 2, 12], [55, 24, 3, 0, 0.5], [46, 41, 2, 0]),
+    orange1: P(null, [36, 30, 2.7, 0], [36, 53, 1.8, 0]), orange2: P(null, [36, 34, 2.4, 0], [36, 55, 1.6, 0]), orange3: P(null, [36, 39, 2.1, 0], [36, 57, 1.4, 0]), wobble: P(null, [36, 39, 2.1, 0], [36, 57, 1.4, 0]),
+    tub1: P(null, [36, 29, 3, 0], null), tub2: P(null, [36, 29, 3, 0], null),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, capybara: CAPYBARA };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

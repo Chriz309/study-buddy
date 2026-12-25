@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -597,6 +597,40 @@ function octoMultitask(R = Math.random) {
   }, R));
 }
 
+// ---------------------------------------------------------------- Biscuit (capybara). In no hurry at all.
+// bath: a hot tub, a towel, one orange floating by.
+function capyBath(R = Math.random) {
+  return spell('bath', 14000, (c) => {
+    const { e } = c, soak = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.85, st: i % 2 ? 'tub2' : 'tub1', f: gnd }));
+    return [
+      { d: 0.5, st: 'happy', on: () => ev(e, 'popup', { text: 'Bath time.' }), f: gnd }, { d: 0.6, st: 'tub1', on: () => { ev(e, 'land', { vy: 260 }); ev(e, 'dust'); }, f: gnd }, ...soak(4),
+      { d: 0.85, st: 'tub2', on: () => ev(e, 'popup', { text: 'Aaah.' }), f: gnd }, ...soak(4), { d: 1.4, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'All soft now.' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// oranges: one, two, three on the head. They wobble. Biscuit does not.
+function capyOranges(R = Math.random) {
+  return spell('oranges', 12000, (c) => {
+    const { e } = c, put = (n) => ({ d: 1.1, st: 'orange' + n, on: () => { ev(e, 'squash', { a: 0.18 }); ev(e, 'popup', { text: ['One.', 'Two.', 'Three.'][n - 1] }); }, f: gnd });
+    return [
+      { d: 0.6, st: 'idle', f: gnd }, put(1), put(2), put(3), ...Array.from({ length: 6 }, (_, i) => ({ d: 0.3, st: i % 2 ? 'orange3' : 'wobble', f: gnd })),
+      { d: 1.2, st: 'orange3', on: () => ev(e, 'popup', { text: 'Steady.' }), f: gnd }, { d: 1.5, st: 'happy', on: () => { ev(e, 'sparkle', { n: 12 }); ev(e, 'popup', { text: 'Balance!' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// melon: a slice of watermelon, eaten with great care.
+function capyMelon(R = Math.random) {
+  return spell('melon', 12000, (c) => {
+    const { e } = c, chew = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.45, st: 'melon2', on: () => { if (i % 2 === 0) ev(e, 'squash', { a: 0.1 }); }, f: gnd }));
+    return [
+      { d: 1.8, st: 'melon1', on: () => ev(e, 'popup', { text: 'Oh. Melon.' }), f: gnd }, { d: 0.6, st: 'melon2', on: () => ev(e, 'popup', { text: 'Crunch.' }), f: gnd }, ...chew(5),
+      { d: 1.0, st: 'melon1', f: gnd }, ...chew(4), { d: 1.4, st: 'happy', on: () => { ev(e, 'sparkle', { n: 6 }); ev(e, 'popup', { text: 'Good melon.' }); }, f: gnd },
+    ];
+  }, R);
+}
+
 // ---------------------------------------------------------------- Dune (fennec fox)
 // pounce: hears something under the taskbar, leaps in a high arc and lands nose first.
 function foxPounce(R = Math.random) {
@@ -738,10 +772,11 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   dragon: { toast: dragonToast, loop: dragonLoop, hiccups: dragonHiccups },
   penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing },
   fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
-  octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'] };
+  octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask },
+  capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

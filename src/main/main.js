@@ -552,6 +552,7 @@ function refreshTrayMenu() {
       { label: 'DEV: unlock Maple (red panda)', click: () => devUnlock('panda') }, ...scripts.ANTIC_NAMES.panda.map(n => ({ label: 'DEV: red panda ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Hoot (owl)', click: () => devUnlock('owl') }, ...scripts.ANTIC_NAMES.owl.map(n => ({ label: 'DEV: owl ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Squiggle (octopus)', click: () => devUnlock('octopus') }, ...scripts.ANTIC_NAMES.octopus.map(n => ({ label: 'DEV: octopus ' + n, click: () => devTrigger(n) })),
+      { label: 'DEV: unlock Biscuit (capybara)', click: () => devUnlock('capybara') }, ...scripts.ANTIC_NAMES.capybara.map(n => ({ label: 'DEV: capybara ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Dune (fox)', click: () => devUnlock('fox') }, ...scripts.ANTIC_NAMES.fox.map(n => ({ label: 'DEV: fox ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Pebble (penguin)', click: () => devUnlock('penguin') }, ...scripts.ANTIC_NAMES.penguin.map(n => ({ label: 'DEV: penguin ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Ember (dragon)', click: () => devUnlock('dragon') }, ...scripts.ANTIC_NAMES.dragon.map(n => ({ label: 'DEV: dragon ' + n, click: () => devTrigger(n) })),
@@ -903,7 +904,7 @@ const studyFocusing = () => study.isFocusing(studyStatus());
 const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
 const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), perMin: study.perMinute(unfedRate()), goalBonus: study.goalBonusFor(studyGoal()), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
   ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
-const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'loop', penguin: 'slide', fox: 'zoomies', octopus: 'juggle' };   // each character's best antic; others get sparkles + a happy squish
+const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'loop', penguin: 'slide', fox: 'zoomies', octopus: 'juggle', capybara: 'oranges' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
 // daily goal + the last 7 days
 const studyGoal = () => studyView_.goalOf(store.get().settings);

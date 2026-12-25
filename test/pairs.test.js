@@ -182,12 +182,12 @@ test('slot exclusivity: a pair never overlaps a satellite antic or a second pair
 });
 
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(require('fs').readFileSync(require('path').join(__dirname, '../src/renderer/app.js'), 'utf8'))[1])();
-for (const [kind, want] of [['picnic', ['roast', 'munch', 'tea']], ['gift', ['gift', 'surprised', 'listen']], ['lesson', ['teach', 'busy1', 'busy2']]]) {
+for (const [kind, want] of [['picnic', ['roast', 'munch', 'tea']], ['gift', ['gift', 'surprised', 'listen']], ['lesson', ['teach', 'busy1', 'busy2']], ['show', ['flex', 'melon1', 'melon2']]]) {
   test(`${kind}: plays to the end from either side and at the screen edges, side by side, only with frames both buddies have`, () => {
     const [a, b] = pairs.CAST[kind];
     for (const [xa, xb] of [[300, 800], [800, 300], [5, 40], [1815, 1780], [1815, 1300], [5, 500], [600, 600]]) {
       const A = mk(a, xa), B = mk(b, xb), s = start(kind, A, B), seen = new Set(); let apart = 0;
-      const t = run(s, A, B, 25000, () => { for (const X of [A, B]) { seen.add(X.engine.state); if (!['idle', 'walk'].includes(X.engine.state)) assert.ok(POSE[X.id][X.engine.state], X.id + ' ' + X.engine.state); if (s.phase !== 'approach' && !s.done) apart = Math.max(apart, Math.abs(Math.abs(A.engine.pos.x - B.engine.pos.x) - SIZE * 1.15)); } });
+      const t = run(s, A, B, 25000, () => { for (const X of [A, B]) { seen.add(X.engine.state); if (!['idle', 'walk'].includes(X.engine.state)) assert.ok(X.id === 'hero' ? X.engine.state === 'flex' || X.engine.state === 'happy' : POSE[X.id][X.engine.state], X.id + ' ' + X.engine.state); if (s.phase !== 'approach' && !s.done) apart = Math.max(apart, Math.abs(Math.abs(A.engine.pos.x - B.engine.pos.x) - SIZE * 1.15)); } });
       assert.ok(s.done && !s.aborted, s.aborted + ' ' + xa + '/' + xb); assert.ok(t < 16000, 'took ' + t); for (const w of want) assert.ok(seen.has(w), w); assert.ok(apart < SIZE * 0.2, 'stood ' + apart + ' off');
       for (const X of [A, B]) { const e = X.engine; assert.equal(e.script, null); assert.ok(!e.mischief); assert.ok(e.pos.x >= 0 && e.pos.x + SIZE <= 1920); if (e.moveType !== 'float') assert.ok(Math.abs(e.pos.y - e.floorAt(e.pos.x)) < 1); else assert.ok(e.pos.y + SIZE <= e.floorAt(e.pos.x) + SIZE); }
       assert.ok(Math.sign(B.engine.pos.x - A.engine.pos.x) === A.engine.facing || xa === xb, 'looks at the partner');

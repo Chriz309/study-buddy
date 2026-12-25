@@ -18,7 +18,7 @@ const artKeys = (f) => [...read(f).matchAll(/^\s*(\w+)\s*:\s*"data:image\/png/gm
 const FRAMES = {
   blob: ['front', 'back'], ghost: ['front', 'back'],
   cat: [...artKeys('src/renderer/art-cat.js'), ...artKeys('src/renderer/art-cat-mischief.js')],
-  hero: artKeys('src/renderer/art-hero.js'), wizard: artKeys('src/renderer/art-wizard.js'), panda: artKeys('src/renderer/art-panda.js'),
+  hero: artKeys('src/renderer/art-hero.js'), wizard: artKeys('src/renderer/art-wizard.js'), panda: artKeys('src/renderer/art-panda.js'), owl: artKeys('src/renderer/art-owl.js'),
 };
 const SETS = { A: { head: 'grad_cap', face: 'round_glasses', neck: 'bow_tie' }, B: { head: 'crown', face: 'star_shades', neck: 'gold_medal' },
                C: { head: 'frog_hat', face: 'monocle', neck: 'scarf' }, D: { head: 'party_hat', face: 'blush', neck: 'gold_medal' } };

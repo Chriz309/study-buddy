@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -506,13 +506,61 @@ function pandaBook(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Hoot (owl)
+// flyby: takes off, flaps across to the roomy side in long dips, turns round and lands where it started.
+function owlFlyby(R = Math.random) {
+  return spell('flyby', 14000, (c) => {
+    const { e, S, D } = c, top = Math.max(D.y0 + 4, c.y0 - S * (1.8 + c.R() * 1.4));
+    const room = c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, dist = Math.min(room, S * (5 + c.R() * 4)), secs = clamp(dist / (S * 2.2), 1.2, 3.4);
+    const dip = (k) => Math.sin(k * Math.PI * 3) ** 2 * Math.min(S * 0.45, (c.y0 - top) * 0.3);
+    let xs = c.x0, ys = top;
+    return [
+      { d: 0.6, st: 'surprised', on: () => ev(e, 'popup', { text: 'Wings ready!' }), f: gnd },
+      { d: 1.0, st: 'fly', on: () => { ev(e, 'launch'); ev(e, 'dust'); }, f: (e, k) => { e.pos.y = c.y0 + (top - c.y0) * ease(k); } },
+      { d: secs, st: 'fly', on: () => { xs = e.pos.x; }, f: (e, k) => { e.pos.x = xs + c.dir * dist * ease(k); e.pos.y = top + dip(k); } },
+      { d: secs, st: 'fly', on: () => { xs = e.pos.x; e.facing = -c.dir; }, f: (e, k) => { e.pos.x = xs - c.dir * dist * ease(k); e.pos.y = top + dip(k); } },
+      { d: 1.2, st: 'fly', on: () => { ys = e.pos.y; }, f: (e, k) => { e.pos.y = ys + (e.floorAt(e.pos.x) - ys) * ease(k); } },
+      { d: 0.8, st: 'happy', on: () => { gnd(e); ev(e, 'land', { vy: 200 }); ev(e, 'dust'); ev(e, 'popup', { text: 'Hoo-ray!' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// headspin: the head goes all the way round, twice, while the body stands still.
+function owlHeadspin(R = Math.random) {
+  return spell('headspin', 9000, (c) => {
+    const { e } = c, pose = (st, d, dir) => ({ d, st, on: () => { if (dir) e.facing = dir; }, f: gnd }), a = c.dir;
+    const round = (d) => [pose('turn', d, a), pose('back', d), pose('turn', d, -a), pose('sit', d, a)];
+    return [
+      { d: 0.9, st: 'sit', on: () => ev(e, 'popup', { text: 'Watch this' }), f: gnd },
+      ...round(0.34), ...round(0.2),
+      { d: 1.0, st: 'surprised', on: () => ev(e, 'popup', { text: 'Hoo!' }), f: gnd },
+      { d: 1.2, st: 'happy', on: () => ev(e, 'sparkle', { n: 8 }), f: gnd },
+    ];
+  }, R);
+}
+
+// lecture: pointer out, one good study tip, a neat little proof.
+const LECTURES = [['2 + 2 = 4', 'Always!'], ['E = mc²', 'Magnifique!'], ['H2O', 'Drink some!'], ['a² + b² = c²', 'Ta-da!'], ['Rest = progress', 'Truly!']];
+function owlLecture(R = Math.random) {
+  return spell('lecture', 11000, (c) => {
+    const { e } = c, [head, end] = LECTURES[Math.floor(c.R() * LECTURES.length) % LECTURES.length];
+    return [
+      { d: 1.8, st: 'teach', on: () => ev(e, 'popup', { text: 'Ahem!' }), f: gnd },
+      { d: 3.0, st: 'teach', on: () => ev(e, 'say', { kind: 'study' }), f: gnd },
+      { d: 1.8, st: 'teach', on: () => { ev(e, 'popup', { text: head }); ev(e, 'sparkle', { n: 4 }); }, f: gnd },
+      { d: 1.3, st: 'happy', on: () => { ev(e, 'popup', { text: end }); ev(e, 'sparkle', { n: 8 }); }, f: gnd },
+    ];
+  }, R);
+}
+
 const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatrol, powerup: heroPowerUp },
   blob: { wallscale: blobWallScale, spree: blobSpree }, ghost: { wallphase: ghostWallPhase, swoop: ghostSwoop },
   wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow },
-  panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'] };
+  panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook },
+  owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

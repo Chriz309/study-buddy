@@ -77,7 +77,15 @@
     sleep: P(null, null, null), ball: P(null, null, null),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA };
+  // ---- Hoot: 72x72 frames, items at 2x. The big round eyes are his glasses' size, seen from behind he keeps only the hat. ----
+  const owl = (dy, tie = true, ex = 36) => P([36, 13 + dy, 2, 0], ex == null ? null : [ex, 28 + dy, 3, 0], tie ? [36, 45 + dy, 2, 0] : null);
+  const OWL = { w: 72, h: 72, poses: {
+    idle: owl(0), happy: owl(0), surprised: owl(-1), teach: owl(0), fly1: owl(-1), fly2: owl(-1), sleep: owl(6), read: owl(1, false),
+    turn1: owl(0, true, 45), turn2: owl(0, false, null),
+    walk1: P([38, 11, 2, 0], [50, 26, 3, 0, 0.5], [46, 42, 2, 0]), walk2: P([38, 13, 2, 0], [50, 28, 3, 0, 0.5], [46, 44, 2, 0]),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

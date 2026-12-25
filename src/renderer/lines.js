@@ -549,6 +549,56 @@
         "Munch munch. Cosy tummy.",
         "Yum! Almost as good as bamboo.",
         "Snack break! The best kind of break."]
+    },
+    owl: {
+      greet: [
+        "Hoo goes there? Oh, it's you!",
+        "Good evening. Or morning. Hoo knows.",
+        "Class is in session. Welcome back.",
+        "Hoot here. I kept your seat warm."],
+      idle: [
+        "I can see your notes from up here.",
+        "Fun fact: I'm mostly feathers.",
+        "Teach it to me. That's how it sticks.",
+        "Hoo wants to bet you know more than you think?",
+        "I read the whole index. Riveting.",
+        "My neck turns. My opinion on naps does not.",
+        "Every expert was once very confused.",
+        "Try a question before you read the answer.",
+        "Mix your topics. Brains like surprises.",
+        "I'm not staring. That's just my face.",
+        "A short walk is also studying. Sort of.",
+        "Wise owls sleep eight hours. By day.",
+        "Write down what you got wrong. That's gold.",
+        "I once flew to the taskbar and back.",
+        "Curiosity is the best highlighter.",
+        "Look far away for a bit. Eyes need rest.",
+        "Old mistakes make excellent teachers."],
+      pet: [
+        "Hoo hoo! Careful with the ear tufts.",
+        "My feathers! Oh. That's quite nice.",
+        "Very well. Extra credit for you.",
+        "Professors do not purr. Ignore that."],
+      sleep: [
+        "zzz... hoo... zzz...",
+        "One eye open. Fine, none.",
+        "zzz... page forty two... zzz",
+        "Night shift is over. Goodnight."],
+      study: [
+        "Close the book. What do you remember?",
+        "Test yourself. It beats rereading.",
+        "Small question first. Then the big one.",
+        "Explain it as if I were a chick.",
+        "One topic, one block, no peeking at the phone.",
+        "Space it out. Tomorrow you'll thank you.",
+        "Draw it. Even badly. Especially badly.",
+        "Say the hard word out loud. Hoo-ray!",
+        "Summarise the page in one sentence."],
+      fed: [
+        "Splendid! Brain food.",
+        "Crunchy. I shall not ask.",
+        "Much obliged. Gulp.",
+        "A snack! Top marks for you."]
     }
   };
 
@@ -580,6 +630,7 @@
     hero: ["DAILY GOAL SMASHED! KAPOW!", "Goal complete! The city cheers!", "You beat today's goal! Cape salute!"],
     wizard: ["The daily quest is complete!", "Goal reached. The stars take note.", "A full day's magic. Well cast, scholar!"],
     panda: ["Goal reached! This calls for tea.", "Whole goal done. Happy little roll!", "You did it all today. Tail hug!"],
+    owl: ["Goal met! Straight to the honour roll.", "Hoo did it? You did it!", "Top marks today. I am most proud."],
   };
 
   // Study timer lines (pomodoro): start of a focus block, focus done, break over, stopped early. Short, no dashes.
@@ -614,6 +665,11 @@
       studyDone: ["Break time! You earned it.", "Lovely work! Time for a stretch.", "All done! Tea for everyone!"],
       studyBreak: ["Ready for another round?", "Tea's finished. One more chapter?", "Cosy again? Let's keep going."],
       studyStop: ["That's okay. We did a bit, and it counts.", "Bookmark in. We'll come back."] },
+    owl: {
+      studyStart: ["Class begins. Silence, please.", "Books open. I'll read along.", "Eyes on the page. Mine are huge."],
+      studyDone: ["Break time! You earned it.", "Class dismissed! Splendid work.", "Top marks! Go stretch your wings."],
+      studyBreak: ["Ready for another round?", "The bell rang. Shall we go on?", "Back to class? I saved your seat."],
+      studyStop: ["Early recess? Quite all right.", "We'll pick it up later. Wise choice."] },
   };
 
   // The nearest exam, now and then. {exam} is its name (main shortens long ones), {when} is "in 5 days". Friendly, never pushy.
@@ -625,6 +681,7 @@
     hero: ["{exam} {when}! Train on, hero!", "Next mission: {exam}, {when}. Easy!"],
     wizard: ["{exam} is {when}. Brew steadily.", "{exam} {when}. The stars look kind."],
     panda: ["{exam} {when}. Small steps, warm tea.", "{exam} {when}. One cosy page a day."],
+    owl: ["{exam} is {when}. Test yourself today.", "{exam} {when}. A little daily is wise."],
   };
   EXTRA.examTomorrow = {
     any: ["{exam} is tomorrow. You're ready.", "Sleep well. {exam} is tomorrow."],
@@ -634,6 +691,7 @@
     hero: ["{exam} tomorrow! Even capes need sleep!", "You trained well! {exam} tomorrow!"],
     wizard: ["{exam} tomorrow. The spell is ready.", "Rest now, scholar. {exam} tomorrow."],
     panda: ["{exam} tomorrow. Warm tea, early bed.", "{exam} is tomorrow. You did the work."],
+    owl: ["{exam} tomorrow. Sleep is revision too.", "{exam} is tomorrow. You did your homework."],
   };
   EXTRA.examToday = {
     any: ["{exam} is today. Good luck!", "Today is {exam}. You can do this."],
@@ -643,6 +701,7 @@
     hero: ["{exam} today! Go get it, champ!", "Mission day: {exam}! You're ready!"],
     wizard: ["{exam} today. Cast what you know!", "May the runes favour you in {exam}."],
     panda: ["{exam} today. My scarf's on for luck!", "Deep breath. {exam} is today. You can!"],
+    owl: ["{exam} today. Read each question twice.", "It's {exam} day. Show them hoo knows!"],
   };
   // Put the values into a line as plain text. A placeholder without a value disappears.
   const fill = (line, vars) => String(line).replace(/\{(\w+)\}/g, (_m, k) => (vars && Object.hasOwn(vars, k) && vars[k] != null ? String(vars[k]) : ''));

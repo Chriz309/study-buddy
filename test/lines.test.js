@@ -3,10 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LINES, SHARED, MAX_LEN, getPool, createPicker } = require('../src/renderer/lines');
 
-const CHARS = ['blob', 'ghost', 'cat', 'hero', 'wizard', 'panda'];
+const CHARS = ['blob', 'ghost', 'cat', 'hero', 'wizard', 'panda', 'owl'];
 const MIN = { idle: 40, study: 25, pet: 12, sleep: 8, fed: 8, greet: 6 };
-const NAMES = { blob: ['blob'], ghost: ['boo'], cat: ['pib'], hero: ['captain cram', 'cram'], wizard: ['merlo'], panda: ['maple'] };
-const COMPACT = new Set(['wizard', 'panda']);
+const NAMES = { blob: ['blob'], ghost: ['boo'], cat: ['pib'], hero: ['captain cram', 'cram'], wizard: ['merlo'], panda: ['maple'], owl: ['hoot'] };
+const COMPACT = new Set(['wizard', 'panda', 'owl']);
 const WIZ_MIN = { idle: 15, study: 8, pet: 4, sleep: 3, fed: 3, greet: 3 };   // compact, hand-picked sets
 
 // small deterministic RNG (mulberry32)

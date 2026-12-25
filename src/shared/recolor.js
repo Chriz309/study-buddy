@@ -6,8 +6,9 @@
   'use strict';
   const RECOLOR = { wizard: [[62, 46, 140], [38, 28, 96], [104, 86, 186], [84, 58, 164], [52, 36, 112]],
                     hero: [[47, 107, 216], [31, 69, 160], [110, 168, 255], [214, 40, 57], [142, 21, 38], [255, 90, 106]],
-                    panda: [[59, 118, 50], [100, 156, 68], [105, 168, 71], [121, 175, 77]] };   // Maple's scarf (palette pinned in assets/panda-src/sprite.json)
-  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68] };
+                    panda: [[59, 118, 50], [100, 156, 68], [105, 168, 71], [121, 175, 77]],   // Maple's scarf (palette pinned in assets/panda-src/sprite.json)
+                    owl: [[29, 95, 105], [44, 138, 138], [72, 173, 162]] };   // Hoot's feathers (scripts/draw_owl.js: d, m, l)
+  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68], owl: [44, 138, 138] };
   const SW_HUE = 205, SWBASE = '#2fa8ff';   // the swatch base colour and its hue
   const PALETTE = [0, 45, 90, 140, 190, 250, 300];
   // Merlo's own robe is purple (hue ~255). The 45 swatch (hue 250) was purple again, so he had two purples and no blue, and the

@@ -6,7 +6,7 @@
   const glc=$('#gl'), faceSvg=$('#face'), fx=$('#fx'), speechEl=$('#speech'), chute=$('#chute'), food=$('#food');
   if(window.PARACHUTE_ART) chute.src=window.PARACHUTE_ART;
   if(window.FOOD_ART) food.src=window.FOOD_ART;
-  let chuteOn=false, foodT=0, foodOn=false;
+  let flapT=0, chuteOn=false, foodT=0, foodOn=false;
   const CHARS={
     blob:  {art:window.BLOB_ART,  float:false, swirl:false, vectorFace:true},
     ghost: {art:window.GHOST_ART, float:true,  swirl:true,  vectorFace:true},
@@ -20,6 +20,9 @@
     // Maple the red panda: 72px frames made by scripts/pixelize_sprites.py. A bigger canvas than the others, so small sizes are smoothed (see sharpness)
     panda: {poses:(window.PANDA_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
             walk:['walk1','walk2']},
+    // Hoot the owl: 72px frames made by scripts/draw_owl.js. `flap` = the two wing frames it alternates between while in the air
+    owl:   {poses:(window.OWL_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
+            walk:['walk1','walk2'], flap:['fly1','fly2']},
   };
   // per-pose height scale so a lying cat doesn't look bigger than a standing one
   // heights chosen so the cat's head is the same size in every pose (all frames share one art scale)
@@ -27,7 +30,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -86,6 +89,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   const SPRITE_POSE={
     panda:{ walk:'walk1', run:'walk1', climb:'walk1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', tea:'tea', ball:'ball' },
+    owl:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly1', fly:'fly1', dive:'fly2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
+          surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', teach:'teach', turn:'turn1', back:'turn2' },
   };
   const RESTING=new Set(['idle','sit','sleep','land','crouch']);
   const reads=()=>!!poseImgs[curChar+'/read'];   // has a reading frame: reads while you focus
@@ -298,6 +303,9 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
         const step=pet.size*0.17;
         if(walkDist>=step){ walkDist%=step; walkFrame=(walkFrame+1)%WALK.length; swapTex(WALK[walkFrame]); }
       } else { walkDist=0; walkFrame=0; }
+      // wings: down on the beat, up a little slower; Reduce motion glides on open wings
+      const flap=CHARS[curChar].flap;
+      if(flap && flap.includes(curPose) && !(settings&&settings.reduceMotion)){ flapT+=dt; if(flapT>(curPose===flap[0]?0.13:0.17)){ flapT=0; swapTex(curPose===flap[0]?flap[1]:flap[0]); } }
       // gentle breathing + the occasional ear-perk so it feels alive at rest
       if(['idle','sit'].includes(pet.state) && !(settings&&settings.reduceMotion)){ breatheT+=dt;
         if(breatheT>2.1){ breatheT=0; jelly.squash(Math.random()<0.25?0.07:0.035); } }

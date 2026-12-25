@@ -1,5 +1,5 @@
 'use strict';
-// Table-driven buddies (Maple the red panda): antics finish cleanly, every state they use has a frame, and the art contract holds.
+// Table-driven buddies (Maple the red panda, Hoot the owl): antics finish cleanly, every state they use has a frame, and the art contract holds.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -12,7 +12,7 @@ const { ROOT, LAYOUTS, freshEngine, run, rng, decodeArt } = require('./helpers')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app = read('src/renderer/app.js');
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(app)[1])();
-const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 } };
+const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 } };
 const S = 100;
 function setup(layout, pos) {
   const E = freshEngine(), log = { events: [], states: new Set() };
@@ -60,6 +60,15 @@ test('tumble: the ball turns with the distance it rolls and comes back to where 
   const { E } = setup(LAYOUTS.single, { x: 900, y: 940 }); E.startScript(scripts.makeScript('panda', 'tumble', rng(2)), 1200);
   let now = 1200, far = 0, top = 0; while (E.script && now < 20000) { now += 1000 / 60; E.tick(now); far = Math.max(far, Math.abs(E.pos.x - 900)); if (E.mischief) top = Math.max(top, Math.abs(E.mischief.rot || 0)); }
   assert.ok(far > S * 3.5, 'rolled ' + far); assert.ok(top > 360, 'turned ' + top); assert.ok(Math.abs(E.pos.x - 900) < 2, 'came back: ' + E.pos.x);
+});
+
+test('flyby: the owl leaves the floor, crosses a good part of the desktop and lands where it took off, flapping both wing frames', () => {
+  for (const [layout, x] of [[LAYOUTS.single, 900], [LAYOUTS.dual, 2900]]) {
+    const { E } = setup(layout, { x, y: 940 }), floor = E.pos.y; E.startScript(scripts.makeScript('owl', 'flyby', rng(2)), 1200);
+    let now = 1200, high = 0, far = 0; while (E.script && now < 20000) { now += 1000 / 60; E.tick(now); high = Math.max(high, floor - E.pos.y); far = Math.max(far, Math.abs(E.pos.x - x)); }
+    assert.ok(high > S * 1.5, 'flew ' + high); assert.ok(far > S * 3, 'crossed ' + far); assert.ok(Math.abs(E.pos.x - x) < 2 && Math.abs(E.pos.y - floor) < 1, 'landed at ' + E.pos.x + ',' + E.pos.y);
+  }
+  const flap = /flap:\['(\w+)','(\w+)'\]/.exec(app), art = decodeArt('art-owl.js', 'OWL_ART'); assert.ok(art[flap[1]] && art[flap[2]]); assert.ok(flap.includes(POSE.owl.fly) && flap.includes(POSE.owl.fall), 'flaps when flying and when dropped');
 });
 
 test('hatching shows the real sprite for every buddy in the machine, never a placeholder', () => {

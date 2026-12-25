@@ -27,6 +27,7 @@ const CHARACTERS = [
   { id: 'panda', name: 'Maple', tier: 1, move: 'walk', gait: 'step', rarity: 'rare', cost: 1200, personality: 'cosy', blurb: 'A red panda in a leaf-green scarf. Brews tea, reads beside you while you focus, and rolls across the desktop like a stripy ball.', implemented: true },
   // Tier 2: rarer (unique), but can come out of any crank.
   { id: 'hero',  name: 'Captain Cram', tier: 2, move: 'walk', gait: 'step', rarity: 'unique', cost: 1500, personality: 'hyper', blurb: 'A tiny 16-bit caped crusader fuelled by revision. Leaps off the top of the screen, patrols the skies and powers up with +1 INT.', implemented: true },
+  { id: 'owl',   name: 'Hoot', tier: 2, move: 'walk', gait: 'step', rarity: 'unique', cost: 1800, personality: 'wise', blurb: 'A teal owl who never skipped a class. Flaps across the desktop, gives tiny lectures and can turn its head all the way round.', implemented: true },
   // Tier 3: legendary. Sprite-only spell antics (levitate, potions, blink, study, star show) plus the big desktop spells.
   { id: 'wizard', name: 'Merlo', tier: 3, move: 'walk', gait: 'step', rarity: 'legendary', cost: 3000, personality: 'wise', blurb: 'A tiny 16-bit wizard who opens portals, brews potions and hurls fireballs across your desktop, between bouts of serious spellbook revision.', implemented: true },
 ];

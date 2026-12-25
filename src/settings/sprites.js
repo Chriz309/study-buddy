@@ -12,6 +12,7 @@
     hero:   { file: 'art-hero.js',   pose: 'idle',  get: () => (window.HERO_ART || {}).idle, px: true },
     wizard: { file: 'art-wizard.js', pose: 'idle',  get: () => (window.WIZARD_ART || {}).idle, px: true },
     panda:  { file: 'art-panda.js',  pose: 'idle',  get: () => (window.PANDA_ART || {}).idle, px: true },
+    owl:    { file: 'art-owl.js',    pose: 'idle',  get: () => (window.OWL_ART || {}).idle, px: true },
   };
   const CAT_COLORS = { ginger: '', grey: 'grayscale(1) brightness(1.02)', black: 'grayscale(1) brightness(.42) contrast(1.15)', white: 'grayscale(1) brightness(1.72) contrast(.82)' };
   const CAT_SWATCHES = [{ key: 'ginger', label: 'Ginger', dot: '#f0a04b' }, { key: 'grey', label: 'Grey', dot: '#9aa0a6' }, { key: 'black', label: 'Black', dot: '#3a3a3f' }, { key: 'white', label: 'White', dot: '#eceae4' }];

@@ -36,7 +36,7 @@ for (const [id, b] of Object.entries(BUDDIES)) {
     for (const [st, k] of Object.entries(POSE[id])) assert.ok(ART[k], st + ' -> ' + k);
     for (const k of ['idle', 'blink', 'read', 'walk1', 'walk2']) assert.ok(ART[k], k);
     for (const st of ['walk', 'fall', 'fly', 'sleep', 'happy', 'drag', 'shocked', 'frazzled', 'pulling', 'pushing', 'juggling']) assert.ok(POSE[id][st], 'state has its own pose: ' + st);
-    assert.ok(read('src/renderer/index.html').includes(b.file)); assert.ok(read('src/settings/settings.js').includes("file: '" + b.file + "'"));
+    assert.ok(read('src/renderer/index.html').includes(b.file)); assert.ok(read('src/settings/sprites.js').includes("file: '" + b.file + "'"));
     const c = cat.characterById(id); assert.ok(c.implemented && cat.RARITIES[c.rarity] && !/[\u2013\u2014]/.test(c.blurb));
   });
   for (const name of scripts.ANTIC_NAMES[id]) test(`${id} ${name}: finishes in time on its own display, only uses mapped states, leaves no effect behind`, () => {
@@ -60,4 +60,10 @@ test('tumble: the ball turns with the distance it rolls and comes back to where 
   const { E } = setup(LAYOUTS.single, { x: 900, y: 940 }); E.startScript(scripts.makeScript('panda', 'tumble', rng(2)), 1200);
   let now = 1200, far = 0, top = 0; while (E.script && now < 20000) { now += 1000 / 60; E.tick(now); far = Math.max(far, Math.abs(E.pos.x - 900)); if (E.mischief) top = Math.max(top, Math.abs(E.mischief.rot || 0)); }
   assert.ok(far > S * 3.5, 'rolled ' + far); assert.ok(top > 360, 'turned ' + top); assert.ok(Math.abs(E.pos.x - 900) < 2, 'came back: ' + E.pos.x);
+});
+
+test('hatching shows the real sprite for every buddy in the machine, never a placeholder', () => {
+  const win = {}; new Function('window', 'document', read('src/shared/recolor.js').replace(/typeof module !== 'undefined' && module.exports/, 'false') + ';' + read('src/settings/sprites.js'))(win, {});
+  for (const c of cat.CHARACTERS) { assert.ok(win.SB.ART[c.id], c.id + ' has shop art'); assert.ok(fs.existsSync(path.join(ROOT, 'src/renderer', win.SB.ART[c.id].file))); }
+  const html = read('src/settings/reveal.html'); assert.ok(html.indexOf('sprites.js') < html.indexOf('reveal.js"')); assert.ok(read('src/settings/reveal.js').includes('SB.spriteInto('));
 });

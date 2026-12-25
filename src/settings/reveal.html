@@ -23,13 +23,18 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;
 #eggTop{clip-path:polygon(0 0,100% 0,100% 45%,92% 50%,84% 45%,76% 50%,68% 45%,60% 50%,52% 45%,44% 50%,36% 45%,28% 50%,20% 45%,12% 50%,0 45%)}
 #eggBottom{clip-path:polygon(0 45%,12% 50%,20% 45%,28% 50%,36% 45%,44% 50%,52% 45%,60% 50%,68% 45%,76% 50%,84% 45%,92% 50%,100% 45%,100% 100%,0 100%)}
 #eggwrap, #buddy{will-change:transform}
-#buddy{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);font-size:96px;line-height:1;
+#buddy{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);height:185px;font-size:96px;line-height:1;
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 #label{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;text-align:center;margin-top:120px}
 #label .t{font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 #label .r{display:inline-block;margin-top:7px;font-size:12px;font-weight:800;padding:3px 12px;border-radius:20px;
   background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
 .spark{position:absolute;left:50%;top:44%;width:10px;height:10px;border-radius:50%;opacity:0;pointer-events:none}
+
+.spr{position:relative;display:inline-block;height:100%}
+.spr>img{display:block;height:100%;width:auto}
+.spr.px>img{image-rendering:pixelated}
+.spr>svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* --- states --- */
 #stage.in #glow{opacity:.9;transform:translate(-50%,-50%) scale(1)}
@@ -42,6 +47,7 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;
 #stage.crack #crackline{stroke-dashoffset:0}
 #stage.hatch #eggTop{transform:translate(-18px,-150px) rotate(-26deg);opacity:0;transition:transform .7s cubic-bezier(.3,1,.4,1),opacity .7s}
 #stage.hatch #eggBottom{transform:translateY(34px) rotate(7deg);opacity:0;transition:transform .7s ease,opacity .7s}
+#stage.hatch #crack{opacity:0;transition:opacity .15s}  /* the crack belongs to the egg: it used to stay in the air */
 #stage.hatch #glow{opacity:1;transform:translate(-50%,-50%) scale(1.25)}
 #stage.hatch #buddy{animation:hatchpop .8s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes hatchpop{0%{transform:translate(-50%,-50%) scale(0)}60%{transform:translate(-50%,-62%) scale(1.18)}100%{transform:translate(-50%,-58%) scale(1)}}
@@ -68,6 +74,8 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;
     <div id="buddy">⭐</div>
     <div id="label"><div class="t" id="ltext">New buddy!</div><span class="r" id="lrar"></span></div>
   </div>
+  <script src="../shared/recolor.js"></script>
+  <script src="sprites.js"></script>
   <script src="reveal.js"></script>
 </body>
 </html>

@@ -2,7 +2,6 @@
 (function () {
   const q = new URLSearchParams(location.search);
   const id = q.get('id') || '', name = q.get('name') || 'New buddy', rarity = (q.get('rarity') || '').toLowerCase();
-  const EMOJI = { blob: '🫧', ghost: '👻', cat: '🐱', chirp: '🐤', quack: '🦆', fox: '🦊', octo: '🐙', ember: '🐲', hero: '🦸', wizard: '🧙' };
   const RAR = { common:['Common','#9aa4b2'], uncommon:['Uncommon','#54e0a0'], rare:['Rare','#53b9ff'], unique:['Unique','#c08bff'], legendary:['Legendary','#ffb43f'] };
 
   // egg art (same in both clipped halves so they form one egg)
@@ -22,7 +21,7 @@
   document.getElementById('eggTop').innerHTML = EGG;
   document.getElementById('eggBottom').innerHTML = EGG;
 
-  document.getElementById('buddy').textContent = EMOJI[id] || '⭐';
+  if (window.SB && SB.ART[id]) SB.spriteInto(document.getElementById('buddy'), id, {});   // the real sprite, in its own colours
   document.getElementById('ltext').textContent = 'You hatched ' + name + '!';
   const lr = document.getElementById('lrar');
   if (RAR[rarity]) { lr.textContent = RAR[rarity][0]; lr.style.color = RAR[rarity][1]; } else lr.style.display = 'none';

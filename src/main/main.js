@@ -21,6 +21,7 @@ const toy = require('./toy');
 const devrun = require('./devrun');
 const study = require('./study');                 // pomodoro state machine (pure): see "study timer" below
 const studyView_ = require('../shared/studyview');   // Study tab helpers (pure): command validation, labels, explainer copy
+const tasks = require('./tasks');                 // to-do list (pure): list rules
 const exams = require('./exams');                 // exam countdown (pure): list rules, labels, when the buddy may mention one
 const mlogic = require('./mischief/logic');       // desktop mischief (Windows overlay illusions): see src/main/mischief/
 const { createManager } = require('./mischief/manager');
@@ -991,6 +992,14 @@ function devStudy(arg) {
   else if (m || n) { const ms = m ? +m[1] * 1000 : +a * 60000; startStudy('25/5', { focusMs: ms, breakMs: ms }); }
 }
 
+// --- to-do list: the first open task is shown under the timer; ticking one off makes the buddy happy (quietly while a block runs)
+studyParts.tasks = () => tasks.view((store.get().study || {}).tasks, examDay());
+studyDo.taskAdd = studyDo.taskDone = studyDo.taskTop = studyDo.taskRemove = (c) => {
+  const r = tasks.change((store.get().study || {}).tasks, c, examDay()); if (!r.ok) return r.reason;
+  store.set({ study: { tasks: r.tasks } }); pushState();
+  if (r.finished) { petEventOut('popup', { text: 'Done!' }); if (!studyFocusing()) petEventOut('happy'); }
+  return true;
+};
 // --- exams: the list of the Study tab, and a friendly word about the nearest one now and then ------------------
 const examDay = () => study.dayKey(Date.now()), savedExams = () => (store.get().study || {}).exams;
 studyParts.exams = () => exams.view(savedExams(), examDay());

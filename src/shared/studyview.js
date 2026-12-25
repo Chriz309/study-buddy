@@ -73,7 +73,7 @@
     tipsTitle: 'Tips for a good block',
     tips: [
       'Put your phone away, out of reach.',
-      'Pick one task for each block and write it down first.',
+      'Pick one task for each block and put it at the top of your to-do list.',
       'Stand up, stretch and drink water on your breaks.',
     ],
     tray: 'The tray menu has the same controls: right-click the buddy icon and open Study timer.',
@@ -83,12 +83,13 @@
 
   // ---- exams: { id, name, date: 'YYYY-MM-DD' }; the list itself is kept by src/main/exams.js ----
   const EXAM = { max: 8, name: 40 };
-  // a name as typed -> one clean line of at most 40 characters ('' = no usable name). Control characters and text-direction marks go; the rest is shown as plain text only.
-  function examName(v) {
+  // a name as typed -> one clean line of at most `max` characters ('' = no usable name). Control characters and text-direction marks go; the rest is shown as plain text only.
+  function oneLine(v, max) {
     if (typeof v !== 'string') return '';
     const s = v.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
-    return Array.from(s).slice(0, EXAM.name).join('').trim();
+    return Array.from(s).slice(0, max).join('').trim();
   }
+  const examName = (v) => oneLine(v, EXAM.name);
   // a real calendar day between 2000 and 2100 -> itself, anything else -> ''
   function examDate(v) {
     const m = typeof v === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m || m[1] < 2000 || m[1] > 2100) return '';
@@ -98,12 +99,19 @@
   MORE.examAdd = (_id, o) => { const name = isObj(o) && examName(o.name), date = isObj(o) && examDate(o.date); return name && date ? { action: 'examAdd', name, date } : null; };
   MORE.examEdit = (id, o) => { const c = MORE.examAdd(id, o); return c && examId(id) ? { ...c, action: 'examEdit', id } : null; };
   MORE.examRemove = (id) => (examId(id) ? { action: 'examRemove', id } : null);
+  // ---- to-do list: { id, name, done: '' or the day it was ticked off }; the list itself is kept by src/main/tasks.js ----
+  const TASK = { max: 12, name: 60 };
+  const taskName = (v) => oneLine(v, TASK.name), taskId = (v) => (typeof v === 'string' && /^t\d{1,9}$/.test(v) ? v : '');
+  MORE.taskAdd = (_id, o) => { const name = isObj(o) && taskName(o.name); return name ? { action: 'taskAdd', name } : null; };
+  MORE.taskDone = (id, o) => (taskId(id) && isObj(o) && typeof o.done === 'boolean' ? { action: 'taskDone', id, done: o.done } : null);
+  MORE.taskTop = (id) => (taskId(id) ? { action: 'taskTop', id } : null);
+  MORE.taskRemove = (id) => (taskId(id) ? { action: 'taskRemove', id } : null);
   // gumball machine: what is still missing for the next crank, in Sparks and in focus time (what the buddies earn meanwhile comes on top)
   const dur = (min) => { const m = Math.max(0, Math.floor(min)), h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + r + ' min' : '') : m + ' min'; };
   function toGo(missing, perMin) {
     const n = Math.max(1, Math.ceil(missing)), m = Math.max(1, Math.ceil(n / Math.max(1, perMin)));
     return n.toLocaleString() + (n === 1 ? ' Spark' : ' Sparks') + ' to go. That is about ' + (m < 60 ? m + (m === 1 ? ' minute' : ' minutes') : dur(m)) + ' of focus.';
   }
-  Object.assign(api, { toGo, dur, EXAM, examName, examDate, examId });
+  Object.assign(api, { toGo, dur, EXAM, examName, examDate, examId, TASK, taskName, taskId });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.StudyView = api;
 })(typeof window !== 'undefined' ? window : this);

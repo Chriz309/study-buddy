@@ -35,6 +35,17 @@
       </div>
       <div class="card st-stats" id="stStats"></div>
     </div>
+    <!-- to-do list -->
+    <div class="card st-exams st-tasks">
+      <h3 id="stTdT">To do</h3>
+      <p class="hint" id="stTdSum"></p>
+      <ul id="stTdList" aria-labelledby="stTdT"></ul>
+      <form class="st-form" id="stTdForm" aria-label="Add a task" novalidate>
+        <label class="st-lab grow">New task<input class="field sm" id="stTdName" type="text" maxlength="${SV.TASK.name}" autocomplete="off" placeholder="For example: Read chapter 4"></label>
+        <button class="btn" type="submit">Add task</button>
+      </form>
+      <p class="hint" id="stTdMsg" role="status"></p>
+    </div>
     <!-- history and goal -->
     <div class="st-grid">
       <div class="card st-week"><h3 id="stWeekT">Last 7 days</h3><p class="hint" id="stWeekSum"></p><div class="st-plot" id="stPlot"></div></div>
@@ -71,6 +82,7 @@
 
   const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+  const firstTask = () => { const t = view && view.tasks && view.tasks.list.find(x => !x.done); return t ? t.name : ''; };
   function paintTimer() {
     const st = view || { phase: 'idle', remainingMs: 0 }, idle = st.phase === 'idle', c = SV.controls(st), d = SV.dots(st);
     $('#stPhase').textContent = SV.phaseLabel(st) + (st.paused ? ' (paused)' : '');
@@ -81,7 +93,7 @@
     const ring = $('#stRing'); ring.classList.toggle('idle', idle); ring.classList.toggle('brk', !idle && st.phase !== 'focus');
     $('#stDots').innerHTML = d.show ? Array.from({ length: d.of }, (_, i) => '<span class="dot' + (i < d.done ? ' on' : i + 1 === d.current ? ' now' : '') + '"></span>').join('') +
       '<span class="lbl">Block ' + (d.current || Math.min(d.done + 1, d.of)) + ' of ' + d.of + '</span>' : '';
-    $('#stSub').textContent = idle ? 'Pick a rhythm to begin. Your buddy will keep you company.' : st.waiting ? 'Break is over. Start the next block when you are ready.' : st.phase === 'focus' ? 'Stay with one task. Your buddy is being quiet.' : 'Break time. Stand up, stretch, drink some water.';
+    $('#stSub').textContent = idle ? 'Pick a rhythm to begin. Your buddy will keep you company.' : st.waiting ? 'Break is over. Start the next block when you are ready.' : st.phase === 'focus' ? (firstTask() ? 'Now: ' + firstTask() : 'Stay with one task. Your buddy is being quiet.') : 'Break time. Stand up, stretch, drink some water.';
     root.querySelectorAll('[data-c],[data-when]').forEach(b => { b.disabled = !c[b.dataset.when || b.dataset.c]; });
     const pb = $('#stPause'); pb.dataset.c = c.resume ? 'resume' : 'pause'; pb.textContent = st.waiting ? 'Start next block' : c.resume ? 'Resume' : 'Pause'; pb.classList.toggle('primary', !!st.waiting); pb.disabled = !(c.pause || c.resume);
   }
@@ -139,6 +151,38 @@
   window.buddy.onStudy((s) => { view = { ...(view || {}), ...s }; if (root.parentElement.classList.contains('active')) paintTimer(); });
   window.buddy.onState((s) => { view = s.study; paint(); });
   window.buddy.getState().then((s) => { view = s.study; paint(); });
+  // ---- to-do list: same rules as the exams below. The top open task is the one shown under the timer. ----
+  {
+    const list = $('#stTdList'), form = $('#stTdForm'), name = $('#stTdName'), msg = $('#stTdMsg'); let drawn = '';
+    const MSG = { full: 'The list is full. Finish or remove a task first.', gone: 'That task is no longer in the list.' };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const items = () => (view && view.tasks && view.tasks.list) || [], bad = (r) => MSG[r && r.reason] || 'That did not work. Please try again.';
+    function row(x, i) {
+      const li = el('li', x.done ? 'past' : ''), lab = el('label', 'txt'), box = el('input'); box.type = 'checkbox'; box.checked = !!x.done; box.dataset.t = 'done'; box.dataset.id = x.id;
+      lab.append(box, el('b', '', x.name)); li.append(lab);
+      const b = (t, act) => { const n = el('button', 'btn sm', t); n.type = 'button'; n.dataset.t = act; n.dataset.id = x.id; n.setAttribute('aria-label', t + ': ' + x.name); return n; };
+      if (!x.done) li.append(i ? b('Do first', 'top') : el('span', 'chip cool', 'Next up')); li.append(b('Remove', 'remove')); return li;
+    }
+    function draw() {
+      const key = JSON.stringify(items()); if (key === drawn) return; drawn = key;
+      const f = document.activeElement, was = list.contains(f) ? [f.dataset.t, f.dataset.id] : null, t = view.tasks;
+      $('#stTdSum').textContent = t && t.list.length ? (t.open ? t.open + ' to do' : 'All done. Lovely!') + (t.done ? ', ' + t.done + ' finished today.' : '.') : 'What do you want to get done today?';
+      list.replaceChildren(...items().map(row)); list.hidden = !items().length;
+      if (was) { const n = list.querySelector('[data-t="' + was[0] + '"][data-id="' + was[1] + '"]') || list.querySelector('[data-id="' + was[1] + '"]'); if (n) n.focus(); }
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); const n = SV.taskName(name.value); if (!n) { name.focus(); msg.textContent = 'Write down what you want to do first.'; return; }
+      const r = await send('taskAdd', undefined, { name: n }); if (r && r.ok) { name.value = ''; msg.textContent = ''; } else msg.textContent = bad(r); name.focus();
+    });
+    form.addEventListener('input', () => { msg.textContent = ''; });
+    list.addEventListener('change', async (e) => { const b = e.target; if (b.dataset.t !== 'done') return; const r = await send('taskDone', b.dataset.id, { done: b.checked }); msg.textContent = r && r.ok ? '' : bad(r); });
+    list.addEventListener('click', async (e) => {
+      const b = e.target.closest && e.target.closest('button[data-t]'); if (!b) return; const id = b.dataset.id, i = items().findIndex(x => x.id === id);
+      const r = await send(b.dataset.t === 'top' ? 'taskTop' : 'taskRemove', id); msg.textContent = r && r.ok ? '' : bad(r);
+      if (b.dataset.t === 'remove') { const next = list.querySelectorAll('[data-t=remove]'); if (next.length) next[Math.min(i, next.length - 1)].focus(); else name.focus(); }
+    });
+    painters.push(draw);
+  }
   // ---- exams: the list is redrawn only when it changed; one form adds and edits. Names are the user's text: textContent only, never HTML. ----
   {
     const list = $('#stExList'), form = $('#stExForm'), name = $('#stExName'), date = $('#stExDate'), save = $('#stExSave'), cancel = $('#stExCancel'), msg = $('#stExMsg');

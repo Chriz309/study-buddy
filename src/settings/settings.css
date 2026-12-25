@@ -356,6 +356,13 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .st-lab .field[type=date]{width:150px;color-scheme:dark}
 .field[aria-invalid=true]{border-color:var(--bad)}
 #stExMsg{min-height:19px;margin-top:8px}
+/* to-do list: the exam list with a tick box in front */
+.st-tasks ul[hidden]{display:none}
+.st-tasks li label.txt{flex-direction:row;align-items:center;gap:12px;cursor:pointer;min-height:28px}
+.st-tasks li input{flex:none;color-scheme:dark;width:18px;height:18px;accent-color:var(--good);cursor:pointer}
+.st-tasks li.past b{text-decoration:line-through;font-weight:500}
+.st-tasks .st-form{margin-top:16px}
+#stTdMsg:not(:empty){margin-top:8px}
 
 /* ---- about ---- */
 .about{max-width:480px;margin:8px auto 0;padding:32px 28px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}

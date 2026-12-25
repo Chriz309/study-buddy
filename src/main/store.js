@@ -18,6 +18,7 @@ const FILE = () => path.join(app.getPath('userData'), 'buddy-save.json');
 const BAK = () => FILE() + '.bak';
 const TMP = () => FILE() + '.tmp';
 const SAVE_DELAY = 1000;              // at most one disk write per second while running
+const IDLE_SAVE = 45 * 1000;            // Sparks earned by just running: at most one write per 45 s (a write per second kept laptop disks awake all day)
 const BACKUP_EVERY = 5 * 60 * 1000;   // refresh the .bak copy every 5 minutes
 
 function deepMerge(base, over) {
@@ -96,6 +97,7 @@ let lastBackup = 0, onError = null, loggedOk = false;
 function setErrorHook(fn) { onError = typeof fn === 'function' ? fn : null; }
 const note = (kind, e, f) => { if (onError) { try { onError(kind, (e && e.code) || 'ERR', f); } catch {} } };
 function writeNow() {
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }   // this write covers it
   const file = FILE(), tmp = TMP();
   const data = JSON.stringify(state, null, 2);
   try {
@@ -115,7 +117,7 @@ function writeNow() {
   }
 }
 
-let saveTimer = null;
+let saveTimer = null, idleTimer = null;
 // schedule a write (throttled: changes within the next second are batched together)
 function save() {
   if (saveTimer) return;
@@ -129,6 +131,8 @@ function saveNow() {
 
 function get() { return state; }
 function set(patch) { state = deepMerge(state, patch); save(); return state; }
+// for the idle Sparks tick only: change memory now, write lazily. Everything the user does goes through set() and is on disk within a second.
+function tick(patch) { state = deepMerge(state, patch); if (!saveTimer && !idleTimer) idleTimer = setTimeout(() => { idleTimer = null; writeNow(); }, IDLE_SAVE); return state; }
 function replace(next) { state = next; save(); return state; }
 
-module.exports = { setErrorHook, load, save, saveNow, get, set, replace };
+module.exports = { setErrorHook, load, save, saveNow, get, set, tick, replace, IDLE_SAVE };

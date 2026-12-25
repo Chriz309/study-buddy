@@ -484,7 +484,7 @@ let lastTick = Date.now();
 // The tick pays for at most a few seconds: a sleeping PC (timers frozen for hours) or a clock change used to pay, or take away, the whole gap.
 setInterval(() => { const now = Date.now(); const gap = now - lastTick; lastTick = now;
   if (economy_.looksLikeWake(gap)) onWake('timer-gap');   // also catches sleeps that never raise a powerMonitor event (Modern Standby)
-  const s = store.get(); if (!s.settings.paused) store.set({ sparks: economy_.earn(s.sparks, sparkRate(), gap) }); }, 1000);
+  const s = store.get(); if (!s.settings.paused) store.tick({ sparks: economy_.earn(s.sparks, sparkRate(), gap) }); }, 1000);
 setInterval(() => { const s = store.get(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('sparks', s.sparks); }, 1000);
 
 // --- tray ----------------------------------------------------------------

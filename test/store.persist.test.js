@@ -20,7 +20,7 @@ test('settings patches (mischief slider, desktop mischief frequency) are written
     const store = loadStore(dir); store.load();
     assert.equal(store.get().settings.deskMischiefFreq, 'normal'); assert.equal(store.get().settings.mischief, 25);
     store.set({ settings: { mischief: 100 } }); store.set({ settings: { deskMischiefFreq: 'chaos' } });
-    store.set({ sparks: 12.5 });   // the 1 s sparks tick keeps writing too
+    store.tick({ sparks: 12.5 });   // the 1 s sparks tick runs alongside
     await new Promise(r => setTimeout(r, 1300));   // the throttled write (SAVE_DELAY 1 s) must have happened without saveNow()
     const onDisk = JSON.parse(fs.readFileSync(path.join(dir, 'buddy-save.json'), 'utf8'));
     assert.equal(onDisk.settings.mischief, 100); assert.equal(onDisk.settings.deskMischiefFreq, 'chaos');
@@ -62,4 +62,20 @@ test('a fresh install has desktop mischief on', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-mig-'));
   try { const store = loadStore(dir); store.load(); assert.equal(store.get().settings.deskMischief, true); assert.equal(store.get().version, 6); }
   finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('idle Sparks do not write the save every second; the next real change, or quitting, still saves them', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-store-'));
+  try {
+    const store = loadStore(dir); store.load(); const file = path.join(dir, 'buddy-save.json'); let writes = 0;
+    store.setErrorHook(() => {}); const rename = fs.renameSync; fs.renameSync = (...a) => { writes++; return rename(...a); };
+    try {
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      for (let s = 1; s <= 120; s++) { store.tick({ sparks: s }); t.mock.timers.tick(1000); }
+      assert.ok(writes >= 2 && writes <= 3, 'two minutes of ticks wrote ' + writes + ' times'); assert.equal(store.get().sparks, 120, 'memory is always current');
+      store.tick({ sparks: 121 }); store.set({ active: 'blob' }); t.mock.timers.tick(1000); assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).sparks, 121, 'a real change saves within a second');
+      store.tick({ sparks: 122 }); store.saveNow(); assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).sparks, 122, 'quit saves at once');
+      const w = writes; t.mock.timers.tick(200000); assert.equal(writes, w, 'nothing pending after that');
+    } finally { fs.renameSync = rename; t.mock.timers.reset(); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

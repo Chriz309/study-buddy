@@ -98,7 +98,8 @@ function start(cmd) {
       if (!body && fails >= MAX_FAILS) stop(true);
     }
   });
-  const dead = () => { if (proc) { proc = null; if (!stopped) fails++; failAll(); } };
+  const me = proc;   // an old helper that exits late must not take its replacement's place (that one was then orphaned: one leftover PowerShell per wake)
+  const dead = () => { if (proc !== me) return; proc = null; if (!stopped) fails++; failAll(); };
   proc.on('exit', dead); proc.on('error', dead);
   proc.stdin.on('error', dead);
   return true;
@@ -107,7 +108,8 @@ function start(cmd) {
 // The fallback starts a whole PowerShell and compiles the helper each time, so it must not run on every poll: after a failure it waits,
 // doubling up to ONE_SHOT_MAX_WAIT (a PC where PowerShell is blocked then costs one short-lived process every few minutes, not one every 1.5 s).
 const ONE_SHOT_MIN_WAIT = 5000, ONE_SHOT_MAX_WAIT = 5 * 60 * 1000;
-let oneShotWait = 0, oneShotNextAt = 0;
+const RETRY_LOOP_MS = 5 * 60 * 1000;
+let oneShotWait = 0, oneShotNextAt = 0, loopRetryAt = -Infinity;
 const nextWait = (w) => Math.min(ONE_SHOT_MAX_WAIT, w ? w * 2 : ONE_SHOT_MIN_WAIT);
 function oneShot(cb, now = Date.now(), run = execFile) {
   if (now < oneShotNextAt) return cb(null);
@@ -115,6 +117,9 @@ function oneShot(cb, now = Date.now(), run = execFile) {
   run(POWERSHELL, ['-NoProfile', '-NonInteractive', '-Command', ONE_SHOT], { timeout: 6000, windowsHide: true }, (err, stdout) => {
     const out = err || !stdout ? null : String(stdout).trim() || null;
     oneShotWait = out ? 0 : nextWait(oneShotWait); oneShotNextAt = now + (oneShotWait || ONE_SHOT_MIN_WAIT);
+    // PowerShell works after all (it was only slow, e.g. a busy login): go back to the one long-lived helper instead of a new process every few seconds.
+    // Tried again at most once per RETRY_LOOP_MS, so a PC where only the one-shot works does not flap.
+    if (out && fails >= MAX_FAILS && now - loopRetryAt >= RETRY_LOOP_MS) { loopRetryAt = now; fails = 0; }
     cb(out);
   });
 }
@@ -145,8 +150,8 @@ function stop(keepFallback) {
 // after a sleep the helper's pipes can be stale: drop it and start clean on the next query (the fallback back-off starts over too)
 function restart() {
   if (stopped) return;
-  stop(true); fails = 0; oneShotWait = 0; oneShotNextAt = 0;
+  stop(true); fails = 0; oneShotWait = 0; oneShotNextAt = 0; loopRetryAt = -Infinity;
 }
 
-module.exports = { query, stop, restart, _test: { start, oneShot, nextWait, LOOP, ONE_SHOT, CS, POWERSHELL, ONE_SHOT_MIN_WAIT, ONE_SHOT_MAX_WAIT,
+module.exports = { query, stop, restart, _test: { start, setFails: (n) => { fails = n; }, oneShot, nextWait, LOOP, ONE_SHOT, CS, POWERSHELL, ONE_SHOT_MIN_WAIT, ONE_SHOT_MAX_WAIT,
   reset: () => { oneShotWait = 0; oneShotNextAt = 0; fails = 0; }, state: () => ({ fails, answered, alive: !!proc, oneShotWait, oneShotNextAt }) } };

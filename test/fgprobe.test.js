@@ -35,3 +35,22 @@ test('Windows: a real probe run parses, has windows and a notification state', {
   assert.ok(p.windows.length > 0 && Number.isFinite(p.ns));
   assert.ok(p.windows.every(w => w.rect.w >= 100 && w.rect.h >= 100 && w.visible && !w.iconic));
 });
+
+test('a helper that exits late does not take its replacement down with it (no leftover process per wake)', { skip: process.platform === 'win32' && 'uses a stand-in helper script' }, async () => {
+  const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-probe-')), cmd = path.join(dir, 'helper');
+  fs.writeFileSync(cmd, '#!' + process.execPath + "\nprocess.stdin.on('data',(d)=>process.stdout.write(String(d).trim()+'#ok\\n'));process.stdin.on('end',()=>setTimeout(()=>process.exit(0),250));\n", { mode: 0o755 });
+  const wait = (ms) => new Promise(r => setTimeout(r, ms)), P = probe._test;
+  try {
+    assert.ok(P.start(cmd)); await wait(150); probe.restart(); assert.equal(P.state().alive, false);
+    assert.ok(P.start(cmd)); await wait(700);   // the first one exits in here
+    assert.equal(P.state().alive, true, 'the replacement is still the current helper'); assert.equal(P.state().fails, 0, 'and it did not count as a crash');
+  } finally { probe.restart(); await wait(400); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('after three slow starts the fallback answers, and the long-lived helper is tried again (at most once per 5 minutes)', () => {
+  const P = probe._test, ok = (_c, _a, _o, cb) => cb(null, '0,0,10,10|X|1|0|'); probe.restart(); let now = 1e9;
+  P.setFails(3); P.oneShot(() => {}, now, ok); assert.equal(P.state().fails, 0, 'PowerShell works: back to the helper');
+  P.setFails(3); now += 60000; P.oneShot(() => {}, now, ok); assert.equal(P.state().fails, 3, 'not again so soon');
+  now += 5 * 60000; P.oneShot(() => {}, now, ok); assert.equal(P.state().fails, 0);
+  P.setFails(3); now += 6 * 60000; P.oneShot(() => {}, now, (_c, _a, _o, cb) => cb(new Error('blocked'))); assert.equal(P.state().fails, 3, 'a failed fallback changes nothing'); probe.restart();
+});

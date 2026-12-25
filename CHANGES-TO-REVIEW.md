@@ -28,19 +28,19 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 
 | # | Change | Before | Now | Commit |
 |---|---|---|---|---|
-| 6 | First new buddy from the gumball machine | 300,000 | **100,000** | `4cfaf29` *clean* |
-| | Each next buddy | 1.6 times more | the same | |
-| | A finished focus minute | 60 Sparks, about what the app earns by itself anyway | **4 times** what your buddies earn by themselves | |
-| | Daily study goal bonus (new, see 9) | none | **5,000** | |
+| 6 | First new buddy from the gumball machine | 300,000 | **100,000** | `4cfaf29` |
+| | Each next buddy | 1.6 times more | 1.8 times more, still cheaper than before for every buddy | `fc5658d` |
+| | A finished focus minute | 60 Sparks, about what the app earns by itself anyway | **4 times** what your buddies earn by themselves, feeding not counted | |
+| | Daily study goal bonus (new, see 9) | none | **50 Sparks per minute of your goal**, so 5,000 for 100 minutes, at most 10,000 | `fc5658d` |
 
-Calculated for the app being open 5 hours a day, without feeding:
+Calculated for the app being open 5 hours a day. "Feeds a lot" buys every level that pays itself back within a day.
 
-| | First new buddy | All 7 |
+| | First new buddy | All 7 new buddies |
 |---|---|---|
-| 0.9.1 prices, 2 hours of study a day | day 12 | day 161 |
-| 0.9.1 prices, no study | day 17 | day 191 |
-| **New, 2 hours of study a day** | **day 2** | **day 26** |
-| **New, no study** | **day 6** | **day 64** |
+| 0.9.1 prices, 2 hours of study a day | day 12 (feeds a lot: 4) | day 234 (feeds a lot: 37) |
+| 0.9.1 prices, no study | day 17 (4) | day 273 (38) |
+| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 56 (feeds a lot: 17)** |
+| **New, no study** | **day 6 (2)** | **day 150 (21)** |
 
 Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1.
 
@@ -61,7 +61,7 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 |---|---|---|
 | 11 | **Hatching shows the real buddy** instead of an emoji. [Picture](docs/review/hatch.png) | `2bf4363` |
 | 12 | **The window works with keyboard and screen reader**, has better contrast and clearer texts. | `9924019` *clean* |
-| 13 | **"Reduce motion" really calms the buddies.** It did very little before. | `e1964d6` |
+| 13 | **"Reduce motion" really calms the buddies.** It did very little before. No big antic after a focus block either. | `e1964d6`, `fc5658d` |
 | 14 | **Boo talks and naps as often as the others.** It was four times as much. | `fc433dc` *clean* |
 
 ## 6. Bugs fixed
@@ -77,6 +77,10 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 
 README and START-HERE were out of date (they promised a portable version that does not exist) and are corrected.
 Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version number: `10685df`.
+
+## Before you publish
+
+This test build is called **0.10.0-beta.1**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Please try these on your own PC
 

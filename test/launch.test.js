@@ -58,3 +58,11 @@ test('software graphics mode paints the pages on the CPU, and only that mode doe
   const main = require('fs').readFileSync(require('path').join(__dirname, '../src/main/main.js'), 'utf8'), block = /if \(useSoftwareGL\) \{([\s\S]*?)\}/.exec(main)[1];
   assert.ok(block.includes("'swiftshader'") && block.includes("'disable-gpu-rasterization'")); assert.equal(main.split('disable-gpu-rasterization').length, 2);
 });
+
+test('a page may reload itself (graphics repair), but go nowhere else', () => {
+  const m = launch.mayNavigate, home = 'file:///app/src/renderer/index.html?sat=fox';
+  assert.equal(m(home, home), true); assert.equal(m(home, home + '#x'), true); assert.equal(m(home, 'https://example.com/'), false); assert.equal(m(home, 'file:///app/src/renderer/index.html?sat=owl'), false); assert.equal(m('', ''), false);
+  const read = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'), main = read('src/main/main.js'), app = read('src/renderer/app.js');
+  assert.ok(/will-navigate[^\n]*mayNavigate/.test(main), 'the guard lets a reload through'); assert.ok(app.includes('location.reload()'));
+  assert.ok(app.indexOf("'webglcontextlost'") < app.indexOf('new Jelly('), 'the loss is watched before the sprite is built');
+});

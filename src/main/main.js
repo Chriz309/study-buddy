@@ -113,7 +113,7 @@ app.on('second-instance', (_e, argv) => {
 });
 
 // Every window shows its own local page and nothing else: no page may open a window or lead one somewhere else.
-app.on('web-contents-created', (_e, wc) => { wc.setWindowOpenHandler(() => ({ action: 'deny' })); wc.on('will-navigate', (e) => e.preventDefault()); });
+app.on('web-contents-created', (_e, wc) => { wc.setWindowOpenHandler(() => ({ action: 'deny' })); wc.on('will-navigate', (e) => { if (!launch.mayNavigate(wc.getURL(), e.url)) e.preventDefault(); }); });
 
 // --- single moving pet window -------------------------------------------
 let userHidden = false;   // user hid the buddy via the tray/GUI

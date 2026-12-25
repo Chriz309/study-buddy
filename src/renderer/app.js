@@ -64,6 +64,9 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   window.addEventListener('resize', ()=>{ resizeCanvas(); if(ready) applySize(); });
   resizeCanvas();
 
+  // before anything is built: a context lost while Jelly is still compiling must be repaired too (reloadGuarded, at the end of this file)
+  glc.addEventListener('webglcontextlost',(e)=>{ e.preventDefault(); ready=false; reloadGuarded(); });
+  glc.addEventListener('webglcontextrestored',()=>reloadGuarded());
   jelly=new Jelly(glc,{grid:12,squish:1.1,stiffness:135,damp:5.3,coupling:0.3});
   face=new Face(faceSvg); face.setExpr('neutral');
   let colorsMap={};
@@ -378,11 +381,10 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   window.addEventListener('blur',()=>{ if(dragId!==null){ if(dragging){ dragging=false; stopPing(); window.buddy.petRelease(satArg); } dragId=null; moved=false; } });
   // WebGL context lost (GPU reset, driver update, out of memory): the sprite would vanish while its window kept blocking clicks. Reload to rebuild.
   // Reloads back off exponentially and stop after a few tries (a broken GPU must not loop forever; the tray still works).
-  function reloadGuarded(){ let n=0, t=0; try{ n=+sessionStorage.getItem('sbReloads')||0; t=+sessionStorage.getItem('sbReloadT')||0; if(Date.now()-t>120000) n=0; }catch{}
+  var reloading;   // lost and restored both ask: one loss is one reload (var: may be called before this line has run)
+  function reloadGuarded(){ if(reloading) return; let n=0, t=0; try{ n=+sessionStorage.getItem('sbReloads')||0; t=+sessionStorage.getItem('sbReloadT')||0; if(Date.now()-t>120000) n=0; }catch{}
     const g=window.Backoff.createGovernor({base:1500,max:30000,cap:4}); let r; for(let i=0;i<=n;i++) r=g.next(Date.now());
-    if(r.give) return; try{ sessionStorage.setItem('sbReloads',String(n+1)); sessionStorage.setItem('sbReloadT',String(Date.now())); }catch{}
+    if(r.give) return; reloading=true; try{ sessionStorage.setItem('sbReloads',String(n+1)); sessionStorage.setItem('sbReloadT',String(Date.now())); }catch{}
     setTimeout(()=>location.reload(),r.delay); }
-  glc.addEventListener('webglcontextlost',(e)=>{ e.preventDefault(); ready=false; reloadGuarded(); });
-  glc.addEventListener('webglcontextrestored',()=>reloadGuarded());
   window.addEventListener('dblclick',(e)=>{ if(overPet(e.clientX,e.clientY)) window.buddy.openSettings(); });
 })();

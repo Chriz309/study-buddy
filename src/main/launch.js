@@ -42,4 +42,8 @@ function keepSoftwareGL(file, version) {
   } catch { return true; }   // there, but unreadable or locked: stay on the safe side
 }
 
-module.exports = { wantsShopTip, SHOP_TIPS, softwareGLNote, keepSoftwareGL, loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };
+// A page may load itself again (the buddy window does that to rebuild its graphics after a driver reset or sleep), but never go anywhere else.
+const bare = (u) => String(u || '').split('#')[0];
+const mayNavigate = (from, to) => !!bare(from) && bare(from) === bare(to);
+
+module.exports = { mayNavigate, wantsShopTip, SHOP_TIPS, softwareGLNote, keepSoftwareGL, loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };

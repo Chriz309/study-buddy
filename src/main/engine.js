@@ -130,7 +130,8 @@ const Engine = {
     for(const f of F){ const m=Math.min(this.size/2,(f.x1-f.x0)/2), c=clamp(x,f.x0+m,f.x1-m), d=Math.abs(c-x); if(d<bd){bd=d;best=c;} } return best; },
   climbWall(){ const toLeft=this.pos.x<(this.world.x0+this.world.x1)/2; this.climbEdge=toLeft?this.world.x0:this.world.x1-this.size;
     this.target=this.climbEdge; this.setState('walk',1e9); this._wantClimb=true; },
-  peek(){ const toLeft=Math.random()<.5; this.target=toLeft?this.world.x0-this.size*0.35:this.world.x1-this.size*0.65; this.setState('walk',1e9); this._peeking=true; },
+  peek(){ const toLeft=Math.random()<.5; this.target=toLeft?this.world.x0:this.world.x1-this.size;   // the edge itself: a spot beyond it can never be reached (it hopped against the edge for half a minute)
+    this.setState('walk',1e9); this._peeking=true; },
 
   tick(now){ const dt=Math.min(0.05,(now-this.lastTick)/1000); this.lastTick=now; this._now=now;
     if(!this.dragging){ if(this.script) this._runScript(dt,now); else this.step(dt,now); }
@@ -179,6 +180,8 @@ const Engine = {
     if(this.pos.y>=fy){
       if(!this.onFloor){ if(this.parachute){ this.parachute=false; this.hooks.event&&this.hooks.event('parachuteClose'); }
         if(this.vel.y>120) this.hooks.event&&this.hooks.event('land',{vy:this.vel.y}); this._nextHop=now+rnd(90,240); if(this.state==='fall') this.setState('idle',400); }
+      // a climb that was cut short (focus started, pulled back onto a monitor, resized) ends here: it used to stand on the floor in the climbing pose for good
+      if(this.state==='climb'){ this._wantClimb=false; this._climbStopY=null; this.target=null; this.setState('idle',400); }
       this.pos.y=fy; this.vel.y=0; this.onFloor=true; this._chuteRolled=false; }
     this.pos.x=clamp(this.pos.x,x0,x1-this.size);
     if(now>this.nextDecision&&!talking&&this.onFloor&&!this._wantClimb&&['idle','sit','walk'].includes(this.state)&&(this.state!=='walk'||this.target==null)) this.decide();

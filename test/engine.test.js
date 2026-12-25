@@ -142,3 +142,23 @@ test('a normal drop still behaves: cat (step gait) thrown up comes back and land
   run(E, 5000);
   assert.ok(E.onFloor && geo.visibleFraction(E.pos, SIZE, LAYOUT) > 0.999);
 });
+
+test('a climb that is cut short never leaves the sprite standing on the floor in the climbing pose', () => {
+  // focus or "Stay in one spot" switched on halfway up the wall, and a resize while climbing
+  for (const cut of [(E) => E.setSettings({ stayPut: true }), (E) => E.setSettings({ stayPut: true, focus: true }), (E) => { E.setSize(60); }, (E) => { E.pos.x += 30; }]) {
+    const { E } = setup(LAYOUTS.single, { pos: { x: 6, y: 940 } }); E.nextDecision = 1e12; E.climbWall();
+    let now = 1000; for (let i = 0; i < 60 * 20 && !(E.state === 'climb' && E.pos.y < E.floorAt(E.pos.x) - 200); i++) { now += 1000 / 60; E.tick(now); }
+    assert.equal(E.state, 'climb', 'got up the wall'); cut(E); E.nextDecision = now + 1e12;
+    for (let i = 0; i < 60 * 60; i++) { now += 1000 / 60; E.tick(now); }
+    assert.ok(E.state !== 'climb', 'frozen in the climbing pose'); assert.ok(Math.abs(E.pos.y - E.floorAt(E.pos.x)) < 1);
+  }
+});
+
+test('peek reaches the screen edge and looks, instead of hopping against it until the stuck timer fires', () => {
+  const realRandom = Math.random;
+  try { for (const r of [0.2, 0.8]) {
+    const { E, events } = setup(LAYOUTS.single, { pos: { x: r < 0.5 ? 250 : 1570, y: 940 } }); E.nextDecision = 1e12; let now = 1000, looked = 0; Math.random = () => r;
+    E.peek(); for (let i = 0; i < 60 * 30 && !looked; i++) { now += 1000 / 60; E.tick(now); if (events.includes('look')) looked = now - 1000; }
+    assert.ok(looked > 0 && looked < 8000, 'looked after ' + looked); assert.ok(r < 0.5 ? E.pos.x <= 1 : E.pos.x >= 1920 - SIZE - 1, 'at the edge: ' + E.pos.x);
+  } } finally { Math.random = realRandom; }
+});

@@ -309,6 +309,66 @@ def mk_gold_medal():
     return c, 4.0, 1.0
 
 
+def mk_bunny_ears():
+    c = padded(12, 13)
+    rows = ['.WW......WW.', 'WWWW....WWWW', 'WPPW....WPPW', 'WPPW....WPPW', 'WPPW....WPPw', 'WPPW....WPPw', 'WPPWw..WWPPw', '.WPPw..WPPw.', '.WPPw..WPPw.', '..WPw..WPw..',
+            '..WWwwwwWw..', '.pppppppppp.', '.GGGGGGGGGG.']
+    c.rows(1, 1, rows)
+    return c, 6, 13
+
+
+def mk_propeller_cap():
+    c = padded(14, 11)
+    c.rows(1, 1, ['.cccc....pppp.', 'ccccccYYpppppp', '.cccc.yY.pppp.', '......yY......', '....aaYYUU....', '..aaaaYYUUUU..', '.aaaaYYYYUUUU.', '.aaaaYYYYUUUU.', 'aaaaaYYYYUUUUU', 'AAAAAyyyyDDDDD', 'WWWWWWWWWWWWWW'])
+    return c, 7, 11
+
+
+def mk_pirate_hat():
+    c = padded(18, 11)
+    c.rows(1, 1, ['.......ZZZZ.......', '.....ZZzzzZZZ.....', '...ZZZzWWWWZZZZ...', '..ZZZZWWWWWWZZZZ..', '.ZZZZZWEWWEWZZZZZ.', 'ZZZZZZWWWWWWZZZZZZ', 'ZZZZZZZWEEWZZZZZZZ', 'YZZZZZZWWWWZZZZZZY', 'YYZZZZZZZZZZZZZZYY',
+                  '.YYYYZZZZZZZZYYYY.', '...yyyYYYYYYyyy...'])
+    return c, 9, 11
+
+
+def mk_halo():
+    c = padded(16, 5)
+    c.rows(1, 1, ['....qqqqqqqq....', '.qqYY......YYqq.', 'qYY..........YYq', '.YYyy......yyYY.', '....yyyyyyyy....'])
+    return c, 8, 9          # floats: the attach point is 4 px under the ring
+
+
+def mk_heart_glasses():
+    c = Cv(11, 5)
+    for x0 in (0, 6):
+        c.rows(x0, 0, ['GG.GG', 'GGGGG', 'GGGGG', '.GGG.', '..G..'])
+        c.px(x0 + 1, 1, 'W'); c.px(x0 + 3, 3, 'A'); c.px(x0 + 4, 2, 'A')
+    c.px(5, 1, 'A')
+    return c, 5.5, 2.5
+
+
+def mk_eye_patch():
+    c = Cv(13, 7)
+    c.line(0, 0, 4, 1, 'Z'); c.line(8, 2, 12, 0, 'Z'); c.px(5, 1, 'Z'); c.px(6, 1, 'Z'); c.px(7, 1, 'Z')
+    c.rows(7, 1, ['ZZZZZ', 'ZzZZZ', 'ZzZZZ', 'ZZZZZ', '.ZZZ.'])
+    return c, 6.5, 3.5
+
+
+def mk_bell():
+    c = padded(9, 7)
+    c.rows(1, 1, ['aaaaaaaaa', 'Aa.YYY.aA', '..YWYYY..', '..YWYYy..', '..YYYYy..', '..yEEyy..', '...yyy...'])
+    return c, 4.5, 1
+
+
+def mk_lei():
+    c = padded(15, 9)
+    for x, y, col in ((1, 1, 'M'), (2, 4, 'q'), (5, 6, 'o'), (9, 6, 'M'), (12, 4, 'q'), (13, 1, 'o')):
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            c.px(1 + x + dx, 1 + y + dy, col)
+        c.px(1 + x, 1 + y, 'W')
+    for x, y in ((3, 6), (7, 7), (7, 6), (11, 6), (4, 5), (10, 5)):
+        c.px(1 + x, 1 + y, 'F')
+    return c, 7.5, 2.5
+
+
 # id -> (slot, builder, outline)
 ITEMS = [
     ('beanie', 'head', mk_beanie, True), ('party_hat', 'head', mk_party_hat, True), ('crown', 'head', mk_crown, True),
@@ -317,6 +377,8 @@ ITEMS = [
     ('round_glasses', 'face', mk_round_glasses, False), ('star_shades', 'face', mk_star_shades, False),
     ('monocle', 'face', mk_monocle, False), ('blush', 'face', mk_blush, False),
     ('bow_tie', 'neck', mk_bow_tie, True), ('scarf', 'neck', mk_scarf, True), ('gold_medal', 'neck', mk_gold_medal, True),
+    ('bunny_ears', 'head', mk_bunny_ears, True), ('propeller_cap', 'head', mk_propeller_cap, True), ('pirate_hat', 'head', mk_pirate_hat, True), ('halo', 'head', mk_halo, True),
+    ('heart_glasses', 'face', mk_heart_glasses, False), ('eye_patch', 'face', mk_eye_patch, False), ('bell', 'neck', mk_bell, True), ('lei', 'neck', mk_lei, True),
 ]
 
 

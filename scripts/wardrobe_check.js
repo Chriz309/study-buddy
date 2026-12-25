@@ -21,7 +21,8 @@ const FRAMES = {
   hero: artKeys('src/renderer/art-hero.js'), wizard: artKeys('src/renderer/art-wizard.js'), panda: artKeys('src/renderer/art-panda.js'), owl: artKeys('src/renderer/art-owl.js'), dragon: artKeys('src/renderer/art-dragon.js'), penguin: artKeys('src/renderer/art-penguin.js'), fox: artKeys('src/renderer/art-fox.js'),
 };
 const SETS = { A: { head: 'grad_cap', face: 'round_glasses', neck: 'bow_tie' }, B: { head: 'crown', face: 'star_shades', neck: 'gold_medal' },
-               C: { head: 'frog_hat', face: 'monocle', neck: 'scarf' }, D: { head: 'party_hat', face: 'blush', neck: 'gold_medal' } };
+               C: { head: 'frog_hat', face: 'monocle', neck: 'scarf' }, D: { head: 'party_hat', face: 'blush', neck: 'gold_medal' },
+               E: { head: 'pirate_hat', face: 'eye_patch', neck: 'bell' }, F: { head: 'bunny_ears', face: 'heart_glasses', neck: 'lei' }, G: { head: 'halo' }, H: { head: 'propeller_cap' } };
 const out = {};
 for (const [char, keys] of Object.entries(FRAMES)) {
   out[char] = [];

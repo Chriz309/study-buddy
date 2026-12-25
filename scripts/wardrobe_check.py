@@ -4,7 +4,7 @@ import base64, io, json, os, re, sys
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SETS = 'ABCD'
+SETS = 'ABCDEFGH'
 only = []
 for a in sys.argv[1:]:
     if a.startswith('--sets='): SETS = a[7:]

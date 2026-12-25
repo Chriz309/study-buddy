@@ -17,9 +17,9 @@ const pngSize = (b64) => { const b = Buffer.from(b64, 'base64'); return [b.readU
 const frames = (f) => Object.fromEntries([...read(f).matchAll(/^\s*(\w+)\s*:\s*"data:image\/png;base64,([A-Za-z0-9+/=]+)"/gm)].map(m => [m[1], pngSize(m[2])]));
 const rich = (over = {}) => ({ sparks: 100000, owned: ['blob', 'cat', 'wizard'], cosmetics: { owned: [], equipped: {} }, ...over });
 
-test('catalog: 15 items over head / face / neck, unique ids, prices 2,000 to 40,000, crown and medal the priciest', () => {
+test('catalog: 23 items over head / face / neck, unique ids, prices 2,000 to 40,000, crown and medal the priciest', () => {
   const L = cat.COSMETICS;
-  assert.equal(L.length, 15); assert.deepEqual(cat.COSMETIC_SLOTS, ['head', 'face', 'neck']);
+  assert.equal(L.length, 23); assert.deepEqual(cat.COSMETIC_SLOTS, ['head', 'face', 'neck']);
   assert.equal(new Set(L.map(i => i.id)).size, L.length);
   for (const i of L) {
     assert.ok(cat.COSMETIC_SLOTS.includes(i.slot), i.id); assert.ok(Number.isInteger(i.price) && i.price >= 2000 && i.price <= 40000, i.id + ' ' + i.price);

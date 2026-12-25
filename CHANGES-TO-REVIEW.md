@@ -57,6 +57,7 @@ Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1
 | 10 | **Exam countdown**, up to 8 exams. The buddy mentions the nearest one, at most every 3 hours and never while you focus. [Picture](docs/review/study-exams.png) | `5fc3895` |
 | 25 | **A soft chime when a focus block or break ends.** Off until you switch it on in Settings; it plays once so you hear what you get. [Picture](docs/review/stats-and-chime.png) | `a1367df` |
 | 26 | **Study stats show focus time**: today, the last 7 days and your best day. Same picture. | `a1367df` |
+| 28 | **To-do list** on the Study tab, up to 12 tasks. The first open task is shown under the timer while you focus; finished ones stay until the end of the day. [Picture](docs/review/todo-list.png) | `64325dc` |
 
 Before and after: [Study](docs/review/before-after-study.png). The code these four build on is `3d46522`.
 
@@ -81,6 +82,7 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 | 18 | Earning Sparks wrote to the disk every second. | `4e947e1` *clean* |
 | 19 | "Start on login" ignored it when you had switched the app off in Task Manager, and the update popup took the focus while you were typing. | `78f6f13` |
 | 20 | Safety: damaged settings are repaired, the app's pages cannot open other windows, and slow software graphics are tried again after an update. | `d70e929` |
+| 29 | On PCs without working graphics drivers, the cards in the window turned grey bit by bit until the text was hard to read. This was already so in 0.9.1. [Before and after](docs/review/software-mode.png) | `74641fb` |
 
 README and START-HERE were out of date (they promised a portable version that does not exist) and are corrected.
 Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version number: `10685df`.

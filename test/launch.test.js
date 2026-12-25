@@ -53,3 +53,8 @@ test('shop tip: said on the first starts only, never again once the window was o
   const w = launch.wantsShopTip; assert.equal(w({}), true); assert.equal(w({ shopTips: 2, settings: { speech: true } }), true); assert.equal(w({ shopTips: 3 }), false);
   assert.equal(w({ shopSeen: true }), false); assert.equal(w({ settings: { speech: false } }), false); assert.equal(w(null), false);
 });
+
+test('software graphics mode paints the pages on the CPU, and only that mode does', () => {
+  const main = require('fs').readFileSync(require('path').join(__dirname, '../src/main/main.js'), 'utf8'), block = /if \(useSoftwareGL\) \{([\s\S]*?)\}/.exec(main)[1];
+  assert.ok(block.includes("'swiftshader'") && block.includes("'disable-gpu-rasterization'")); assert.equal(main.split('disable-gpu-rasterization').length, 2);
+});

@@ -89,7 +89,8 @@ app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 const SOFTWARE_GL_FLAG = path.join(app.getPath('userData'), 'use-software-graphics');
 // The mode is tried again once after every app update (a repaired driver or a newer Electron may have cured it): the flag holds the version it was set by.
 const useSoftwareGL = launch.keepSoftwareGL(SOFTWARE_GL_FLAG, app.getVersion());
-if (useSoftwareGL) { app.commandLine.appendSwitch('use-gl', 'angle'); app.commandLine.appendSwitch('use-angle', 'swiftshader'); }
+if (useSoftwareGL) { app.commandLine.appendSwitch('use-gl', 'angle'); app.commandLine.appendSwitch('use-angle', 'swiftshader');
+  app.commandLine.appendSwitch('disable-gpu-rasterization'); }   // SwiftShader paints page tiles over old content without clearing them: cards in the window turned grey bit by bit. The page is painted by the CPU instead, WebGL stays
 function checkGraphicsOnce() {
   if (useSoftwareGL) return;
   let webgl = '';

@@ -2,7 +2,7 @@
    A session drives BOTH engines from one conductor (tick(dt), called once per frame by companions.js) and hands each engine a thin script
    that only holds it (the engine's own brain is suspended, a drag / hide / quiet gate cancels it). If either script is cancelled, or the
    rendezvous takes too long, the whole session aborts and both sides are released with every visual effect back to default.
-   Kinds: meet (any pair), spook (ghost -> blob), zap (wizard -> cat, frog tint), rescue (hero catches a dropped buddy). */
+   Kinds: meet (any pair), rescue (hero catches a dropped buddy) and the scenes in CAST, each for two particular buddies. */
 'use strict';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sign = (v) => (v < 0 ? -1 : 1);
@@ -15,6 +15,8 @@ const COOLDOWN_MS = [60000, 120000];          // per pair
 const RESCUE_MIN_DROP = 150, RESCUE_COOLDOWN_MS = 20000;
 const FROG = { sc: 0.6, hue: 100 };
 
+// who plays which part: [the one that starts it, the partner]
+const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'] };
 const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 const centre = (p) => ({ x: p.x + p.size / 2, y: p.y + p.size / 2 });
 const dist = (a, b) => { const p = centre(a), q = centre(b); return Math.hypot(p.x - q.x, p.y - q.y); };
@@ -22,7 +24,7 @@ const dist = (a, b) => { const p = centre(a), q = centre(b); return Math.hypot(p
 // roles for a kind: the special kinds fix who plays which part (null = this pair cannot do it)
 function rolesFor(kind, a, b) {
   if (kind === 'meet') return [a, b];
-  const need = kind === 'spook' ? ['ghost', 'blob'] : kind === 'zap' ? ['wizard', 'cat'] : null;
+  const need = Object.hasOwn(CAST, kind) ? CAST[kind] : null;
   if (!need) return null;
   if (a.id === need[0] && b.id === need[1]) return [a, b];
   if (b.id === need[0] && a.id === need[1]) return [b, a];
@@ -42,7 +44,7 @@ function canPair(a, b, o) {
 function pickPair(cands, o) {
   const R = (o && o.rand) || Math.random, opts = [];
   for (let i = 0; i < cands.length; i++) for (let j = i + 1; j < cands.length; j++) {
-    for (const kind of ['spook', 'zap']) {   // 'meet' is no longer picked on its own: two buddies walking into each other looked stuck (still forceable via dev pair:meet)
+    for (const kind of Object.keys(CAST)) {   // 'meet' is no longer picked on its own: two buddies walking into each other looked stuck (still forceable via dev pair:meet)
       if (!canPair(cands[i], cands[j], { ...o, kind })) continue;
       const r = rolesFor(kind, cands[i], cands[j]); opts.push({ kind, a: r[0], b: r[1], w: kind === 'meet' ? 1 : 3 });
     }
@@ -97,6 +99,13 @@ function createSession(kind, A, B, o) {
   const abort = (why) => { if (sh.done) return; sh.done = true; sh.aborted = why || 'cancel'; cleanup(); };
   const hold = (name, forced) => ({ name: 'pair-' + name, allowAir: true, maxMs: RDV_MS + 12000, init(e) { e.target = null; if (!forced) e.vel.x = e.vel.y = 0; }, update: () => sh.done, cancel: (e, why) => abort(why) });
   const S = (ea.size + eb.size) / 2;
+  // `e` goes and stands `gap` sprites away from `o`, on the side it came from (or the other one at the edge of the screen); true on arrival, both facing each other
+  const come = (e, o, gap, dt, ty) => {
+    if (sh.side == null) { const D = e.currentDisplay(), at = (s) => cx(o) + s * gap * S - e.size / 2, s = sign(cx(e) - cx(o)); sh.side = at(s) >= D.x0 && at(s) + e.size <= D.x1 ? s : -s; }
+    if (!stepTo(e, clampX(e, cx(o) + sh.side * gap * S - e.size / 2), ty, dt, 1.4)) return false;
+    faceTo(ea, eb); faceTo(eb, ea); return true;
+  };
+  const still = (e, st) => { faceTo(e, e === ea ? eb : ea); setSt(e, st); onGround(e); };
 
   const P = {
     // meet & greet: walk to within ~0.9 sprite widths, face each other, both hop, hearts
@@ -172,6 +181,49 @@ function createSession(kind, A, B, o) {
         if (sh.pt >= 0.7) { setSt(eb, 'idle'); finish(); }
       },
     },
+    // picnic: the dragon toasts marshmallows for the red panda, who brings the tea
+    picnic: {
+      approach(dt) { faceTo(eb, ea); setSt(eb, 'idle'); if (come(ea, eb, 1.15, dt)) go('roast'); },
+      roast() {
+        still(ea, 'roast'); still(eb, sh.pt < 1 ? 'idle' : 'tea');
+        once('one', () => ev(ea, 'popup', { text: 'One for you...' }));
+        if (sh.pt >= 2.4) go('share');
+      },
+      share() {
+        still(ea, 'munch'); still(eb, sh.pt < 1.1 ? 'happy' : 'tea');
+        once('yum', () => { ev(eb, 'popup', { text: 'Crispy!' }); ev(eb, 'sparkle', { n: 6 }); });
+        if (sh.pt >= 2.6) go('cheers');
+      },
+      cheers() { still(ea, 'happy'); still(eb, 'happy'); once('hearts', () => { ev(ea, 'happy'); ev(eb, 'happy'); ev(ea, 'popup', { text: 'Cheers!' }); }); if (sh.pt >= 1.5) finish(); },
+    },
+    // gift: the penguin waddles over with the perfect pebble, the fox cannot believe it
+    gift: {
+      approach(dt) { faceTo(eb, ea); setSt(eb, 'listen'); if (come(ea, eb, 1.05, dt)) go('offer'); },
+      offer() {
+        still(ea, 'gift'); still(eb, sh.pt < 0.8 ? 'listen' : 'surprised');
+        once('for', () => ev(ea, 'popup', { text: 'For you.' })); if (sh.pt > 0.8) once('me', () => ev(eb, 'popup', { text: 'For me?!' }));
+        if (sh.pt >= 2.0) go('joy');
+      },
+      joy() {   // the fox hops for joy, the penguin is proud
+        still(ea, 'happy'); still(eb, 'happy'); eb.pos.y = eb.floorAt(eb.pos.x) - eb.size * 0.3 * Math.abs(Math.sin(Math.PI * 3 * clamp(sh.pt / 1.5, 0, 1)));
+        once('hearts', () => { ev(eb, 'happy'); ev(ea, 'happy'); ev(eb, 'sparkle', { n: 8 }); });
+        if (sh.pt >= 2.1) { onGround(eb); finish(); }
+      },
+    },
+    // lesson: the owl teaches, the octopus floats down and takes notes with every arm it has
+    lesson: {
+      approach(dt) { faceTo(ea, eb); setSt(ea, 'idle'); if (come(eb, ea, 1.25, dt, ea.pos.y - ea.size * 0.12)) go('teach'); },
+      teach() {
+        still(ea, 'teach'); faceTo(eb, ea); setSt(eb, Math.floor(sh.pt / 0.34) % 2 ? 'busy2' : 'busy1');
+        once('now', () => ev(ea, 'popup', { text: 'Now, listen...' })); if (sh.pt > 1.8) once('notes', () => ev(eb, 'popup', { text: 'Got it. Got it.' })); if (sh.pt > 3.2) once('q', () => ev(ea, 'popup', { text: 'Questions?' }));
+        if (sh.pt >= 5) go('grade');
+      },
+      grade() {
+        still(ea, 'happy'); faceTo(eb, ea); setSt(eb, 'happy');
+        once('a', () => { ev(ea, 'popup', { text: 'Top marks!' }); ev(eb, 'sparkle', { n: 10 }); ev(eb, 'happy'); });
+        if (sh.pt >= 1.7) finish();
+      },
+    },
     // rescue: the hero dashes under the falling buddy, catches it (no parachute), sets it down, hearts + a line
     rescue: {
       approach(dt) {
@@ -214,4 +266,4 @@ function createSession(kind, A, B, o) {
   };
 }
 
-module.exports = { createSession, forceScript, canPair, pickPair, rolesFor, shouldRescue, cooldownUntil, pairKey, PAIR_DIST, MEET_DIST, RDV_MS, COOLDOWN_MS, RESCUE_MIN_DROP, RESCUE_COOLDOWN_MS, FROG };
+module.exports = { CAST, createSession, forceScript, canPair, pickPair, rolesFor, shouldRescue, cooldownUntil, pairKey, PAIR_DIST, MEET_DIST, RDV_MS, COOLDOWN_MS, RESCUE_MIN_DROP, RESCUE_COOLDOWN_MS, FROG };

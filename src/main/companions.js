@@ -343,7 +343,7 @@ function createCompanions(d) {
   function force(kind) {
     const t = now(), all = actors().filter(a => a.shown), by = (id) => all.find(a => a.id === id);
     let A, B;
-    if (kind === 'zap') { A = by('wizard'); B = by('cat'); } else if (kind === 'spook') { A = by('ghost'); B = by('blob'); }
+    if (Object.hasOwn(pairs.CAST, kind)) { A = by(pairs.CAST[kind][0]); B = by(pairs.CAST[kind][1]); }
     else if (kind === 'rescue') { A = by('hero'); B = all.find(a => a.id !== 'hero' && a.engine.moveType !== 'float'); } else if (kind === 'meet') { A = all[0]; B = all[1]; }
     else return { ok: false, reason: 'kind' };
     if (!A || !B) return { ok: false, reason: 'roster' };

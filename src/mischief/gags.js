@@ -36,7 +36,7 @@
   const dirTo = (a, b) => (b >= a ? 1 : -1);
 
   function base(env, tg) {
-    const p = { id: '', S: env.S, ch: env.char, fl: env.char === 'ghost', fy: env.fy, gy: env.fy + env.S, sx: env.sx, sy: env.sy, wa: env.wa, db: env.db, ev: [], tg: {}, jit: [], keys: null, dur: 0 };
+    const p = { id: '', S: env.S, ch: env.char, fl: env.float == null ? env.char === 'ghost' : !!env.float, fy: env.fy, gy: env.fy + env.S, sx: env.sx, sy: env.sy, wa: env.wa, db: env.db, ev: [], tg: {}, jit: [], keys: null, dur: 0 };
     for (const k of Object.keys(tg)) if (tg[k] && tg[k].w != null) p.tg[k] = tg[k];
     p.fy = p.fl ? p.fy - env.S * 0.22 : p.fy;   // ghosts hover a little above the floor line
     return p;

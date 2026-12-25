@@ -145,7 +145,7 @@ function createManager(d) {
   function makeEnv(displays) {
     const e = d.engine, S = e.size, c = { x: e.pos.x + S / 2, y: e.pos.y + S / 2 }, disp = logic.displayAt(displays, c); if (!disp) return null;
     const wa = disp.workArea, b = disp.bounds;
-    return { char: d.char(), rand: d.rand, S, fy: wa.y + wa.height - S, sx: e.pos.x, sy: e.pos.y, wa: { x0: wa.x, x1: wa.x + wa.width, y0: wa.y, y1: wa.y + wa.height }, db: { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height }, display: disp };
+    return { char: d.char(), float: e.moveType === 'float', rand: d.rand, S, fy: wa.y + wa.height - S, sx: e.pos.x, sy: e.pos.y, wa: { x0: wa.x, x1: wa.x + wa.width, y0: wa.y, y1: wa.y + wa.height }, db: { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height }, display: disp };
   }
   async function loadText(probe, model, env, fast) {   // fast: the spells that only need a short line give up after ~2 s (a silent probe means a soft skip, never an 8 s wait)
     const w = model.win; if (!w || !w.allowed) return false;
@@ -160,7 +160,7 @@ function createManager(d) {
   // BEFORE any capture or overlay, so the prank never starts with the sprite flying across the screen. Cancellable like the rest of the preparation.
   const GHOST_PACE = 0.62;
   async function walkIn(appr, env) {
-    const e = d.engine, ghost = env.char === 'ghost';
+    const e = d.engine, ghost = !!env.float;   // floats: drifts to the spot instead of walking
     const pace = e.baseSpeed * (e.settings.speed || 1) * (e.settings.personality === 'hyper' ? 1.5 : e.settings.personality === 'sleepy' ? 0.6 : 1) * 1.6 * (ghost ? GHOST_PACE : 1);
     const tx = appr.x, ty = ghost ? appr.y : e.pos.y, dist = Math.hypot(tx - e.pos.x, ty - e.pos.y);
     if (dist < 6) return null;

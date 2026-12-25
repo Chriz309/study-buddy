@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -553,6 +553,50 @@ function owlLecture(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Squiggle (octopus). Floats, so every antic plays where it hovers.
+const floating = (s) => Object.assign(s, { allowAir: true });
+const hover = (c, amp = 0.05) => { const y = c.e.pos.y; let t = 0; return (e, k, dt) => { t += dt || 0; e.pos.y = clamp(y + Math.sin(t * 2.4) * c.S * amp, c.D.y0, c.D.y1 - c.S); }; };
+
+// ink: startled by nothing at all, vanishes in a cloud and jets off to come out somewhere else.
+function octoInk(R = Math.random) {
+  return floating(spell('ink', 12000, (c) => {
+    const { e, S, D } = c, y0 = e.pos.y, room = c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, to = c.x0 + c.dir * Math.min(room, S * (2.5 + c.R() * 2)), y1 = clamp(y0 + (c.R() - 0.5) * S * 1.5, D.y0 + 4, D.y1 - S - 4), bob = hover(c), fizz = pace(0.12);
+    return [
+      { d: 0.8, st: 'surprised', on: () => ev(e, 'popup', { text: 'Eek!' }), f: bob }, { d: 0.4, st: 'ink1', on: () => { ev(e, 'squash', { a: 0.4 }); ev(e, 'dust'); }, f: bob },
+      { d: 1.3, st: 'ink2', on: () => ev(e, 'dust'), f: (e, k) => { bob(e, k, 0); wfx(e, { alpha: k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4 }); } },
+      { d: 0.9, st: 'fly', f: (e, k) => { e.pos.x = c.x0 + (to - c.x0) * ease(k); e.pos.y = y0 + (y1 - y0) * ease(k); wfx(e, { alpha: 0 }); } },
+      { d: 0.7, st: 'ink2', on: () => ev(e, 'dust'), f: (e, k, dt) => { wfx(e, { alpha: Math.min(1, k * 2) }); fizz(dt, () => ev(e, 'sparkle', { n: 1 })); } },
+      { d: 0.5, st: 'ink1', on: () => { wclear(e); ev(e, 'dust'); } },
+      { d: 1.6, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'Over here!' }); } },
+    ];
+  }, R));
+}
+
+// juggle: three balls, three rounds, each one quicker. The last catch is a close call.
+function octoJuggle(R = Math.random) {
+  return floating(spell('juggle', 13000, (c) => {
+    const { e } = c, bob = hover(c, 0.04), round = (d) => ['jug1', 'jug2', 'jug3'].map((st) => ({ d, st, f: bob }));
+    return [
+      { d: 0.9, st: 'happy', on: () => ev(e, 'popup', { text: 'Watch this!' }), f: bob },
+      ...[0.26, 0.26, 0.2, 0.2, 0.15, 0.15, 0.15, 0.15].flatMap(round),
+      { d: 0.7, st: 'surprised', on: () => ev(e, 'popup', { text: 'Whoops...' }), f: bob }, ...round(0.24),
+      { d: 1.4, st: 'happy', on: () => { ev(e, 'sparkle', { n: 12 }); ev(e, 'popup', { text: 'Ta-da!' }); }, f: bob },
+    ];
+  }, R));
+}
+
+// multitask: two notebooks, one mug, a spare pencil. Then a well-earned sit.
+function octoMultitask(R = Math.random) {
+  return floating(spell('multitask', 12000, (c) => {
+    const { e } = c, bob = hover(c, 0.03), scribble = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.34, st: i % 2 ? 'busy2' : 'busy1', f: bob }));
+    return [
+      { d: 0.5, st: 'busy1', on: () => ev(e, 'popup', { text: 'Four jobs, easy.' }), f: bob }, ...scribble(8),
+      { d: 0.5, st: 'busy1', on: () => { ev(e, 'popup', { text: '+4 pages' }); ev(e, 'sparkle', { n: 6 }); }, f: bob }, ...scribble(8),
+      { d: 1.4, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'All done!' }); }, f: bob },
+    ];
+  }, R));
+}
+
 // ---------------------------------------------------------------- Dune (fennec fox)
 // pounce: hears something under the taskbar, leaps in a high arc and lands nose first.
 function foxPounce(R = Math.random) {
@@ -693,10 +737,11 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture },
   dragon: { toast: dragonToast, loop: dragonLoop, hiccups: dragonHiccups },
   penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing },
-  fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'] };
+  fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
+  octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

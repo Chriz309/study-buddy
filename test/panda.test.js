@@ -1,5 +1,5 @@
 'use strict';
-// Table-driven buddies (Maple the red panda, Hoot the owl, Ember the dragon, Pebble the penguin, Dune the fox): antics finish cleanly, every state they use has a frame, and the art contract holds.
+// Table-driven buddies (Maple the red panda, Hoot the owl, Ember the dragon, Pebble the penguin, Dune the fox, Squiggle the octopus): antics finish cleanly, every state they use has a frame, and the art contract holds.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -12,13 +12,13 @@ const { ROOT, LAYOUTS, freshEngine, run, rng, decodeArt } = require('./helpers')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app = read('src/renderer/app.js');
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(app)[1])();
-const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 } };
+const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true } };
 const S = 100;
-function setup(layout, pos) {
+function setup(layout, pos, float) {
   const E = freshEngine(), log = { events: [], states: new Set() };
   E.init({ event: (t, d) => log.events.push([t, d]), toy: () => {}, state: (s) => log.states.add(s) }, 1000);
-  E.setWorld(layout); E.setSize(S); E.settings = { speed: 1, personality: 'chill', mischief: 25 }; E.moveType = 'walk'; E.gait = 'step';
-  E.pos = { ...pos }; E.vel = { x: 0, y: 0 }; E.onFloor = true; E.setState('idle', 0); E.nextDecision = 1e12; E.tick(1100);
+  E.setWorld(layout); E.setSize(S); E.settings = { speed: 1, personality: 'chill', mischief: 25 }; E.moveType = float ? 'float' : 'walk'; E.gait = 'step';
+  E.pos = { ...pos }; E.vel = { x: 0, y: 0 }; E.onFloor = !float; E.setState('idle', 0); E.nextDecision = 1e12; E.tick(1100);
   return { E, log };
 }
 const normal = (m) => !m || (!m.rot && (m.sc == null || m.sc === 1) && !m.hue && (m.alpha == null || m.alpha === 1));
@@ -41,16 +41,16 @@ for (const [id, b] of Object.entries(BUDDIES)) {
   });
   for (const name of scripts.ANTIC_NAMES[id]) test(`${id} ${name}: finishes in time on its own display, only uses mapped states, leaves no effect behind`, () => {
     for (const [layout, x] of [[LAYOUTS.dual, 300], [LAYOUTS.dual, 2900], [LAYOUTS.single, 900], [LAYOUTS.single, 5], [LAYOUTS.single, 1815]]) for (let seed = 1; seed < 5; seed++) {
-      const { E, log } = setup(layout, { x, y: 940 }), D = E.currentDisplay(), sc = scripts.makeScript(id, name, rng(seed));
+      const { E, log } = setup(layout, { x, y: b.float ? 400 : 940 }, b.float), D = E.currentDisplay(), sc = scripts.makeScript(id, name, rng(seed));
       assert.ok(E.startScript(sc, 1200)); let now = 1200;
-      while (E.script && now < 20000) { now += 1000 / 60; E.tick(now); assert.ok(E.pos.x >= D.x0 - 0.01 && E.pos.x + S <= D.x1 + 0.01, 'x ' + E.pos.x); }
+      while (E.script && now < 20000) { now += 1000 / 60; E.tick(now); assert.ok(E.pos.x >= D.x0 - 0.01 && E.pos.x + S <= D.x1 + 0.01, 'x ' + E.pos.x); if (b.float) assert.ok(E.pos.y >= D.y0 && E.pos.y + S <= D.y1, 'y ' + E.pos.y); }
       assert.equal(E.script, null); assert.ok(now - 1200 < sc.maxMs, 'took ' + now); assert.ok(now - 1200 > 4000, 'too short'); assert.ok(normal(E.mischief), JSON.stringify(E.mischief));
       for (const st of log.states) if (st !== 'idle') assert.ok(POSE[id][st], 'unmapped state ' + st);
-      E.nextDecision = 1e12; run(E, 1500, null, now); assert.ok(geo.visibleFraction(E.pos, S, layout) > 0.999); assert.ok(Math.abs(E.pos.y - E.floorAt(E.pos.x)) < 1, 'back on the floor');
+      E.nextDecision = 1e12; run(E, 1500, null, now); assert.ok(geo.visibleFraction(E.pos, S, layout) > 0.999); if (!b.float) assert.ok(Math.abs(E.pos.y - E.floorAt(E.pos.x)) < 1, 'back on the floor');
     }
     for (const how of ['grab', 'char', 'rescue']) for (const ms of [700, 2200, 4100]) {
-      const { E } = setup(LAYOUTS.dual, { x: 500, y: 940 }); E.startScript(scripts.makeScript(id, name, rng(3)), 1200); run(E, ms, null, 1200);
-      if (how === 'grab') E.grab(); else if (how === 'char') E.setMoveType('float'); else E.rescue();
+      const { E } = setup(LAYOUTS.dual, { x: 500, y: b.float ? 400 : 940 }, b.float); E.startScript(scripts.makeScript(id, name, rng(3)), 1200); run(E, ms, null, 1200);
+      if (how === 'grab') E.grab(); else if (how === 'char') E.setMoveType(b.float ? 'walk' : 'float'); else E.rescue();
       assert.equal(E.script, null); assert.ok(normal(E.mischief), how + ' at ' + ms);
     }
   });

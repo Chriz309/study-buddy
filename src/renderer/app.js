@@ -26,6 +26,9 @@
     // Dune the fennec fox: same recipe (scripts/draw_fox.js)
     fox:{poses:(window.FOX_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
             walk:['walk1','walk2']},
+    // Squiggle the octopus: same recipe (scripts/draw_octopus.js), but floats like Boo. `sway` = the two resting frames it alternates between
+    octopus:{poses:(window.OCTOPUS_ART||{}), float:true, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:7.5,squish:0.9},
+            walk:['walk1','walk2'], sway:['idle','idle2']},
     // Pebble the penguin: same recipe (scripts/draw_penguin.js)
     penguin:{poses:(window.PENGUIN_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
             walk:['walk1','walk2']},
@@ -39,7 +42,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2, octopus:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -102,6 +105,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
           surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', teach:'teach', turn:'turn1', back:'turn2' },
     fox:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'leap', fly:'leap', dive:'leap', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', leap:'leap', listen:'listen', dig1:'dig1', dig2:'dig2', peek:'peek' },
+    octopus:{ sit:'idle', walk:'walk1', run:'walk1', climb:'walk1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'walk1', dive:'walk2', flex:'happy', happy:'happy', drag:'surprised', juggling:'jug1',
+             surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', jug1:'jug1', jug2:'jug2', jug3:'jug3', busy1:'busy1', busy2:'busy2', ink1:'ink1', ink2:'ink2' },
     penguin:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'slide1', dive:'slide2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', slide:'slide1', slideb:'slide2', gift:'gift', fish:'fish', snack:'snack', waddlel:'waddle1', waddler:'waddle2' },
     dragon:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly1', fly:'fly1', dive:'fly2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
@@ -327,7 +332,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
         if(breatheT>2.1){ breatheT=0; jelly.squash(Math.random()<0.25?0.07:0.035); } }
       // blink now and then while facing us / sitting (not mid-walk)
       // hero: gentle cape sway while standing (two idle frames)
-      if((curChar==='hero'||curChar==='wizard') && !blinking && (curPose==='idle'||curPose==='idle2') && pet.state!=='sleep'){ swayT+=dt; if(swayT>0.55){ swayT=0; swayIdx^=1; swapTex(swayIdx?'idle2':'idle'); } }
+      if((curChar==='hero'||curChar==='wizard'||(CHARS[curChar]&&CHARS[curChar].sway)) && !blinking && (curPose==='idle'||curPose==='idle2') && pet.state!=='sleep'){ swayT+=dt; if(swayT>0.55){ swayT=0; swayIdx^=1; swapTex(swayIdx?'idle2':'idle'); } }
       if(!blinking && pet.state!=='sleep' && blinkKey(curPose) && poseImgs[curChar+'/'+blinkKey(curPose)]){ blinkT+=dt;
         if(blinkT>blinkWait){ blinkT=0; blinkWait=2.4+Math.random()*3.6; doBlink(); if(Math.random()<0.3) setTimeout(doBlink,230); } }
     }

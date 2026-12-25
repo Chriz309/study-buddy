@@ -229,3 +229,10 @@ test('sweep: it sweeps along the taskbar edge at a steady walk, the dust in fron
   assert.ok(before >= 20, 'specks of dust lie along the bar: ' + before); assert.ok(midSweep < before + 12 && midSweep > 0, 'fewer specks ahead of the broom, a growing pile at it'); assert.equal(after, 0, 'the pile is gone after the flick');
   assert.equal(G.sweep.find(L.buildModel(null, conv, [D1]), env), null);
 });
+
+test('any floating buddy drifts to a prank (env.float), it does not walk on air; a walker is not a floater', () => {
+  const fl = { ...envFor('octopus', 50, 60), float: true }, a = G.moustache.plan(G.moustache.find(model(), fl), fl);
+  assert.ok(a.appr.y < a.fy - 100, 'floats straight up to the icon row'); assert.ok(a.fl);
+  const wk = { ...envFor('fox', 50, 60), float: false }, b = G.moustache.plan(G.moustache.find(model(), wk), wk); assert.equal(b.fl, false);
+  assert.ok(/float: e\.moveType === 'float'/.test(require('fs').readFileSync(require('path').join(__dirname, '../src/main/mischief/manager.js'), 'utf8')));
+});

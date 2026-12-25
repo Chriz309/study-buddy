@@ -109,7 +109,15 @@
     dig1: P(null, null, null), dig2: P(null, null, null),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX };
+  // ---- Squiggle: 72x72 frames, items at 2x. A big round head: hats sit on the crown, ties hang below the chin. Nothing shows inside the ink. ----
+  const oct = (dy, tie = true) => P([36, 7 + dy, 2, 0], [36, 32 + dy, 3, 0], tie ? [36, 46 + dy, 2, 0] : null);
+  const jug = P([36, 20, 1.6, 0], [36, 40, 2.4, 0], [36, 51, 1.6, 0]);
+  const OCTOPUS = { w: 72, h: 72, poses: {
+    idle: oct(0), idle2: oct(0), happy: oct(0), sad: oct(0), surprised: oct(-1), read: oct(0, false), busy1: oct(2), busy2: oct(2), ink1: oct(0), sleep: oct(17, false),
+    walk1: P([54, 11, 2, 30], [51, 36, 3, -20], null), walk2: P([54, 11, 2, 30], [51, 36, 3, -20], null), jug1: jug, jug2: jug, jug3: jug, ink2: P(null, null, null),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

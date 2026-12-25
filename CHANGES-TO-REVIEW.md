@@ -25,6 +25,7 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 | 5 | **Ember** the berry-pink baby dragon, legendary | toasts a marshmallow, flies a loop-the-loop, fire hiccups | [frames](docs/review/ember-frames.png), [costumes](docs/review/ember-costumes.png), [antics](docs/review/ember-antics.png) | `64dd95c` *clean* |
 | 21 | **Pebble** the penguin, rare | slides across the floor on the belly, brings you the perfect pebble, goes fishing | [frames](docs/review/pebble-frames.png), [costumes](docs/review/pebble-costumes.png), [antics](docs/review/pebble-antics.png) | `a288c9d` |
 | 22 | **Dune** the fennec fox, unique | leaps at tiny noises and lands nose first, digs for treasure, gets the zoomies | [frames](docs/review/dune-frames.png), [costumes](docs/review/dune-costumes.png), [antics](docs/review/dune-antics.png) | `81de6c2` |
+| 27 | **Squiggle** the octopus, unique. Floats like Boo | juggles three balls, does four jobs at once, hides in a puff of ink and comes out somewhere else | [frames](docs/review/squiggle-frames.png), [costumes](docs/review/squiggle-costumes.png), [antics](docs/review/squiggle-antics.png) | `e5ec1e0` |
 
 ## 3. Prices and Sparks
 
@@ -37,12 +38,12 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 
 Calculated for the app being open 5 hours a day. "Feeds a lot" buys every level that pays itself back within a day.
 
-| | First new buddy | All 9 other buddies |
+| | First new buddy | All 10 other buddies |
 |---|---|---|
-| 0.9.1 prices (if it had as many buddies), 2 hours of study a day | day 12 (feeds a lot: 4) | day 496 (feeds a lot: 70) |
-| 0.9.1 prices, no study | day 17 (4) | day 561 (71) |
-| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 45 (feeds a lot: 14)** |
-| **New, no study** | **day 6 (2)** | **day 121 (17)** |
+| 0.9.1 prices (if it had as many buddies), 2 hours of study a day | day 12 (feeds a lot: 4) | day 725 (feeds a lot: 98) |
+| 0.9.1 prices, no study | day 17 (4) | day 810 (99) |
+| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 49 (feeds a lot: 15)** |
+| **New, no study** | **day 6 (2)** | **day 134 (19)** |
 
 Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1.
 
@@ -86,7 +87,7 @@ Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version num
 
 ## Before you publish
 
-This test build is called **0.10.0-beta.2**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
+This test build is called **0.10.0-beta.3**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Please try these on your own PC
 

@@ -51,6 +51,7 @@
     const cost = state.gumballCost || 500, pool = state.gumballPool || [];
     $('#gmCost').textContent = cost.toLocaleString() + '⚡';
     const crank = $('#gmCrank'), desc = $('#gmDesc'), res = $('#gmResult');
+    crank.hidden = pool.length === 0; paintProgress();
     if (pool.length === 0) {
       crank.disabled = true;
       desc.textContent = 'You’ve adopted every friend available right now, more are on the way!';
@@ -59,6 +60,13 @@
       crank.disabled = !affordable(cost);
       desc.textContent = `Crank the handle to adopt a random new buddy you don’t own yet. ${pool.length} still hiding inside.`;
     }
+  }
+  // how far the next crank is, and what that means in focus time (updated every second with the Sparks)
+  function paintProgress() {
+    const box = $('#gmProg'), cost = state.gumballCost || 500, open = (state.gumballPool || []).length > 0 && !affordable(cost); box.hidden = !open; if (!open) return;
+    const pct = Math.max(0, Math.min(100, Math.floor(state.sparks / cost * 100))), perMin = (state.study && state.study.stats && state.study.stats.perMin) || 240, track = box.querySelector('.gm-track');
+    track.firstElementChild.style.width = pct + '%'; if (track.getAttribute('aria-valuenow') !== String(pct)) track.setAttribute('aria-valuenow', pct);
+    setText(box.querySelector('small'), window.StudyView.toGo(cost - state.sparks, perMin));
   }
   let rolling = false;
   function setResult(msg, muted) { const r = $('#gmResult'); r.textContent = msg; r.classList.toggle('none', !!muted); }
@@ -307,7 +315,7 @@
   }
   // the Sparks tick arrives every second without a state push: keep the crank and the Feed buttons honest
   function refreshAffordability() {
-    const crank = $('#gmCrank'), pool = state.gumballPool || [];
+    const crank = $('#gmCrank'), pool = state.gumballPool || []; paintProgress();
     if (crank && !rolling) crank.disabled = pool.length === 0 || !affordable(state.gumballCost || 500);
     document.querySelectorAll('#buddyGrid [data-feed]').forEach(b => {
       if (b._flash) return; const lvl = (state.levels && state.levels[b.dataset.feed]) || 0; b.disabled = !affordable(feedCost(lvl));

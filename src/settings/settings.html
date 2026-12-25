@@ -53,6 +53,7 @@
             <h3>Gumball machine</h3>
             <p id="gmDesc">Crank the handle to adopt a random new buddy you don’t own yet.</p>
             <button class="btn primary lg" id="gmCrank">Crank · <span class="cost" id="gmCost">500⚡</span></button>
+            <div class="gm-prog" id="gmProg" hidden><div class="gm-track" role="progressbar" aria-label="Sparks for the next crank" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>
             <div class="gm-result none" id="gmResult"></div>
           </div>
         </div>
@@ -116,11 +117,11 @@
 
   <script src="../shared/recolor.js"></script>
   <script src="sprites.js"></script>
+  <script src="../shared/studyview.js"></script>
   <script src="settings.js"></script>
   <script src="../renderer/art-cosmetics.js"></script>
   <script src="../renderer/cosmetics.js"></script>
   <script src="wardrobe.js"></script>
-  <script src="../shared/studyview.js"></script>
   <script src="study.js"></script>
 </body>
 </html>

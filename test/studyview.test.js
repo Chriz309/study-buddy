@@ -37,3 +37,11 @@ test('study tab is wired: nav button, section, scripts, preload and main handler
   assert.ok(tabOrder.every((x, i) => x > 0 && (i === 0 || x > tabOrder[i - 1])) && !html.includes('id="studyStats"'), 'five sections in order');
   assert.ok(fs.readFileSync('src/main/preload.js', 'utf8').includes("'study:cmd'") && fs.readFileSync('src/main/main.js', 'utf8').includes("ipcMain.handle('study:cmd'"));
 });
+
+test('next crank: Sparks and focus time still to go', () => {
+  const V = require('../src/shared/studyview'), n = (v) => v.toLocaleString();
+  assert.equal(V.toGo(76000, 240), n(76000) + ' Sparks to go. That is about 5 h 17 min of focus.'); assert.equal(V.toGo(0.2, 240), '1 Sparks to go. That is about 1 minute of focus.'.replace('1 Sparks', '1 Spark'));
+  assert.equal(V.toGo(240 * 120, 240), n(28800) + ' Sparks to go. That is about 2 h of focus.'); assert.equal(V.toGo(500, 0), n(500) + ' Sparks to go. That is about 8 h 20 min of focus.');
+  const page = require('fs').readFileSync(require('path').join(__dirname, '../src/settings/settings.js'), 'utf8'); assert.ok(page.includes('StudyView.toGo(') && page.includes('crank.hidden = pool.length === 0'));
+  const html = require('fs').readFileSync(require('path').join(__dirname, '../src/settings/settings.html'), 'utf8'); assert.ok(html.indexOf('shared/studyview.js') > 0 && html.indexOf('shared/studyview.js') < html.indexOf('src="settings.js"'), 'loaded first: the first paint may come before later scripts');
+});

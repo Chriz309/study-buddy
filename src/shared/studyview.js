@@ -98,6 +98,11 @@
   MORE.examAdd = (_id, o) => { const name = isObj(o) && examName(o.name), date = isObj(o) && examDate(o.date); return name && date ? { action: 'examAdd', name, date } : null; };
   MORE.examEdit = (id, o) => { const c = MORE.examAdd(id, o); return c && examId(id) ? { ...c, action: 'examEdit', id } : null; };
   MORE.examRemove = (id) => (examId(id) ? { action: 'examRemove', id } : null);
-  Object.assign(api, { EXAM, examName, examDate, examId });
+  // gumball machine: what is still missing for the next crank, in Sparks and in focus time (what the buddies earn meanwhile comes on top)
+  function toGo(missing, perMin) {
+    const n = Math.max(1, Math.ceil(missing)), m = Math.max(1, Math.ceil(n / Math.max(1, perMin))), h = Math.floor(m / 60), r = m % 60;
+    return n.toLocaleString() + (n === 1 ? ' Spark' : ' Sparks') + ' to go. That is about ' + (h ? h + ' h ' + (r ? r + ' min' : '') : m + (m === 1 ? ' minute' : ' minutes')).trim() + ' of focus.';
+  }
+  Object.assign(api, { toGo, EXAM, examName, examDate, examId });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.StudyView = api;
 })(typeof window !== 'undefined' ? window : this);

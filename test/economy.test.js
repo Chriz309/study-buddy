@@ -83,7 +83,7 @@ test('probe fallback: backs off after failures, recovers after a success, never 
   assert.equal(runs, 13); assert.equal(waits[waits.length - 1], P.ONE_SHOT_MAX_WAIT); assert.ok(waits[0] > P.ONE_SHOT_MIN_WAIT);
   answer = '0,0,10,10|X|1|0|'; t = P.state().oneShotNextAt; assert.equal(ask(t), answer); assert.equal(P.state().oneShotWait, 0);
   assert.equal(P.nextWait(0), P.ONE_SHOT_MIN_WAIT); assert.equal(P.nextWait(P.ONE_SHOT_MAX_WAIT), P.ONE_SHOT_MAX_WAIT);
-  assert.ok(/System32/i.test(P.POWERSHELL) && path.isAbsolute(P.POWERSHELL), 'absolute path, never a PATH lookup');
+  assert.ok(/System32/i.test(P.POWERSHELL) && path.win32.isAbsolute(P.POWERSHELL), 'absolute path, never a PATH lookup');
   P.reset();
 });
 

@@ -65,8 +65,8 @@
     buddy: [
       'Stays calm and quiet while you focus: no antics, no chatter, just reading or sitting beside you.',
       'Shows a small ring on the desktop so you can see the time left at a glance.',
-      'Celebrates when a focus block ends and gives you 60 Sparks for every focus minute you finish.',
-      'Cheers when you reach your daily goal, and pays a bonus of 1000 Sparks the first time each day.',
+      'Celebrates when a focus block ends and pays 4 times what your buddies earn on their own, for every focus minute you finish.',
+      'Cheers when you reach your daily goal, and pays a bonus of 5000 Sparks the first time each day.',
       'If you stop a block early there is no bonus, so only stop when you really need to.',
       'Wishes you luck now and then once an exam in your list is 14 days away or less, but never during a focus block.',
     ],

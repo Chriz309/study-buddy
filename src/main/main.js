@@ -886,11 +886,11 @@ function startAntic(name) {
 
 // --- study timer (pomodoro) ----------------------------------------------------------------------
 // The state machine is src/main/study.js (pure, wall clock). Here: tray menu, tick, calm focus (engine stayPut + no antics/mischief/chatter), celebration, stats.
-const studyTimer = study.createStudy({ now: Date.now, autoNext: () => store.get().settings.studyAuto === true, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
+const studyTimer = study.createStudy({ now: Date.now, autoNext: () => store.get().settings.studyAuto === true, rate: sparkRate, emit: (e) => { try { onStudyEvent(e); } catch (err) { logError('study event', err); } } });
 const studyStatus = () => studyTimer.status();
 const studyFocusing = () => study.isFocusing(studyStatus());
 const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
-const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
+const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), perMin: study.perMinute(sparkRate()), goalBonus: study.GOAL_BONUS, sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
   ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
 const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }

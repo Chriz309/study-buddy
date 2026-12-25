@@ -12,7 +12,7 @@ test('history: minutes add up per day, old stats are kept, and sessions still co
   const old = { total: 41, streak: 3, lastDay: '2026-06-09', today: 2, todayDay: '2026-06-09', sparks: 61500, somethingNewer: { a: 1 } };   // a 0.9.1 save has no `days`
   let r = block(old, '2026-06-10', 25); r = block(r.stats, '2026-06-10', 50);
   assert.deepEqual(r.stats.days, [{ day: '2026-06-10', min: 75 }]); assert.equal(r.reached, false);
-  assert.equal(r.stats.total, 43); assert.equal(r.stats.streak, 4); assert.equal(r.stats.today, 2); assert.equal(r.stats.sparks, 61500 + 4500); assert.deepEqual(r.stats.somethingNewer, { a: 1 });
+  assert.equal(r.stats.total, 43); assert.equal(r.stats.streak, 4); assert.equal(r.stats.today, 2); assert.equal(r.stats.sparks, 61500 + 75 * 240); assert.deepEqual(r.stats.somethingNewer, { a: 1 });
   assert.equal(old.days, undefined, 'the input is not changed');
 });
 test('history keeps the newest 60 days, also across a clock that jumped far ahead for a moment', () => {
@@ -22,10 +22,10 @@ test('history keeps the newest 60 days, also across a clock that jumped far ahea
   s = block(s, '2031-01-01', 25).stats; s = block(s, day, 25).stats;
   assert.equal(s.days.length, 60); assert.equal(S.viewHistory(s, day, 100).days.filter(d => d.min).length, 7);
 });
-test('daily goal: 1000 Sparks once, the moment the day reaches it; 0 turns it off', () => {
+test('daily goal: 5000 Sparks once, the moment the day reaches it; 0 turns it off', () => {
   let r = block({}, '2026-06-10', 50); assert.equal(r.reached, false); assert.equal(r.goalBonus, 0);
-  r = block(r.stats, '2026-06-10', 50); assert.equal(r.reached, true); assert.equal(r.goalBonus, 1000); assert.equal(r.stats.sparks, 7000);
-  r = block(r.stats, '2026-06-10', 50); assert.equal(r.reached, false); assert.equal(r.stats.sparks, 10000);
+  r = block(r.stats, '2026-06-10', 50); assert.equal(r.reached, true); assert.equal(r.goalBonus, 5000); assert.equal(r.stats.sparks, 29000);
+  r = block(r.stats, '2026-06-10', 50); assert.equal(r.reached, false); assert.equal(r.stats.sparks, 41000);
   r = block(r.stats, '2026-06-10', 50, 200); assert.equal(r.reached, false, 'a higher goal later that day does not pay again');
   r = block(r.stats, '2026-06-11', 120); assert.equal(r.reached, true, 'the next day pays again');
   assert.equal(block({}, '2026-06-10', 120, 0).reached, false);
@@ -77,7 +77,7 @@ test('study: a 0.9.1 save (no history) keeps its stats, and the history survives
     const store = loadStore(dir); store.load(); assert.deepEqual(store.get().study, old); assert.equal(store.get().settings.studyGoal, 100);
     store.set({ study: S.recordFocus(store.get().study, { day: '2026-06-10', minutes: 50, bonus: 3000, goal: 50 }).stats }); store.saveNow();
     const again = loadStore(dir); again.load();
-    assert.deepEqual(again.get().study.days, [{ day: '2026-06-10', min: 50, goal: true }]); assert.equal(again.get().study.total, 13); assert.equal(again.get().study.sparks, 22000);
+    assert.deepEqual(again.get().study.days, [{ day: '2026-06-10', min: 50, goal: true }]); assert.equal(again.get().study.total, 13); assert.equal(again.get().study.sparks, 26000);
     assert.equal(S.recordFocus(again.get().study, { day: '2026-06-10', minutes: 50, bonus: 3000, goal: 50 }).reached, false, 'a restart does not pay again');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

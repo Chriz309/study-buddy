@@ -14,11 +14,11 @@ function rig() {
   return { st, ev, adv, jump: (ms) => { t += ms; return st.tick(); }, types: (ty) => ev.filter(e => e.type === ty) };
 }
 
-test('custom lengths: own focus and break, no long break, 60 sparks per minute; refused without lengths', () => {
+test('custom lengths: own focus and break, no long break, 240 Sparks per minute (4 times the idle rate); refused without lengths', () => {
   const r = rig(); assert.equal(r.st.start('custom'), false); assert.equal(r.st.start('custom', { focusMs: 0, breakMs: MIN }), false); assert.equal(r.st.status().phase, 'idle');
   assert.ok(r.st.start('custom', { focusMs: 40 * MIN, breakMs: 8 * MIN })); assert.equal(r.st.status().preset, 'custom');
   for (let i = 0; i < 5; i++) { r.adv(40 * MIN); assert.equal(r.st.status().remainingMs, 8 * MIN); assert.equal(r.st.status().long, false); r.adv(8 * MIN); }
-  assert.deepEqual([...new Set(r.types('focusComplete').map(e => e.bonus))], [2400]);
+  assert.deepEqual([...new Set(r.types('focusComplete').map(e => e.bonus))], [40 * 240]);
 });
 
 test('custom lengths: only whole minutes in range pass the gate, nothing else is trusted', () => {

@@ -13,19 +13,19 @@ function rig() {
   return { st, ev, adv, jump: (ms) => { t += ms; return st.tick(); }, types: (ty) => ev.filter(e => e.type === ty) };
 }
 
-test('25/5 cycles focus -> break -> focus and pays 60 sparks per minute', () => {
+test('25/5 cycles focus -> break -> focus and pays 240 Sparks per minute (4 times the idle rate)', () => {
   const r = rig(); assert.ok(r.st.start('25/5'));
   assert.equal(r.st.status().phase, 'focus'); assert.equal(r.st.status().remainingMs, 25 * MIN);
   r.adv(25 * MIN - 1); assert.equal(r.st.status().phase, 'focus');
   r.adv(1); assert.equal(r.st.status().phase, 'break'); assert.equal(r.st.status().remainingMs, 5 * MIN);
-  const fc = r.types('focusComplete'); assert.equal(fc.length, 1); assert.equal(fc[0].bonus, 1500); assert.equal(fc[0].minutes, 25);
+  const fc = r.types('focusComplete'); assert.equal(fc.length, 1); assert.equal(fc[0].bonus, 6000); assert.equal(fc[0].minutes, 25);
   r.adv(5 * MIN); assert.equal(r.st.status().phase, 'focus'); assert.equal(r.types('breakComplete').length, 1);
 });
 
 test('50/10 preset pays 3000 and never takes a long break', () => {
   const r = rig(); r.st.start('50/10');
   for (let i = 0; i < 5; i++) { r.adv(50 * MIN); assert.equal(r.st.status().remainingMs, 10 * MIN); assert.equal(r.st.status().long, false); r.adv(10 * MIN); }
-  assert.equal(r.types('focusComplete')[0].bonus, 3000);
+  assert.equal(r.types('focusComplete')[0].bonus, 12000);
 });
 
 test('long break (15) after every 4th focus block of 25/5', () => {
@@ -65,13 +65,17 @@ test('stop gives nothing; skipping a focus gives nothing; skipping a break start
   assert.equal(rig().st.stop(), false); assert.equal(rig().st.pause(), false);
 });
 
-test('dev override: 1 minute focus, 1 minute break, 60 sparks', () => {
+test('dev override: 1 minute focus, 1 minute break, 240 Sparks', () => {
   const r = rig(); r.st.start('25/5', { focusMs: MIN, breakMs: MIN }); r.adv(MIN);
-  assert.equal(r.types('focusComplete')[0].bonus, 60); assert.equal(r.st.status().remainingMs, MIN);
+  assert.equal(r.types('focusComplete')[0].bonus, 240); assert.equal(r.st.status().remainingMs, MIN);
 });
 
 test('bonusFor and fmt', () => {
-  assert.equal(S.bonusFor(25), 1500); assert.equal(S.bonusFor(0.5), 30);
+  assert.equal(S.bonusFor(25), 6000); assert.equal(S.bonusFor(0.5), 120);
+  // always 4 times the idle rate, so studying stays worth it as the collection grows; a broken rate counts as 1
+  assert.equal(S.bonusFor(25, 2.5), 4 * 2.5 * 60 * 25); for (const bad of [0, -1, NaN, null, 'x']) assert.equal(S.bonusFor(1, bad), 240);
+  const ev = []; let t = 0; const st = S.createStudy({ now: () => t, rate: () => 3, emit: (e) => ev.push(e) }); st.start('25/5'); for (let i = 0; i < 1500; i++) { t += 1000; st.tick(); }
+  assert.equal(ev.find(e => e.type === 'focusComplete').bonus, 18000);
   assert.equal(S.fmt(18 * MIN + 42000), '18:42'); assert.equal(S.fmt(0), '0:00'); assert.equal(S.fmt(3 * MIN + 9001), '3:10');
 });
 

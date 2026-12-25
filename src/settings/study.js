@@ -89,7 +89,7 @@
     const st = view && view.stats; if (!st) return;
     const row = (k, v, cls) => '<div class="st-row"><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>';
     $('#stStats').innerHTML = '<h3>Study stats</h3>' + row('Sessions today', st.today) + row('Total sessions', st.total) + row('Daily streak', st.streak + (st.streak === 1 ? ' day' : ' days')) +
-      row('Sparks from studying', (st.sparks || 0).toLocaleString() + ' ⚡', 'gold') + '<p class="hint">A finished focus block pays 60 Sparks per minute.</p>';
+      row('Sparks from studying', (st.sparks || 0).toLocaleString() + ' ⚡', 'gold') + '<p class="hint">Finished focus time pays ' + (st.perMin || 240).toLocaleString() + ' Sparks per minute, 4 times what your buddies earn on their own.</p>';
   }
   // ---- last 7 days and the daily goal ----
   const fGoal = $('#stGoal'), PLOT = 100;   // px of the tallest bar
@@ -106,7 +106,7 @@
     $('#stGoalNum').innerHTML = '<b>' + h.today + '</b> ' + (h.goal ? 'of ' + mins(h.goal) + ' today' : (h.today === 1 ? 'minute' : 'minutes') + ' today');
     bar.hidden = !h.goal; bar.setAttribute('aria-valuemax', h.goal); bar.setAttribute('aria-valuenow', Math.min(h.today, h.goal)); bar.setAttribute('aria-valuetext', h.today + ' of ' + mins(h.goal));
     bar.classList.toggle('done', h.reached); bar.firstElementChild.style.width = (h.goal ? Math.min(100, h.today / h.goal * 100) : 0) + '%';
-    $('#stGoalMsg').textContent = !h.goal ? 'No goal set. Study at your own pace.' : h.reached ? 'Goal reached. Well done!' + (h.paid ? ' Your 1,000 bonus Sparks are in.' : '') : mins(left) + ' to go.' + (h.paid ? ' Today\'s bonus is already yours.' : ' Reaching it pays a bonus of 1,000 Sparks, once a day.');
+    $('#stGoalMsg').textContent = !h.goal ? 'No goal set. Study at your own pace.' : h.reached ? 'Goal reached. Well done!' + (h.paid ? ' Your bonus Sparks are in.' : '') : mins(left) + ' to go.' + (h.paid ? ' Today\'s bonus is already yours.' : ' Reaching it pays a bonus of ' + ((view.stats && view.stats.goalBonus) || 5000).toLocaleString() + ' Sparks, once a day.');
     if (document.activeElement !== fGoal) fGoal.value = h.goal;
   }
   $('#stGoalForm').addEventListener('change', () => { const was = view && view.history ? view.history.goal : SV.GOAL.def, g = SV.clampNumber(fGoal.value, SV.GOAL.range, was); fGoal.value = g; send('goal', g); });

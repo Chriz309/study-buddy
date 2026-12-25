@@ -5,11 +5,13 @@
 // block's end moves out by that gap (the countdown simply froze). A block used to complete on wake and pay its
 // full bonus, so closing the lid for 25 minutes was a free session. A clock set backwards never lengthens a block.
 const PRESETS = { '25/5': { focus: 25, brk: 5, long: 15, every: 4 }, '50/10': { focus: 50, brk: 10, long: 0, every: 0 } };
-const SPARKS_PER_MIN = 60;
+const STUDY_PAY = 4;          // a finished focus minute pays this many times what the buddies earn on their own in a minute
 const MIN = 60000;
 const SLEEP_GAP_MS = 20000;   // ticks are 1 s apart: a gap this long means the PC slept (or the process was frozen)
 
-const bonusFor = (minutes) => Math.round(SPARKS_PER_MIN * minutes);
+// rate = Sparks per second the buddies earn on their own (economy.js sparkRate)
+const perMinute = (rate) => Math.round(STUDY_PAY * 60 * Math.max(1, Number(rate) || 1));
+const bonusFor = (minutes, rate) => Math.round(perMinute(rate) * minutes);
 const pad = (n) => String(n).padStart(2, '0');
 function fmt(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); }
 const dayKey = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -32,7 +34,7 @@ function viewStats(stats, day) {
 
 // ---- history + daily goal: stats.days = [{ day: 'YYYY-MM-DD', min, goal? }], oldest first; goal: true = that day's bonus has been paid ----
 // The newest HISTORY_DAYS entries are kept, counted by entry and not by age, so a clock that jumps far ahead for a moment cannot wipe the history.
-const HISTORY_DAYS = 60, GOAL_BONUS = 1000, DAY_MAX_MIN = 24 * 60;
+const HISTORY_DAYS = 60, GOAL_BONUS = 5000, DAY_MAX_MIN = 24 * 60;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const isDayKey = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
 const minutesOf = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(DAY_MAX_MIN, Math.round(v * 100) / 100) : 0);
@@ -78,10 +80,10 @@ function statusLine(st, view) {
   return (st.phase === 'focus' ? 'Focus' : st.long ? 'Long break' : 'Break') + ' ' + fmt(st.remainingMs) + (st.paused ? ' (paused)' : ' left');
 }
 
-// opts: { now, emit, autoNext }. autoNext() = false: after a break the timer waits (status().waiting) until resume() or skip() starts the next focus block,
+// opts: { now, emit, autoNext, rate }. rate() = Sparks per second right now (sets the pay of a finished block). autoNext() = false: after a break the timer waits (status().waiting) until resume() or skip() starts the next focus block,
 // so sessions are only counted for somebody who is there.
 // start(key, { focusMs, breakMs }) replaces the block lengths (no long break): 'custom' needs them, dev runs use them on a preset.
-function createStudy({ now = Date.now, emit = () => {}, autoNext = () => true } = {}) {
+function createStudy({ now = Date.now, emit = () => {}, autoNext = () => true, rate = () => 1 } = {}) {
   let phase = 'idle', paused = false, preset = null, cfg = null, endAt = 0, left = 0, total = 0, done = 0, isLong = false, seenAt = 0, waiting = false;
   const fire = (e) => { try { emit(e); } catch {} };
   function begin(p, ms, long) { phase = p; isLong = !!long; total = ms; endAt = now() + ms; seenAt = now(); left = ms; paused = waiting = false; fire({ type: 'phase', phase: p, long: isLong }); }
@@ -90,7 +92,7 @@ function createStudy({ now = Date.now, emit = () => {}, autoNext = () => true } 
   function finish() {   // the current block ran out
     if (phase === 'focus') {
       done++; const minutes = cfg.focusMs / MIN;
-      fire({ type: 'focusComplete', minutes, bonus: bonusFor(minutes), cycle: done });
+      fire({ type: 'focusComplete', minutes, bonus: bonusFor(minutes, rate()), cycle: done });
       startBreak();
     } else if (phase === 'break') {
       const go = !!autoNext(); if (!go) { waiting = true; left = 0; }
@@ -125,4 +127,4 @@ function createStudy({ now = Date.now, emit = () => {}, autoNext = () => true } 
   };
 }
 
-module.exports = { SLEEP_GAP_MS, PRESETS, SPARKS_PER_MIN, bonusFor, fmt, dayKey, prevDay, recordSession, recordFocus, viewHistory, cleanDays, HISTORY_DAYS, GOAL_BONUS, viewStats, isFocusing, focusGate, statusLine, createStudy, EMPTY_STATS };
+module.exports = { SLEEP_GAP_MS, PRESETS, STUDY_PAY, perMinute, bonusFor, fmt, dayKey, prevDay, recordSession, recordFocus, viewHistory, cleanDays, HISTORY_DAYS, GOAL_BONUS, viewStats, isFocusing, focusGate, statusLine, createStudy, EMPTY_STATS };

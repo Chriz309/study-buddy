@@ -6,11 +6,11 @@ const CURRENCY = { name: 'Sparks', symbol: '⚡' }; // ⚡
 // DEV-ONLY testing tools (bonus Sparks + sell buddy). MUST be false for public
 // releases, set to false in the commit that merges dev -> main. (search: DEV_TOOLS)
 const DEV_TOOLS = false;
-// Cost of one gumball-machine roll (random unowned buddy). Deliberately steep:
-// base earn is 1 Spark/sec (+0.4/sec per extra owned buddy, +0.1/sec per feed
-// level), so at ~8 h/day of the app running this is roughly a week's earnings,
-// a real reward, not a formality. Tune this single number to taste.
-const GUMBALL_COST = 300000;
+// Cost of the first gumball-machine roll (random unowned buddy); every buddy you own makes the next one 1.6x dearer (gumballCost in main.js).
+// Base earn is 1 Spark/sec (+0.4/sec per extra owned buddy, +0.1/sec per feed level) and a finished focus minute pays 4 times that rate
+// (STUDY_PAY in src/main/study.js). With the app open 5 h a day the first friend takes about 2 days for somebody who studies 2 h of it,
+// and most of a week for somebody who only leaves it running: a real reward, and studying is the fast way. (Was 300000: 12 and 17 days.)
+const GUMBALL_COST = 100000;
 
 // move:  'walk'  gravity, walks + climbs edges
 //        'float' drifts, ignores gravity (ghosts)

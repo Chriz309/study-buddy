@@ -126,7 +126,7 @@ function blockedReason(c) {
   if (c.locked || c.suspended) return 'locked';
   if (c.fullscreen) return 'fullscreen';
   if (c.userBusy) return 'user-busy';
-  if (!c.petIdle) return 'sprite-busy';
+  if (!c.petIdle || c.othersBusy) return 'sprite-busy';   // another buddy mid-antic only delays a prank (it used to count as switched off, and nothing re-armed the timer)
   return null;
 }
 

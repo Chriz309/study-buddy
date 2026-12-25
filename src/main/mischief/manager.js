@@ -25,7 +25,7 @@ function createManager(d) {
     const s = settings(), f = d.flags(), e = d.engine;
     const idleNow = () => e.canStartScript(true) && (e.state === 'idle' || e.state === 'sit');
     const why = () => logic.blockedReason({ platform: d.platform, enabled: !!s.enabled, running, userHidden: f.userHidden, petShown: f.petShown, paused: f.paused, stayPut: f.stayPut, reduceMotion: f.reduceMotion,
-      locked: f.locked, suspended: f.suspended, fullscreen: f.fullscreen, userBusy: !isChaos() && d.activity.busy(), petIdle: idleNow() });
+      locked: f.locked, suspended: f.suspended, fullscreen: f.fullscreen, userBusy: !isChaos() && d.activity.busy(), petIdle: idleNow(), othersBusy: f.othersBusy });
     let r = why();
     if (r === 'sprite-busy' && settle && e.settle && e.settle()) { hold(); r = why(); }
     return r;

@@ -103,7 +103,7 @@ const SCAN = () => ({
 const D1 = { id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1032 }, scaleFactor: 1, phys: L.R(0, 0, 1920, 1080) };
 const flush = () => new Promise(r => setImmediate(r));
 
-async function prankRig(t, freq, { busyCursor = true } = {}) {
+async function prankRig(t, freq, { busyCursor = true, others = () => false } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 1.7e12 });
   const E = freshEngine(); const log = [], cls = { opened: 0, closed: 0 };
   E.init({ event: () => {}, toy: () => {}, state: () => {} }, Date.now()); E.setWorld([{ id: 1, bounds: D1.bounds, workArea: D1.workArea }]); E.setSize(60);
@@ -116,7 +116,7 @@ async function prankRig(t, freq, { busyCursor = true } = {}) {
     openOverlay(d, scene, ready) { cls.opened++; setTimeout(ready, 3); }, close() { cls.closed++; } };
   const act = L.createActivity(); if (busyCursor) act.busy = () => true;   // the user is wiggling the mouse the whole time
   const m = createManager({ platform: 'win32', now: Date.now, rand: () => 0.5, log: (...a) => log.push(a.join(' ')), engine: E, host, activity: act, settings: () => ({ enabled: true, freq }),
-    flags: () => ({ userHidden: false, petShown: true, paused: false, stayPut: false, reduceMotion: false, locked: false, suspended: false, fullscreen: false }),
+    flags: () => ({ userHidden: false, petShown: true, paused: false, stayPut: false, reduceMotion: false, locked: false, suspended: false, fullscreen: false, othersBusy: others() }),
     makeProbe: () => probe, char: () => 'cat', cursor: () => ({ x: 1700, y: 100 }), emit: () => {}, setFx: () => {}, sleep: wait, spriteBox: () => L.R(E.pos.x, E.pos.y, 60, 60), hidePet() {} });
   const tk = setInterval(() => E.tick(Date.now()), 16);
   const advance = async (ms) => { for (let i = 0; i < ms / 25; i++) { t.mock.timers.tick(25); await flush(); } };
@@ -152,6 +152,14 @@ test('a script, a drag or sleep still counts as busy: chaos retries in 5-10 s', 
     const retry = r.log.filter(l => /prank scheduled in/.test(l)).map(l => +/in (\d+)s/.exec(l)[1]);
     assert.ok(retry.slice(1).every(s => s >= 5 && s <= 10), 'retry delays ' + retry);
     assert.equal(r.cls.opened, 0);
+  } finally { r.stop(); }
+});
+
+test('another buddy mid-antic only delays the prank: the timer is always armed again, and the prank plays once that buddy is done', async (t) => {
+  let busy = true; const r = await prankRig(t, 'chaos', { busyCursor: false, others: () => busy });
+  try {
+    r.m.schedule(); await r.advance(60000); assert.equal(r.cls.opened, 0, 'waits while the other buddy is busy'); assert.ok(r.m.nextInMs() != null, 'still armed');
+    busy = false; await r.advance(40000); assert.ok(r.cls.opened >= 1, 'plays afterwards:\n' + r.log.join('\n'));
   } finally { r.stop(); }
 });
 

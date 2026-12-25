@@ -599,6 +599,56 @@
         "Crunchy. I shall not ask.",
         "Much obliged. Gulp.",
         "A snack! Top marks for you."]
+    },
+    dragon: {
+      greet: [
+        "Rawr! That means hello.",
+        "You're back! I kept it warm in here.",
+        "Ember reporting. Only slightly on fire.",
+        "Hi! I saved you a marshmallow. Half of one."],
+      idle: [
+        "I only burned one icon. You won't miss it.",
+        "My treasure is a pile of good notes.",
+        "Dragons hoard gold. I hoard facts.",
+        "Warm hands? I can help with that.",
+        "I'm small, but my dreams are cave sized.",
+        "One page at a time. Even dragons start small.",
+        "Is it snack time? It feels like snack time.",
+        "I practised roaring. It came out as a squeak.",
+        "Your screen is cosy. Ten out of ten cave.",
+        "I believe in you. Fiercely.",
+        "Hard topics fear you. I checked.",
+        "I tried reading in the bath. Steam everywhere.",
+        "Short break? I'll guard your chair.",
+        "Do the scary one first. I'm right here.",
+        "My wings are small but very determined.",
+        "Water break! For you. I stay dry.",
+        "Tiny flame, big plans."],
+      pet: [
+        "Hehe! That scale is ticklish.",
+        "Purr. Dragons purr. It's a secret.",
+        "Careful, I'm warm! Good warm.",
+        "More, please. Behind the horns."],
+      sleep: [
+        "zzz... tiny smoke ring... zzz",
+        "Curling up on my treasure. Night.",
+        "zzz... no knights today... zzz",
+        "Embers low. Goodnight."],
+      study: [
+        "Let's roast this chapter.",
+        "One small spark and you're going.",
+        "Light the page up. One paragraph!",
+        "Every fact you learn goes in our hoard.",
+        "Breathe in. Breathe out. No fire. Go.",
+        "Slay one question. Just one.",
+        "Feeling stuck? Warm up with an easy one.",
+        "Guard your focus like treasure.",
+        "Ten minutes of fire, then a stretch."],
+      fed: [
+        "Nom! Extra crispy.",
+        "Mmm. I toasted it on the way down.",
+        "For my hoard! No, for my tummy.",
+        "Delicious. My belly glows."]
     }
   };
 
@@ -631,6 +681,7 @@
     wizard: ["The daily quest is complete!", "Goal reached. The stars take note.", "A full day's magic. Well cast, scholar!"],
     panda: ["Goal reached! This calls for tea.", "Whole goal done. Happy little roll!", "You did it all today. Tail hug!"],
     owl: ["Goal met! Straight to the honour roll.", "Hoo did it? You did it!", "Top marks today. I am most proud."],
+    dragon: ["Goal roasted! You were on fire!", "Daily goal done. Into the hoard it goes!", "You did it! Victory puff!"],
   };
 
   // Said a few times after start-up until the Shop & Settings window has been opened once: it never opens by itself.
@@ -643,6 +694,7 @@
     wizard: ["Double-click me to reveal the shop.", "Two clicks upon me, and a shop appears!"],
     panda: ["Double-click me, the shop is open!", "Come in! Double-click me for the shop."],
     owl: ["Lesson one: double-click me for the shop.", "Double-click me. Hoo knew? A shop!"],
+    dragon: ["Double-click me! My hoard has a shop.", "Two clicks on me open the treasure shop!"],
   };
 
   // Study timer lines (pomodoro): start of a focus block, focus done, break over, stopped early. Short, no dashes.
@@ -682,6 +734,11 @@
       studyDone: ["Break time! You earned it.", "Class dismissed! Splendid work.", "Top marks! Go stretch your wings."],
       studyBreak: ["Ready for another round?", "The bell rang. Shall we go on?", "Back to class? I saved your seat."],
       studyStop: ["Early recess? Quite all right.", "We'll pick it up later. Wise choice."] },
+    dragon: {
+      studyStart: ["Fire on low. Focus on high.", "I'll guard you. Quietly.", "Reading time. No smoke, promise."],
+      studyDone: ["Break time! You earned it.", "That block is toast! Well done!", "Done! Stretch those wings!"],
+      studyBreak: ["Ready for another round?", "Flame's back. One more?", "Shall we add to the hoard?"],
+      studyStop: ["That's fine. The embers stay warm.", "Okay! We'll relight it later."] },
   };
 
   // The nearest exam, now and then. {exam} is its name (main shortens long ones), {when} is "in 5 days". Friendly, never pushy.
@@ -694,6 +751,7 @@
     wizard: ["{exam} is {when}. Brew steadily.", "{exam} {when}. The stars look kind."],
     panda: ["{exam} {when}. Small steps, warm tea.", "{exam} {when}. One cosy page a day."],
     owl: ["{exam} is {when}. Test yourself today.", "{exam} {when}. A little daily is wise."],
+    dragon: ["{exam} is {when}. Keep the fire going.", "{exam} {when}. One spark a day."],
   };
   EXTRA.examTomorrow = {
     any: ["{exam} is tomorrow. You're ready.", "Sleep well. {exam} is tomorrow."],
@@ -704,6 +762,7 @@
     wizard: ["{exam} tomorrow. The spell is ready.", "Rest now, scholar. {exam} tomorrow."],
     panda: ["{exam} tomorrow. Warm tea, early bed.", "{exam} is tomorrow. You did the work."],
     owl: ["{exam} tomorrow. Sleep is revision too.", "{exam} is tomorrow. You did your homework."],
+    dragon: ["{exam} tomorrow. Rest your flame tonight.", "You're ready. {exam} is tomorrow. Rawr!"],
   };
   EXTRA.examToday = {
     any: ["{exam} is today. Good luck!", "Today is {exam}. You can do this."],
@@ -714,6 +773,7 @@
     wizard: ["{exam} today. Cast what you know!", "May the runes favour you in {exam}."],
     panda: ["{exam} today. My scarf's on for luck!", "Deep breath. {exam} is today. You can!"],
     owl: ["{exam} today. Read each question twice.", "It's {exam} day. Show them hoo knows!"],
+    dragon: ["{exam} today! Go breathe some fire!", "It's {exam} day. Fierce and calm. Go!"],
   };
   // Put the values into a line as plain text. A placeholder without a value disappears.
   const fill = (line, vars) => String(line).replace(/\{(\w+)\}/g, (_m, k) => (vars && Object.hasOwn(vars, k) && vars[k] != null ? String(vars[k]) : ''));

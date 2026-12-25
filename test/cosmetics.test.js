@@ -47,7 +47,7 @@ test('art: every catalog item has a pixel-art image whose size and attach point 
 
 test('anchors: every buddy and every frame it can show has a row; frame sizes match the real art', () => {
   assert.deepEqual(Object.keys(C.ANCHORS).sort(), cat.CHARACTERS.map(c => c.id).sort());
-  const real = { hero: frames('src/renderer/art-hero.js'), wizard: frames('src/renderer/art-wizard.js'), panda: frames('src/renderer/art-panda.js'), owl: frames('src/renderer/art-owl.js'), cat: { ...frames('src/renderer/art-cat.js'), ...frames('src/renderer/art-cat-mischief.js') } };
+  const real = { hero: frames('src/renderer/art-hero.js'), wizard: frames('src/renderer/art-wizard.js'), panda: frames('src/renderer/art-panda.js'), owl: frames('src/renderer/art-owl.js'), dragon: frames('src/renderer/art-dragon.js'), cat: { ...frames('src/renderer/art-cat.js'), ...frames('src/renderer/art-cat-mischief.js') } };
   for (const [char, fr] of Object.entries(real)) for (const [key, [w, h]] of Object.entries(fr)) {
     const A = C.anchorsFor(char, key); assert.ok(A, `${char}/${key} has anchors`);
     assert.deepEqual([A.fw, A.fh], [w, h], `${char}/${key} frame size`);
@@ -57,9 +57,9 @@ test('anchors: every buddy and every frame it can show has a row; frame sizes ma
     for (const key of ['front', 'back']) { const A = C.anchorsFor(char, key); assert.ok(A, char + '/' + key); assert.deepEqual([A.fw, A.fh], pngSize(s), char + ' body size'); }
   }
   // no stale rows: every row in the table is a frame that exists (the *_blink and Merlo's 'blink' frames reuse their base row)
-  for (const char of ['hero', 'wizard', 'panda', 'owl', 'cat']) for (const key of Object.keys(C.ANCHORS[char].poses)) assert.ok(real[char][key], `${char}/${key} is not a real frame`);
+  for (const char of ['hero', 'wizard', 'panda', 'owl', 'dragon', 'cat']) for (const key of Object.keys(C.ANCHORS[char].poses)) assert.ok(real[char][key], `${char}/${key} is not a real frame`);
   assert.equal(C.poseKey('wizard', 'blink'), 'idle'); assert.equal(C.poseKey('hero', 'idle2_blink'), 'idle2'); assert.equal(C.poseKey('cat', 'sit_blink'), 'sit');
-  assert.equal(C.anchorsFor('cat', 'nope'), null); assert.equal(C.anchorsFor('dragon', 'front'), null);
+  assert.equal(C.anchorsFor('cat', 'nope'), null); assert.equal(C.anchorsFor('unicorn', 'front'), null);
 });
 
 test('anchors: every pose the app can pick is covered (app.js poseFor, the wizard map, climbing blob/ghost)', () => {
@@ -120,7 +120,7 @@ test('equip: needs an owned buddy, an owned item, the right slot and a buddy tha
   apply(eq('cat', 'head', null)); assert.equal(s.cosmetics.equipped.cat.head, undefined);
   apply(eq('cat', 'face', '')); apply(eq('cat', 'neck', null)); assert.equal(s.cosmetics.equipped.cat, undefined, 'an empty outfit is dropped');
   assert.equal(eq('wizard', 'head', 'crown').reason, 'cannotwear'); assert.equal(eq('wizard', 'neck', 'bow_tie').ok, true);
-  assert.equal(eq('ghost', 'head', 'crown').reason, 'unowned', 'buddy not owned'); assert.equal(eq('dragon', 'head', 'crown').reason, 'unowned');
+  assert.equal(eq('ghost', 'head', 'crown').reason, 'unowned', 'buddy not owned'); assert.equal(eq('unicorn', 'head', 'crown').reason, 'unowned');
   assert.equal(eq('cat', 'head', 'beanie').reason, 'notowned'); assert.equal(eq('cat', 'head', 'nope').reason, 'unknown');
   assert.equal(eq('cat', 'face', 'crown').reason, 'slot'); assert.equal(eq('cat', 'hat', 'crown').reason, 'slot');
   for (const bad of [7, {}, ['crown']]) assert.equal(eq('cat', 'head', bad).ok, false);
@@ -130,7 +130,7 @@ test('normalize: the old empty {} and junk become a clean shape; stale or illega
   assert.deepEqual(W.normalizeCosmetics({}), { owned: [], equipped: {} });
   for (const junk of [null, undefined, 5, 'x', [], { owned: 'crown', equipped: [] }]) assert.deepEqual(W.normalizeCosmetics(junk), { owned: [], equipped: {} });
   const n = W.normalizeCosmetics({ owned: ['crown', 'crown', 'ghost-hat', 7, 'bow_tie'], equipped: {
-    cat: { head: 'crown', face: 'crown', neck: 'scarf' }, wizard: { head: 'crown', neck: 'bow_tie' }, dragon: { head: 'crown' }, blob: 'hat' } });
+    cat: { head: 'crown', face: 'crown', neck: 'scarf' }, wizard: { head: 'crown', neck: 'bow_tie' }, unicorn: { head: 'crown' }, blob: 'hat' } });
   assert.deepEqual(n.owned, ['crown', 'bow_tie']);
   assert.deepEqual(n.equipped, { cat: { head: 'crown' }, wizard: { neck: 'bow_tie' } }, 'wrong slot, unowned item, Merlo head item and unknown buddy all dropped');
 });

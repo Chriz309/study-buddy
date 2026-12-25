@@ -54,7 +54,7 @@ test('makeScript: every character has specials; hero favours patrol', () => {
   assert.deepEqual(['landing', 'patrol', 'powerup'].map(n => scripts.makeScript('hero', n).name), ['landing', 'patrol', 'powerup']);
   assert.deepEqual(scripts.ANTIC_NAMES.blob, ['wallscale', 'spree']); assert.deepEqual(scripts.ANTIC_NAMES.ghost, ['wallphase', 'swoop']);
   for (const id of ['blob', 'ghost']) for (const n of scripts.ANTIC_NAMES[id]) assert.equal(scripts.makeScript(id, n).name, n);
-  assert.equal(scripts.makeScript('dragon'), null);
+  assert.equal(scripts.makeScript('unicorn'), null);
   const R = rng(3), c = {}; for (let i = 0; i < 400; i++) { const n = scripts.makeScript('hero', null, R).name; c[n] = (c[n] || 0) + 1; }
   assert.ok(c.patrol > c.landing && c.patrol > c.powerup, JSON.stringify(c));
 });

@@ -23,6 +23,9 @@
     // Hoot the owl: 72px frames made by scripts/draw_owl.js. `flap` = the two wing frames it alternates between while in the air
     owl:   {poses:(window.OWL_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
             walk:['walk1','walk2'], flap:['fly1','fly2']},
+    // Ember the baby dragon: same recipe (scripts/draw_dragon.js)
+    dragon:{poses:(window.DRAGON_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
+            walk:['walk1','walk2'], flap:['fly1','fly2']},
   };
   // per-pose height scale so a lying cat doesn't look bigger than a standing one
   // heights chosen so the cat's head is the same size in every pose (all frames share one art scale)
@@ -30,7 +33,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -91,6 +94,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', tea:'tea', ball:'ball' },
     owl:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly1', fly:'fly1', dive:'fly2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
           surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', teach:'teach', turn:'turn1', back:'turn2' },
+    dragon:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly1', fly:'fly1', dive:'fly2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
+             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', spark:'fire1', fire:'fire2', roast:'roast', munch:'munch' },
   };
   const RESTING=new Set(['idle','sit','sleep','land','crouch']);
   const reads=()=>!!poseImgs[curChar+'/read'];   // has a reading frame: reads while you focus

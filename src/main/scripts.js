@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -553,14 +553,57 @@ function owlLecture(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Ember (baby dragon)
+// toast: takes out a marshmallow, breathes on it (a little too much), enjoys it.
+function dragonToast(R = Math.random) {
+  return spell('toast', 12000, (c) => {
+    const { e } = c;
+    return [
+      { d: 1.7, st: 'roast', on: () => ev(e, 'popup', { text: 'Snack time!' }), f: gnd },
+      { d: 0.5, st: 'spark', f: gnd }, { d: 1.2, st: 'fire', on: () => ev(e, 'squash', { a: 0.25 }), f: gnd }, { d: 0.4, st: 'spark', f: gnd },
+      { d: 1.8, st: 'munch', on: () => { ev(e, 'sparkle', { n: 6 }); ev(e, 'popup', { text: 'Golden brown!' }); }, f: gnd },
+      { d: 1.5, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'Yum!' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// loop: takes off, flies a full loop-the-loop (head over tail) towards the roomy side and lands a little dizzy.
+function dragonLoop(R = Math.random) {
+  return spell('loop', 12000, (c) => {
+    const { e, S, D } = c, up = Math.max(D.y0 + 4, c.y0 - S * 0.9), r = clamp((up - D.y0 - 4) / 2, 0, S * 1.3), run = S * 1.2;
+    let xs = c.x0, ys = c.y0; const glow = pace(0.12), spin = (k) => ({ x: xs + c.dir * r * Math.sin(k * Math.PI * 2), y: up - r * (1 - Math.cos(k * Math.PI * 2)) });
+    return [
+      { d: 0.5, st: 'happy', on: () => ev(e, 'popup', { text: 'Watch me!' }), f: gnd },
+      { d: 1.2, st: 'fly', on: () => { ev(e, 'launch'); ev(e, 'dust'); }, f: (e, k) => { e.pos.x = c.x0 + c.dir * run * ease(k); e.pos.y = c.y0 + (up - c.y0) * ease(k); } },
+      { d: 1.5, st: 'fly', on: () => { xs = e.pos.x; }, f: (e, k, dt) => { const p = spin(ease(k)); e.pos.x = p.x; e.pos.y = p.y; wfx(e, { rot: -c.dir * 360 * ease(k) }); glow(dt, () => ev(e, 'sparkle', { n: 2 })); } },
+      { d: 1.2, st: 'fly', on: () => { wclear(e); xs = e.pos.x; ys = e.pos.y; e.facing = -c.dir; }, f: (e, k) => { e.pos.x = xs + (c.x0 - xs) * ease(k); e.pos.y = ys + (e.floorAt(e.pos.x) - ys) * ease(k); } },
+      { d: 0.9, st: 'surprised', on: () => { gnd(e); ev(e, 'land', { vy: 240 }); ev(e, 'popup', { text: 'Woah...' }); }, f: gnd },
+      { d: 0.9, st: 'happy', on: () => ev(e, 'sparkle', { n: 10 }), f: gnd },
+    ];
+  }, R);
+}
+
+// hiccups: three small ones, one big one.
+function dragonHiccups(R = Math.random) {
+  return spell('hiccups', 10000, (c) => {
+    const { e } = c, hic = (text, st, d) => [{ d: 0.55, st: 'sit', f: gnd }, { d, st, on: () => { ev(e, 'squash', { a: 0.35 }); ev(e, 'popup', { text }); }, f: gnd }];
+    return [
+      { d: 0.5, st: 'surprised', f: gnd }, ...hic('Hic!', 'spark', 0.4), ...hic('Hic!', 'spark', 0.4), ...hic('HIC!', 'fire', 1.0),
+      { d: 1.1, st: 'surprised', on: () => ev(e, 'popup', { text: 'Oops' }), f: gnd },
+      { d: 0.9, st: 'happy', on: () => ev(e, 'sparkle', { n: 6 }), f: gnd },
+    ];
+  }, R);
+}
+
 const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatrol, powerup: heroPowerUp },
   blob: { wallscale: blobWallScale, spree: blobSpree }, ghost: { wallphase: ghostWallPhase, swoop: ghostSwoop },
   wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow },
   panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook },
-  owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'] };
+  owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture },
+  dragon: { toast: dragonToast, loop: dragonLoop, hiccups: dragonHiccups } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

@@ -85,7 +85,15 @@
     walk1: P([38, 11, 2, 0], [50, 26, 3, 0, 0.5], [46, 42, 2, 0]), walk2: P([38, 13, 2, 0], [50, 28, 3, 0, 0.5], [46, 44, 2, 0]),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL };
+  // ---- Ember: 72x72 frames, items at 2x; hats sit between the horns. Breathing fire Ember stands further left, a tie would burn. ----
+  const drg = (dy, tie = true) => P([36, 11 + dy, 2, 0], [36, 25 + dy, 3, 0], tie ? [36, 44 + dy, 2, 0] : null);
+  const DRAGON = { w: 72, h: 72, poses: {
+    idle: drg(0), happy: drg(0), surprised: drg(-1), fly1: drg(0), fly2: drg(0), sleep: drg(7), read: drg(1, false), roast: drg(0), munch: drg(0),
+    walk1: P([38, 11, 2, 0], [48, 24, 3, 0, 0.5], [40, 43, 2, 0]), walk2: P([38, 12, 2, 0], [48, 25, 3, 0, 0.5], [40, 44, 2, 0]),
+    fire1: P([23, 12, 2, 0], [32, 25, 3, 0, 0.5], null), fire2: P([23, 12, 2, 0], [32, 25, 3, 0, 0.5], null),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

@@ -27,6 +27,10 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 | 22 | **Dune** the fennec fox, unique | leaps at tiny noises and lands nose first, digs for treasure, gets the zoomies | [frames](docs/review/dune-frames.png), [costumes](docs/review/dune-costumes.png), [antics](docs/review/dune-antics.png) | `81de6c2` |
 | 27 | **Squiggle** the octopus, unique. Floats like Boo | juggles three balls, does four jobs at once, hides in a puff of ink and comes out somewhere else | [frames](docs/review/squiggle-frames.png), [costumes](docs/review/squiggle-costumes.png), [antics](docs/review/squiggle-antics.png) | `e5ec1e0` |
 
+| # | Change | Commit |
+|---|---|---|
+| 30 | **Buddies play together.** With both on the desktop, Ember roasts marshmallows for Maple, Pebble gives Dune the perfect pebble, and Hoot teaches Squiggle, who takes notes with every arm. Boo and Blob, and Merlo and Pib, already had theirs. [Picture, put together from the frames](docs/review/scenes.png) | `ce98a5c` |
+
 ## 3. Prices and Sparks
 
 | # | Change | Before | Now | Commit |

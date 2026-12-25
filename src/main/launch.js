@@ -19,4 +19,11 @@ function onSecondLaunch(argv, uptimeMs) {
 // macOS raises "activate" for the launch itself as well as for a click on the Dock icon.
 const activateOpensWindow = (uptimeMs) => uptimeMs >= STARTUP_QUIET_MS;
 
-module.exports = { HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };
+// Start on login may have been switched off in Task Manager. Windows keeps that apart from the entry itself, and re-registering the
+// entry (done on every start) would silently switch it back on. items = getLoginItemSettings().launchItems. true = register as enabled.
+function loginApproved(items, byUser) {
+  if (byUser || !Array.isArray(items) || !items.length) return true;   // ticked in our own settings, or never registered before
+  return items.some(i => i && i.enabled !== false);
+}
+
+module.exports = { loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };

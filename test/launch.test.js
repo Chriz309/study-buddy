@@ -36,3 +36,15 @@ test('main.js: a copy that finds the app already running stops before it touches
   const at = main.indexOf('if (!app.requestSingleInstanceLock()) { app.exit(0); return; }');
   assert.ok(at > 0); assert.ok(at < main.indexOf('store.load()')); assert.ok(at < main.indexOf("app.on('ready'"));
 });
+
+test('Start on login: switched off in Task Manager stays off after a restart; ticking it in our own settings switches it on', () => {
+  const on = { name: 'com.chrishook.studybuddy', enabled: true }, off = { name: 'com.chrishook.studybuddy', enabled: false }, old = { name: 'electron.app.Study Buddy', enabled: false };
+  assert.equal(launch.loginApproved([off]), false); assert.equal(launch.loginApproved([off, old]), false); assert.equal(launch.loginApproved([on]), true); assert.equal(launch.loginApproved([on, old]), true);
+  assert.equal(launch.loginApproved([]), true, 'first run'); assert.equal(launch.loginApproved(undefined), true); assert.equal(launch.loginApproved([off], true), true, 'the user ticked it');
+  assert.ok(/applyLoginItem\(enabled, true\);/.test(main) && main.includes('enabled: approved'));
+});
+
+test('the update popup never takes the keyboard and waits for a fresh fullscreen check', () => {
+  const f = main.slice(main.indexOf('function showUpdatePopup'), main.indexOf("ipcMain.handle('update:check'"));
+  assert.ok(f.includes('showInactive()') && !/\.show\(\)/.test(f)); assert.ok(f.includes('fsCheckedAt'));
+});

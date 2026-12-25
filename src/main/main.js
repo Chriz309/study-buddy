@@ -381,6 +381,7 @@ const fsTracker = fsdetect.createTracker();
 let fgBusy = false;
 let fsDisplays = new Set();   // display ids currently covered by a fullscreen app
 let pendingPopup = null;      // { version }: an update popup that is waiting for the fullscreen app to go away
+let fsCheckedAt = 0, popupAskedAt = 0;   // last successful fullscreen check; when a waiting popup asked for a fresh one
 const sameIds = (a, b) => a.size === b.size && [...a].every(id => b.has(id));
 function physDisplays() {     // physical-pixel rect per display, so a window rect compares directly with it on any DPI mix
   return screen.getAllDisplays().map(d => {
@@ -400,6 +401,7 @@ function pollForeground() {
       try {
         const p = stdout ? fsdetect.parseProbe(stdout) : null;
         if (!p) { engine.setLedge(null); setFullscreen(fsTracker.update(null, Date.now())); return; }   // failed probe: hold the last state
+        fsCheckedAt = Date.now();
         setFullscreen(fsTracker.update(fsdetect.fullscreenDisplays({ windows: p.windows, displays: physDisplays(), ns: p.ns, fg: p.fg, ownPids: OWN_PIDS }), Date.now()));
         engine.setLedge(aware ? ledgeFor(p.fg) : null);
       } catch { engine.setLedge(null); }
@@ -540,14 +542,16 @@ function toggle(key) { const s = store.get(); store.set({ settings: { [key]: !s.
 
 function setStartOnBoot(enabled) {
   store.set({ settings: { startOnBoot: enabled } });
-  applyLoginItem(enabled);
+  applyLoginItem(enabled, true);
   pushState(); refreshTrayMenu();
 }
 // Never register a login item from an unpackaged / dev-mode run: it would point Windows at
 // electron.exe (or a temp build) and survive the test session.
-function applyLoginItem(enabled) {
+function applyLoginItem(enabled, byUser) {
   if (!app.isPackaged || DEV) return;
-  try { app.setLoginItemSettings({ openAtLogin: enabled, args: [launch.HIDDEN_ARG] }); } catch {}
+  let approved = true;
+  if (process.platform === 'win32') try { approved = launch.loginApproved(app.getLoginItemSettings({ args: [launch.HIDDEN_ARG] }).launchItems, byUser); } catch {}
+  try { app.setLoginItemSettings({ openAtLogin: enabled, enabled: approved, args: [launch.HIDDEN_ARG] }); } catch {}
   // remove the entry an older version left behind under another name: it started the app a second time at login
   if (process.platform === 'win32') for (const name of launch.STALE_LOGIN_NAMES) { try { app.setLoginItemSettings({ openAtLogin: false, name }); } catch {} }
 }
@@ -585,8 +589,14 @@ function closeUpdatePopup() {
 function showUpdatePopup(version) {
   if (_installing) return;
   if (fsDisplays.size) { pendingPopup = { version }; devLog('update popup waits for the fullscreen app'); return; }   // never over a movie / game
+  // while the buddy is hidden nothing is polled, so 'no fullscreen app' may be hours old: let one fresh check run first (pollForeground), for at most 20 s
+  if (process.platform === 'win32' && Date.now() - fsCheckedAt > 5000) {
+    if (!popupAskedAt) popupAskedAt = Date.now();
+    if (Date.now() - popupAskedAt < 20000) { pendingPopup = { version }; setTimeout(() => { if (pendingPopup && !fsDisplays.size) showUpdatePopup(pendingPopup.version); }, 2000); return; }
+  }
+  popupAskedAt = 0;
   pendingPopup = null; updatePopupVersion = version;
-  if (updatePopupWin && !updatePopupWin.isDestroyed()) { updatePopupWin.show(); return; }
+  if (updatePopupWin && !updatePopupWin.isDestroyed()) { updatePopupWin.showInactive(); return; }
   const wa = screen.getPrimaryDisplay().workArea;
   const W = 360, H = 150;
   updatePopupWin = new BrowserWindow({
@@ -599,7 +609,7 @@ function showUpdatePopup(version) {
   updatePopupWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   updatePopupWin.loadFile(path.join(__dirname, '..', 'settings', 'update-popup.html'), { search: 'v=' + encodeURIComponent(version || '') + (IS_MAC ? '&mac=1' : '') });
   const uw = updatePopupWin;
-  uw.once('ready-to-show', () => { if (!uw.isDestroyed()) uw.show(); });
+  uw.once('ready-to-show', () => { if (!uw.isDestroyed()) uw.showInactive(); });   // shown without taking the keyboard from whatever is being typed
   uw.on('closed', () => { if (updatePopupWin === uw) updatePopupWin = null; });
 }
 

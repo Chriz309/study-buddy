@@ -4,9 +4,8 @@ STUDY BUDDY  -  quick start
 To get the installer (recommended):
   -> Double-click  build-installer.bat
      It installs what's needed and builds the installer into the dist\ folder.
-     When it finishes, that folder opens automatically. Use either:
-        StudyBuddy-0.1.0-Setup.exe      - installs it, keeps itself updated
-        StudyBuddy-0.1.0-portable.exe   - just double-click, nothing installed
+     When it finishes, that folder opens automatically. Double-click
+     StudyBuddy-Setup-(version).exe to install it. It keeps itself updated.
 
 To just try it right now without building:
   -> Double-click  run-studybuddy.bat
@@ -15,7 +14,8 @@ Needs Node.js (the free "LTS" version from https://nodejs.org). The .bat files
 tell you if it's missing. The first run downloads Electron, so it needs internet
 and a few minutes - after that it's offline.
 
-Once it's running, look for the lightning-bolt tray icon (bottom-right, near the
-clock) to open the Shop & Settings, unlock characters, and tweak its personality.
+Once it's running, only your buddy appears. Double-click it, or click the
+lightning-bolt tray icon (bottom-right, near the clock), to open the Shop &
+Settings, unlock buddies, and tweak their personality.
 
 - Built for you, Chris.  (Credit & contact are in the app's About tab.)

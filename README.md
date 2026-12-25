@@ -13,12 +13,11 @@ Built for, and with, **Christopher Blair Hook**.
 
 Grab the latest build from the **[Releases](../../releases)** page:
 
-- **`StudyBuddy-x.y.z-Setup.exe`**, installs it, adds a Start-menu/desktop shortcut,
+- **`StudyBuddy-Setup-x.y.z.exe`**, installs it, adds a Start-menu/desktop shortcut,
   and keeps itself up to date automatically.
-- **`StudyBuddy-x.y.z-portable.exe`**, just double-click to run, nothing installed.
 
-Then look for the ⚡ icon in your system tray (bottom-right, near the clock) to open
-**Shop & Settings**.
+Only your buddy appears when the app starts. **Double-click the buddy**, or click the ⚡ icon
+in your system tray (bottom-right, near the clock), to open **Shop & Settings**.
 
 > Windows may show a SmartScreen warning the first time because the app isn’t
 > code-signed yet. Click **More info → Run anyway**.
@@ -44,18 +43,19 @@ Your Sparks and buddies are kept.
 ## What it does
 
 - **Lives on the real desktop**, a transparent always-on-top layer, not a window.
-- **Roams on its own**, walks, sits, naps, jumps, climbs the screen edges, peeks in,
-  and wanders across multiple monitors. A weighted scheduler keeps it from looping.
-- **Reacts to you**, chases and grabs the cursor, can be **dragged and thrown**, and
-  **patted** (a click) for a few Sparks.
-- **Idle game**, earns Sparks continuously (even while the window is closed). Owning
-  more characters and **feeding** them raises your earn rate.
-- **Characters**, start as **Blob**, then unlock a cat, a ghost, and a growing roster
-  of critters, exotic animals and sci-fi/fantasy buddies. Each walks or floats and has
-  its own personality and voice lines.
-- **Personality & mischief**, chill / hyper / sleepy / naughty, plus a mischief slider
-  for how cheeky it gets.
-- **Fits in**, size, speed, speech bubbles, reduce-motion, start-on-boot, and pause.
+- **Roams on its own**: walks, sits, naps, jumps, climbs the screen edges, and wanders
+  across multiple monitors.
+- **Reacts to you**: pat it with a click, drag it, throw it (sometimes it opens a parachute).
+- **Study timer**: 25/5, 50/10 or your own length, a daily goal, your last 7 days and a
+  countdown to your exams. Your buddy reads along quietly while you focus.
+- **Sparks**: your buddies earn them on their own, and a finished focus minute pays
+  4 times as much. Feeding a buddy raises what it earns.
+- **8 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
+  cat, Boo the ghost, Captain Cram the hero, Merlo the wizard, Maple the red panda, Hoot the owl and
+  Ember the baby dragon. Each has its own voice lines and special antics.
+- **Several buddies at once**, plus names, colours, hats, glasses and scarves.
+- **Personality & mischief**, from chill to naughty, with harmless desktop pranks (Windows).
+- **Fits in**: size, speed, speech bubbles, reduce motion, start on login, pause.
 
 ---
 
@@ -73,17 +73,12 @@ npm run dist      # full installers into dist/  (see electron-builder.yml)
 npm run pack      # quick unpacked build for testing
 ```
 
-### Cut a release (auto-update enabled)
+### Test build and release
 
-1. In `electron-builder.yml`, set `publish.owner` to your GitHub username.
-2. Bump `version` in `package.json`.
-3. Tag and push:
-   ```bash
-   git tag v0.1.0
-   git push --tags
-   ```
-   The GitHub Action builds on Windows and macOS runners and publishes the
-   installers to a Release. Installed copies then update themselves via `electron-updater`.
+- **Private test installer**: Actions tab, "Build & Release", **Run workflow** on any branch except
+  `main`. The installer is attached to that run. Nobody gets an update.
+- **Public release**: raise `version` in `package.json` and push to `main`. The workflow runs the
+  tests, builds for Windows and macOS and publishes the release. Installed Windows copies update themselves.
 
 ---
 
@@ -92,22 +87,22 @@ npm run pack      # quick unpacked build for testing
 ```
 src/
   main/        Electron main process
-    main.js      overlay + settings windows, tray, economy, cursor stream, updates, IPC
-    store.js     JSON save file (Sparks, unlocks, levels, settings)
-    preload.js   safe bridge (contextIsolation) → window.buddy
-  renderer/    the pet overlay (transparent, click-through except over the pet)
-    index.html
-    style.css    pet rig + per-character palettes + pose animations
-    characters.js  SVG art + voice lines, keyed by id
+    main.js      windows, tray, Sparks, updates, messages between the windows
     engine.js    physics, state machine, non-repeating behaviour scheduler
-    app.js       bootstrap + input + IPC glue
-  settings/    the Shop & Settings window (shop, care, behaviour, about)
-  shared/
-    catalog.js   single source of truth: characters, costs, defaults
+    scripts.js   the special antics of each buddy
+    launch.js    what may happen at startup (never opens the window)
+    study.js, exams.js   study timer, daily goal, exam countdown
+    store.js     the save file
+  renderer/    the buddy overlay (WebGL soft body, voice lines, costumes, art-<buddy>.js)
+  settings/    the Shop & Settings window, hatching and the update popup
+  mischief/    the desktop pranks
+  shared/      catalog.js (buddies, prices, defaults) and code both sides use
+scripts/       tools that draw the art, for example draw_dragon.js
+test/          npm test
 ```
 
-Adding a character = one entry in `shared/catalog.js` + matching art in
-`renderer/characters.js` + a palette in `renderer/style.css`. See `ROADMAP.md`.
+A new buddy starts with one entry in `src/shared/catalog.js` and a `scripts/draw_<buddy>.js`. The tests
+name everything that is still missing: art, costumes, voice lines, antics.
 
 ---
 

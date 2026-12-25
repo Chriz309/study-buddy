@@ -1,0 +1,91 @@
+# Changes to review (0.10.0 test build)
+
+Everything since the released **0.9.1**. Nothing here is public yet: no user gets an update until you say so.
+Go through the numbers and answer with, for example, "keep all, undo 4 and 12".
+
+**Undoing.** Each change has its own commit. The ones marked *clean* can be undone on their own with `git revert <commit>` (tested).
+The others share files with later changes, so a plain revert stops with a conflict: tell Claude the number and it will be taken out by hand.
+Saved Sparks, buddies, levels and costumes stay as they are, whatever you keep.
+
+## 1. What you asked for
+
+| # | Change | How to check | Commit |
+|---|---|---|---|
+| 1 | **The window never opens at startup, only the buddy appears.** The cause: 0.9.1 gave the app a new Windows id, and Windows kept the old "start on login" entry beside the new one. The app was started twice, and the second start opened the window. The old entry is now removed. | Restart the PC with "Start on login" on. Only the buddy should appear. | `545859c` |
+| 2 | **New users get a hint.** As the window stays closed, the buddy says "Double-click me to open the shop!" on the first three starts, until the shop has been opened once. | Only shows on a new install. Picture: [hint](docs/review/first-start-tip.png) | `64b194e` |
+
+## 2. New buddies
+
+Drawn from scratch, each with its own walk, sleep, reading pose, costumes that fit, colours, voice lines and three special antics.
+
+| # | Buddy | Antics | Pictures | Commit |
+|---|---|---|---|---|
+| 3 | **Maple** the red panda, rare | has a cup of tea, tumbles, reads a book | [frames](docs/review/maple-frames.png), [Customise](docs/review/maple-customise.png) | `d5c48f4` |
+| 4 | **Hoot** the teal owl, unique | flies a lap, turns its head all the way round, teaches | [frames](docs/review/hoot-frames.png), [costumes](docs/review/hoot-costumes.png), [flight](docs/review/hoot-flight.png), [Customise](docs/review/customise-hoot.png) | `ffbd7ad` |
+| 5 | **Ember** the berry-pink baby dragon, legendary | toasts a marshmallow, flies a loop-the-loop, fire hiccups | [frames](docs/review/ember-frames.png), [costumes](docs/review/ember-costumes.png), [antics](docs/review/ember-antics.png) | `64dd95c` *clean* |
+
+## 3. Prices and Sparks
+
+| # | Change | Before | Now | Commit |
+|---|---|---|---|---|
+| 6 | First new buddy from the gumball machine | 300,000 | **100,000** | `4cfaf29` *clean* |
+| | Each next buddy | 1.6 times more | the same | |
+| | A finished focus minute | 60 Sparks, about what the app earns by itself anyway | **4 times** what your buddies earn by themselves | |
+| | Daily study goal bonus (new, see 9) | none | **5,000** | |
+
+Calculated for the app being open 5 hours a day, without feeding:
+
+| | First new buddy | All 7 |
+|---|---|---|
+| 0.9.1 prices, 2 hours of study a day | day 12 | day 161 |
+| 0.9.1 prices, no study | day 17 | day 191 |
+| **New, 2 hours of study a day** | **day 2** | **day 26** |
+| **New, no study** | **day 6** | **day 64** |
+
+Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1.
+
+## 4. Study
+
+| # | Change | Commit |
+|---|---|---|
+| 7 | **Your own timer length** beside 25/5 and 50/10. Starts at 40/8 and has no long break. [Picture](docs/review/study-custom.png) | `893373e` |
+| 8 | **After a break the timer waits for you.** It used to start the next focus block by itself, also when you were away. A new setting, "Start the next block by itself", brings that back. [Picture](docs/review/break-over.png) | `00749a3` |
+| 9 | **Last 7 days and a daily goal** with a bonus when you reach it. [Picture](docs/review/study-history.png) | `df99a07` |
+| 10 | **Exam countdown**, up to 8 exams. The buddy mentions the nearest one, at most every 3 hours and never while you focus. [Picture](docs/review/study-exams.png) | `5fc3895` |
+
+Before and after: [Study](docs/review/before-after-study.png). The code these four build on is `3d46522`.
+
+## 5. Look and settings
+
+| # | Change | Commit |
+|---|---|---|
+| 11 | **Hatching shows the real buddy** instead of an emoji. [Picture](docs/review/hatch.png) | `2bf4363` |
+| 12 | **The window works with keyboard and screen reader**, has better contrast and clearer texts. | `9924019` *clean* |
+| 13 | **"Reduce motion" really calms the buddies.** It did very little before. | `e1964d6` |
+| 14 | **Boo talks and naps as often as the others.** It was four times as much. | `fc433dc` *clean* |
+
+## 6. Bugs fixed
+
+| # | Bug | Commit |
+|---|---|---|
+| 15 | Blob could freeze in its climbing pose, or keep hopping against the edge of the screen. | `6f6284e` |
+| 16 | Desktop pranks stopped for good once several buddies were out. | `527cb5b` |
+| 17 | After sleep, a helper process could stay behind. After a slow login, the app could keep using the weaker fallback. | `18dd199` *clean* |
+| 18 | Earning Sparks wrote to the disk every second. | `4e947e1` *clean* |
+| 19 | "Start on login" ignored it when you had switched the app off in Task Manager, and the update popup took the focus while you were typing. | `78f6f13` |
+| 20 | Safety: damaged settings are repaired, the app's pages cannot open other windows, and slow software graphics are tried again after an update. | `d70e929` |
+
+README and START-HERE were out of date (they promised a portable version that does not exist) and are corrected.
+Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version number: `10685df`.
+
+## Please try these on your own PC
+
+They only exist on real Windows and could not be tried on the computer this was made on:
+
+1. Restart with "Start on login" on: one buddy, no window (1).
+2. Switch the app off in Task Manager > Startup apps, then restart: it stays off (19).
+3. Let the PC sleep and wake it: the buddy still walks on windows and can be clicked (17).
+4. Finish a break and click the notification: the next block starts (8).
+5. Let several buddies out with Mischief high: pranks keep coming (16).
+
+The Mac version has not been tried at all.

@@ -54,6 +54,8 @@ Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1
 | 8 | **After a break the timer waits for you.** It used to start the next focus block by itself, also when you were away. A new setting, "Start the next block by itself", brings that back. [Picture](docs/review/break-over.png) | `00749a3` |
 | 9 | **Last 7 days and a daily goal** with a bonus when you reach it. [Picture](docs/review/study-history.png) | `df99a07` |
 | 10 | **Exam countdown**, up to 8 exams. The buddy mentions the nearest one, at most every 3 hours and never while you focus. [Picture](docs/review/study-exams.png) | `5fc3895` |
+| 25 | **A soft chime when a focus block or break ends.** Off until you switch it on in Settings; it plays once so you hear what you get. [Picture](docs/review/stats-and-chime.png) | `a1367df` |
+| 26 | **Study stats show focus time**: today, the last 7 days and your best day. Same picture. | `a1367df` |
 
 Before and after: [Study](docs/review/before-after-study.png). The code these four build on is `3d46522`.
 
@@ -65,6 +67,8 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 | 12 | **The window works with keyboard and screen reader**, has better contrast and clearer texts. | `9924019` *clean* |
 | 13 | **"Reduce motion" really calms the buddies.** It did very little before. No big antic after a focus block either. | `e1964d6`, `fc5658d` |
 | 14 | **Boo talks and naps as often as the others.** It was four times as much. | `fc433dc` *clean* |
+| 23 | **Eight new costumes** (4,000 to 25,000 Sparks): bunny ears, propeller cap, pirate hat, halo, heart glasses, eye patch, little bell, flower garland. [Picture](docs/review/new-costumes.png) | `e140859` |
+| 24 | **The gumball machine shows how far the next buddy is**, in Sparks and in focus time. The button disappears once the collection is complete. [Picture](docs/review/crank-progress.png) | `9c7a9b3` |
 
 ## 6. Bugs fixed
 

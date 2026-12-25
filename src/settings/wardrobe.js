@@ -55,7 +55,7 @@
     else if (worn) btn = `<button class="btn sm" data-remove="${it.slot}">Remove</button>`;
     else if (owned) btn = `<button class="btn sm" data-equip="${it.id}" data-slot="${it.slot}">Equip</button>`;
     else btn = `<button class="btn sm" data-buy="${it.id}" data-price="${it.price}" ${affordable(it.price) ? '' : 'disabled'}>Buy · <span class="cost">${fmt(it.price)}⚡</span></button>`;
-    return `<div class="wr-item${worn ? ' worn' : ''}"><div class="pic"><img src="${ART[it.id] ? ART[it.id].src : ''}" alt=""></div><b>${esc(it.name)}</b>` +
+    return `<div class="wr-item${worn ? ' worn' : ''}" data-item="${it.id}"><div class="pic"><img src="${ART[it.id] ? ART[it.id].src : ''}" alt=""></div><b>${esc(it.name)}</b>` +
       `<span class="price${owned ? ' have' : ''}">${owned ? (worn ? 'Wearing' : 'Owned') : fmt(it.price) + ' Sparks'}</span>${btn}</div>`;
   }
 
@@ -69,7 +69,21 @@
     return pal.map(h => `<button class="sw${h === cur ? ' on' : ''}" style="${sty(h)}" title="${h === 0 ? 'Original' : 'Tint'}" aria-label="${h === 0 ? 'Original colour' : 'Tint ' + h}" data-hue="${h}"></button>`).join('');
   }
 
+  // A repaint rebuilds the tab: put the keyboard focus back on the same control (after Buy or Equip that button is a different one: same item, or its slot)
+  const focusSpot = () => {
+    const a = document.activeElement; if (!a || !root.contains(a) || a === root) return null;
+    if (a.id) return ['#' + a.id];
+    const d = a.dataset, q = (k, v) => '[data-' + k + '="' + CSS.escape(v) + '"]';
+    if (d.pick) return [q('pick', d.pick)];
+    if (d.catcol) return [q('catcol', d.catcol)];
+    if (d.hue != null) return [q('hue', d.hue)];
+    const it = d.buy || d.equip || (a.closest('[data-item]') || { dataset: {} }).dataset.item; return it ? [q('item', it) + ' button:not(:disabled)'] : null;
+  };
   function paint() {
+    const spot = focusSpot(); paintAll();
+    if (spot) { const b = root.querySelector(spot[0]); if (b) b.focus({ preventScroll: true }); }
+  }
+  function paintAll() {
     if (!state) return;
     const owned = (state.catalog || []).filter(c => state.owned.includes(c.id));
     if (!owned.length) { root.innerHTML = '<div class="wr-empty">Adopt a buddy first.</div>'; return; }

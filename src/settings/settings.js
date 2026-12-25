@@ -17,9 +17,9 @@
   const tabBtns = document.querySelectorAll('#tabs button');
   tabBtns.forEach(b => {
     b.addEventListener('click', () => {
-      tabBtns.forEach(x => x.classList.remove('active'));
+      tabBtns.forEach(x => { x.classList.remove('active'); x.removeAttribute('aria-current'); });
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); $('#' + b.dataset.tab).classList.add('active');
+      b.classList.add('active'); b.setAttribute('aria-current', 'page'); $('#' + b.dataset.tab).classList.add('active');
       $('main').scrollTop = 0;
     });
   });
@@ -29,7 +29,8 @@
   function paintWallet() {
     if (!state) return;
     $('#sparks').textContent = state.infiniteSparks ? '∞' : fmt(state.sparks);   // dev builds: Sparks never run out
-    $('#rate').textContent = '+' + (state.rate || 1).toFixed(1) + ' / sec';
+    const off = !!state.settings.paused, r = $('#rate');
+    r.textContent = off ? 'Paused' : '+' + (state.rate || 1).toFixed(1) + ' / sec'; r.classList.toggle('off', off); r.title = off ? 'Idle points are paused in Settings' : '';
   }
 
   // ---- gumball machine ----
@@ -141,8 +142,10 @@
     // On desktop: the main buddy is always out; the others follow showAll and the hide list
     const s = state.settings, hide = Array.isArray(s.hideBuddies) ? s.hideBuddies : [];
     const cb = el.querySelector('[data-desk]'), out = main || (!!s.showAll && !hide.includes(c.id));
-    cb.checked = out; cb.disabled = main;
-    setText(el.querySelector('.check small'), main ? 'always' : '');
+    const cant = !main && !!state.softwareGL;   // this PC draws without graphics acceleration: one buddy at a time
+    cb.checked = out && !cant; cb.disabled = main || cant;
+    el.querySelector('.check').title = cant ? 'This PC runs without graphics acceleration, so only one buddy fits on the desktop at a time.' : '';
+    setText(el.querySelector('.check small'), main ? 'always' : cant ? 'not on this PC' : '');
     const sell = el.querySelector('[data-sell]'); sell.hidden = !(state.devTools && c.id !== 'blob');
     spriteInto(el.querySelector('[data-sprite]'), c.id, state.colors);
   }
@@ -192,12 +195,12 @@
   const sizeOpts = (cur) => { const o = SIZES.map(x => [x.v, x.l]); if (!SIZES.some(x => x.v === cur)) o.unshift([cur, cur + 'px']); return o; };
   function rowRange(label, sub, key, min, max, step) {
     return `<div class="row"><div class="txt"><div class="label">${label}</div><div class="sub">${sub}</div></div>
-      <div class="ctrl"><input type="range" data-set="${key}" min="${min}" max="${max}" step="${step}"><span class="val"></span></div></div>`;
+      <div class="ctrl"><input type="range" data-set="${key}" aria-label="${label}" min="${min}" max="${max}" step="${step}"><span class="val"></span></div></div>`;
   }
   function rowSelect(label, sub, key, opts) {
     const o = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
     return `<div class="row"><div class="txt"><div class="label">${label}</div><div class="sub">${sub}</div></div>
-      <div class="ctrl"><select data-set="${key}">${o}</select></div></div>`;
+      <div class="ctrl"><select data-set="${key}" aria-label="${label}">${o}</select></div></div>`;
   }
   function rowToggle(label, sub, key) {
     return `<div class="row"><div class="txt"><div class="label">${label}</div><div class="sub">${sub}</div></div>
@@ -220,7 +223,7 @@
                rowSelect('Mischief frequency', 'How often the desktop pranks happen.', 'deskMischiefFreq', [['rare', 'Rare'], ['normal', 'Normal'], ['chaos', 'Chaos']]) : '')) +
       group('Speech',
         rowToggle('Speech bubbles', 'Let it say things now and then.', 'speech') +
-        rowRange('Chattiness', 'How often it speaks up (floaty pets talk less).', 'chatter', 0, 1, 0.1)) +
+        rowRange('Chattiness', 'How often it speaks up.', 'chatter', 0, 1, 0.1)) +
       group('Study',
         rowToggle('Start the next block by itself', 'Off: after a break the timer waits until you are back and press Start next block.', 'studyAuto') +
         rowToggle('Study alerts', 'Notify me when a focus block or break ends.', 'studyNotify')) +
@@ -293,8 +296,8 @@
   $('#ctlQuit').addEventListener('click', () => window.buddy.quit());
   $('#ctlHide').addEventListener('click', () => { if (state && state.buddyHidden) window.buddy.showBuddy(); else window.buddy.hideBuddy(); });
   $('#ctlDev').addEventListener('click', () => window.buddy.devAddSparks());
-  $('#mail').addEventListener('dblclick', () => window.buddy.openEmail());
-  { const wa = $('#wa'); if (wa) wa.addEventListener('dblclick', () => window.buddy.openWhatsApp()); }
+  $('#mail').addEventListener('click', () => window.buddy.openEmail());
+  { const wa = $('#wa'); if (wa) wa.addEventListener('click', () => window.buddy.openWhatsApp()); }
 
   // ---- wire state ----
   function paintAll() {

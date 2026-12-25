@@ -93,7 +93,15 @@
     fire1: P([23, 12, 2, 0], [32, 25, 3, 0, 0.5], null), fire2: P([23, 12, 2, 0], [32, 25, 3, 0, 0.5], null),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON };
+  // ---- Pebble: 72x72 frames, items at 2x; the tuft pokes out behind a hat. Things in the flippers cover the tie. ----
+  const png = (dx, dy, tie = true) => P([36 + dx, 11 + dy, 2, 0], [36 + dx, 26 + dy, 3, 0], tie ? [36 + dx, 41 + dy, 2, 0] : null);
+  const PENGUIN = { w: 72, h: 72, poses: {
+    idle: png(0, 0), happy: png(0, 0), surprised: png(0, -1), waddle1: png(-5, 0), waddle2: png(5, 0), sleep: P([36, 11, 2, 0], [36, 30, 3, 0], [36, 44, 2, 0]), read: png(0, 1, false), gift: png(0, 0, false), snack: png(0, 0, false), fish: png(0, 0),
+    walk1: P([35, 11, 2, 0], [46, 24, 3, 0, 0.5], [41, 39, 2, 0]), walk2: P([35, 11, 2, 0], [46, 24, 3, 0, 0.5], [41, 39, 2, 0]),
+    slide1: P(null, [62, 52, 3, 0, 0.5], null), slide2: P(null, [62, 52, 3, 0, 0.5], null),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

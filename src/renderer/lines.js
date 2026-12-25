@@ -600,6 +600,56 @@
         "Much obliged. Gulp.",
         "A snack! Top marks for you."]
     },
+    penguin: {
+      greet: [
+        "Waddle waddle. Hi!",
+        "You're here! I found you a pebble.",
+        "Pebble at your service. Dressed for it, too.",
+        "Hello! Mind the ice."],
+      idle: [
+        "I'm not cold. I'm perfectly dressed.",
+        "Left foot. Right foot. That's my whole plan.",
+        "This taskbar would make a great slide.",
+        "I sorted my pebbles. This one is the best. Or this one.",
+        "Small steps still get you across the ice.",
+        "Is it lunch? It smells like lunch.",
+        "I can't fly. I don't mind. I can slide.",
+        "Penguins stick together. So I'm sticking with you.",
+        "Your cursor looks a bit like a fish.",
+        "Chill day today. All my days are chill.",
+        "Fun fact: my knees are hidden. I do have them.",
+        "Posture check! Stand tall like a penguin.",
+        "Slipped again. Meant to do that.",
+        "One pebble at a time, you build a nest.",
+        "Drink some water. Cold is best.",
+        "I'm cheering for you. Very quietly.",
+        "Do you need a pebble? You can always ask."],
+      pet: [
+        "Eee! My tummy!",
+        "Warm hands! Lovely.",
+        "Happy flippers!",
+        "Again, please. Left side."],
+      sleep: [
+        "zzz... so many fish... zzz",
+        "Tucking my beak in. Night.",
+        "zzz... slide... wheee... zzz",
+        "Huddle time. Goodnight."],
+      study: [
+        "Break the ice. Read one line.",
+        "One pebble of work. Then another.",
+        "Slide into the first question.",
+        "Stay cool. You know more than you think.",
+        "Stuck? Waddle round it and come back.",
+        "Tiny steps count. Trust me.",
+        "Phone on ice for ten minutes?",
+        "Explain it to me. I'm a good listener.",
+        "Dive in. The water's fine."],
+      fed: [
+        "Fish! My favourite!",
+        "Gulp. Gone already.",
+        "Best lunch on the whole ice.",
+        "Nom! Belly ready for sliding."]
+    },
     dragon: {
       greet: [
         "Rawr! That means hello.",
@@ -681,6 +731,7 @@
     wizard: ["The daily quest is complete!", "Goal reached. The stars take note.", "A full day's magic. Well cast, scholar!"],
     panda: ["Goal reached! This calls for tea.", "Whole goal done. Happy little roll!", "You did it all today. Tail hug!"],
     owl: ["Goal met! Straight to the honour roll.", "Hoo did it? You did it!", "Top marks today. I am most proud."],
+    penguin: ["Goal reached! Victory slide!", "Daily goal done! You get my best pebble.", "You did it! Flippers up!"],
     dragon: ["Goal roasted! You were on fire!", "Daily goal done. Into the hoard it goes!", "You did it! Victory puff!"],
   };
 
@@ -694,6 +745,7 @@
     wizard: ["Double-click me to reveal the shop.", "Two clicks upon me, and a shop appears!"],
     panda: ["Double-click me, the shop is open!", "Come in! Double-click me for the shop."],
     owl: ["Lesson one: double-click me for the shop.", "Double-click me. Hoo knew? A shop!"],
+    penguin: ["Double-click me! I'll waddle to the shop.", "Two clicks on me and the shop opens!"],
     dragon: ["Double-click me! My hoard has a shop.", "Two clicks on me open the treasure shop!"],
   };
 
@@ -734,6 +786,11 @@
       studyDone: ["Break time! You earned it.", "Class dismissed! Splendid work.", "Top marks! Go stretch your wings."],
       studyBreak: ["Ready for another round?", "The bell rang. Shall we go on?", "Back to class? I saved your seat."],
       studyStop: ["Early recess? Quite all right.", "We'll pick it up later. Wise choice."] },
+    penguin: {
+      studyStart: ["Quiet as snow. Off you go.", "Reading time. I'll sit with you.", "Cool head, warm tea. Go."],
+      studyDone: ["Break time! Shake those flippers!", "Done! Smooth as ice!", "Block finished! Waddle about a bit."],
+      studyBreak: ["Ready to slide back in?", "One more dive?", "Shall we add another pebble?"],
+      studyStop: ["That's okay. The ice will wait.", "Okay! We'll try again later."] },
     dragon: {
       studyStart: ["Fire on low. Focus on high.", "I'll guard you. Quietly.", "Reading time. No smoke, promise."],
       studyDone: ["Break time! You earned it.", "That block is toast! Well done!", "Done! Stretch those wings!"],
@@ -751,6 +808,7 @@
     wizard: ["{exam} is {when}. Brew steadily.", "{exam} {when}. The stars look kind."],
     panda: ["{exam} {when}. Small steps, warm tea.", "{exam} {when}. One cosy page a day."],
     owl: ["{exam} is {when}. Test yourself today.", "{exam} {when}. A little daily is wise."],
+    penguin: ["{exam} is {when}. One pebble a day.", "{exam} {when}. Small steps count."],
     dragon: ["{exam} is {when}. Keep the fire going.", "{exam} {when}. One spark a day."],
   };
   EXTRA.examTomorrow = {
@@ -762,6 +820,7 @@
     wizard: ["{exam} tomorrow. The spell is ready.", "Rest now, scholar. {exam} tomorrow."],
     panda: ["{exam} tomorrow. Warm tea, early bed.", "{exam} is tomorrow. You did the work."],
     owl: ["{exam} tomorrow. Sleep is revision too.", "{exam} is tomorrow. You did your homework."],
+    penguin: ["{exam} tomorrow. Early night, warm feet.", "{exam} is tomorrow. You've done the steps."],
     dragon: ["{exam} tomorrow. Rest your flame tonight.", "You're ready. {exam} is tomorrow. Rawr!"],
   };
   EXTRA.examToday = {
@@ -773,6 +832,7 @@
     wizard: ["{exam} today. Cast what you know!", "May the runes favour you in {exam}."],
     panda: ["{exam} today. My scarf's on for luck!", "Deep breath. {exam} is today. You can!"],
     owl: ["{exam} today. Read each question twice.", "It's {exam} day. Show them hoo knows!"],
+    penguin: ["{exam} today! Stay cool. Dive in!", "It's {exam} day. Take my lucky pebble!"],
     dragon: ["{exam} today! Go breathe some fire!", "It's {exam} day. Fierce and calm. Go!"],
   };
   // Put the values into a line as plain text. A placeholder without a value disappears.

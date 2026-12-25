@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -553,6 +553,54 @@ function owlLecture(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Pebble (penguin)
+// waddle on the spot: left foot, right foot
+const waddle = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.22, st: i % 2 ? 'waddler' : 'waddlel', f: gnd }));
+// slide: a run-up, flops onto the belly, shoots across the floor, turns round and slides back.
+function penguinSlide(R = Math.random) {
+  return spell('slide', 12000, (c) => {
+    const { e, S, D } = c, dist = Math.min(c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, S * (4 + c.R() * 3)), secs = clamp(dist / (S * 2.8), 0.8, 2.4), puff = pace(0.16);
+    let from = c.x0;
+    // fast at first, then the ice runs out: k -> 1 - (1 - k)^2
+    const glide = (dir, st) => ({ d: secs, st, on: () => { from = e.pos.x; e.facing = dir; ev(e, 'launch'); }, f: (e, k, dt) => {
+      e.pos.x = clamp(from + dir * dist * (1 - (1 - k) * (1 - k)), D.x0, D.x1 - S); gnd(e); if (k < 0.7) puff(dt, () => ev(e, 'dust')); } });
+    return [
+      ...waddle(4), { d: 0.4, st: 'happy', on: () => ev(e, 'popup', { text: 'Belly slide!' }), f: gnd },
+      { d: 0.25, st: 'slide', on: () => { e.facing = c.dir; ev(e, 'land', { vy: 300 }); }, f: gnd }, glide(c.dir, 'slide'), { d: 0.5, st: 'slideb', f: gnd },
+      glide(-c.dir, 'slideb'), { d: 0.35, st: 'slide', f: gnd },
+      { d: 1.1, st: 'happy', on: () => { gnd(e); ev(e, 'sparkle', { n: 10 }); ev(e, 'popup', { text: 'Again! Again!' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// pebble: walks off, comes back with the perfect pebble and gives it to you.
+function penguinPebble(R = Math.random) {
+  return spell('pebble', 14000, (c) => {
+    const { e, S, D } = c, dist = Math.min(c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, S * 1.8), go = (from, to) => (e, k) => { e.pos.x = clamp(from + (to - from) * k, D.x0, D.x1 - S); gnd(e); }, far = c.x0 + c.dir * dist;
+    return [
+      { d: 1.8, st: 'walk', on: () => { e.facing = c.dir; }, f: go(c.x0, far) },
+      { d: 0.8, st: 'surprised', on: () => ev(e, 'popup', { text: 'Ooh!' }), f: gnd },
+      { d: 1.1, st: 'gift', on: () => ev(e, 'sparkle', { n: 6 }), f: gnd },
+      { d: 1.8, st: 'walk', on: () => { e.facing = -c.dir; }, f: go(far, c.x0) },
+      { d: 2.2, st: 'gift', on: () => ev(e, 'popup', { text: 'For you!' }), f: gnd },
+      ...waddle(4), { d: 0.9, st: 'happy', on: () => ev(e, 'sparkle', { n: 8 }), f: gnd },
+    ];
+  }, R);
+}
+
+// fishing: waits very patiently, feels a tug, and has lunch.
+function penguinFishing(R = Math.random) {
+  return spell('fishing', 12000, (c) => {
+    const { e } = c;
+    return [
+      { d: 2.6, st: 'fish', on: () => ev(e, 'popup', { text: 'Shh...' }), f: gnd }, { d: 0.35, st: 'fish', on: () => ev(e, 'squash', { a: 0.2 }), f: gnd },
+      { d: 0.8, st: 'surprised', on: () => ev(e, 'popup', { text: 'A bite!' }), f: gnd }, { d: 0.6, st: 'fish', on: () => ev(e, 'squash', { a: 0.35 }), f: gnd },
+      { d: 2.0, st: 'snack', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'Lunch!' }); }, f: gnd },
+      { d: 0.9, st: 'happy', on: () => ev(e, 'popup', { text: 'Yum!' }), f: gnd },
+    ];
+  }, R);
+}
+
 // ---------------------------------------------------------------- Ember (baby dragon)
 // toast: takes out a marshmallow, breathes on it (a little too much), enjoys it.
 function dragonToast(R = Math.random) {
@@ -600,10 +648,11 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow },
   panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook },
   owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture },
-  dragon: { toast: dragonToast, loop: dragonLoop, hiccups: dragonHiccups } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'] };
+  dragon: { toast: dragonToast, loop: dragonLoop, hiccups: dragonHiccups },
+  penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

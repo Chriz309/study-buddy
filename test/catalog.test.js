@@ -26,17 +26,18 @@ test('Merlo is a legendary tier-3 walker in the gumball pool at legendary weight
 
 test('gumball: every unowned buddy is in the pool from the first crank, any tier', () => {
   const ids = (o) => cat.rollPool(o).map(c => c.id).sort();
-  assert.deepEqual(ids(['blob']), ['cat', 'dragon', 'ghost', 'hero', 'owl', 'panda', 'wizard']);
-  assert.deepEqual(ids(['blob', 'ghost']), ['cat', 'dragon', 'hero', 'owl', 'panda', 'wizard']);
-  assert.deepEqual(ids(['blob', 'cat', 'dragon', 'ghost', 'hero', 'owl', 'panda', 'wizard']), []);
+  assert.deepEqual(ids(['blob']), ['cat', 'dragon', 'ghost', 'hero', 'owl', 'panda', 'penguin', 'wizard']);
+  assert.deepEqual(ids(['blob', 'ghost']), ['cat', 'dragon', 'hero', 'owl', 'panda', 'penguin', 'wizard']);
+  assert.deepEqual(ids(['blob', 'cat', 'dragon', 'ghost', 'hero', 'owl', 'panda', 'penguin', 'wizard']), []);
   assert.deepEqual(cat.lockedIds(['blob']), []);
 });
 
 test('gumball: picks are rarity-weighted, the unique hero can come out of the first crank but less often', () => {
-  const pool = cat.rollPool(['blob']); const n = { ghost: 0, cat: 0, hero: 0, owl: 0, dragon: 0, panda: 0, wizard: 0 };
+  const pool = cat.rollPool(['blob']); const n = { ghost: 0, cat: 0, hero: 0, owl: 0, dragon: 0, penguin: 0, panda: 0, wizard: 0 };
   let seed = 7; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 20000; i++) n[cat.pickWeighted(pool, rand).id]++;
-  assert.ok(n.hero > 1000, 'hero shows up'); assert.ok(n.ghost > n.cat && n.cat > n.panda && n.panda > n.hero && n.hero > n.wizard && n.owl > n.wizard && n.hero > n.dragon && n.dragon > 100 && n.wizard > 100, JSON.stringify(n));
+  assert.ok(n.hero > 1000, 'hero shows up'); const w = (id) => cat.RARITIES[cat.characterById(id).rarity].weight, sum = pool.reduce((a, c) => a + w(c.id), 0), rolls = Object.values(n).reduce((a, b) => a + b, 0);
+  for (const id of Object.keys(n)) assert.ok(Math.abs(n[id] / rolls - w(id) / sum) < 0.015, id + ' should match its rarity: ' + JSON.stringify(n));
   assert.equal(cat.pickWeighted(pool, () => 0).id, pool[0].id); assert.equal(cat.pickWeighted(pool, () => 0.999999).id, pool[pool.length - 1].id);
 });
 

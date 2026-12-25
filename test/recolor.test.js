@@ -51,7 +51,7 @@ test('the desktop pet and the Settings window share this one module, and the val
 
 test('every recoloured palette colour really occurs in that buddy\'s art, and its swatches are distinct', () => {
   const { decodeArt } = require('./helpers');
-  for (const [id, file, name] of [['wizard', 'art-wizard.js', 'WIZARD_ART'], ['hero', 'art-hero.js', 'HERO_ART'], ['panda', 'art-panda.js', 'PANDA_ART'], ['owl', 'art-owl.js', 'OWL_ART'], ['dragon', 'art-dragon.js', 'DRAGON_ART']]) {
+  for (const [id, file, name] of [['wizard', 'art-wizard.js', 'WIZARD_ART'], ['hero', 'art-hero.js', 'HERO_ART'], ['panda', 'art-panda.js', 'PANDA_ART'], ['owl', 'art-owl.js', 'OWL_ART'], ['dragon', 'art-dragon.js', 'DRAGON_ART'], ['penguin', 'art-penguin.js', 'PENGUIN_ART']]) {
     const seen = new Set(); for (const im of Object.values(decodeArt(file, name))) for (let i = 0; i < im.data.length; i += 4) if (im.data[i + 3]) seen.add(im.data[i] + ',' + im.data[i + 1] + ',' + im.data[i + 2]);
     for (const c of R.RECOLOR[id]) assert.ok(seen.has(c.join(',')), id + ' ' + c);
     const hues = R.paletteFor(id).map(v => R.hueOf(...R.mainColor(id, v)));

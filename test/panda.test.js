@@ -1,5 +1,5 @@
 'use strict';
-// Table-driven buddies (Maple the red panda, Hoot the owl, Ember the dragon): antics finish cleanly, every state they use has a frame, and the art contract holds.
+// Table-driven buddies (Maple the red panda, Hoot the owl, Ember the dragon, Pebble the penguin): antics finish cleanly, every state they use has a frame, and the art contract holds.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -12,7 +12,7 @@ const { ROOT, LAYOUTS, freshEngine, run, rng, decodeArt } = require('./helpers')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app = read('src/renderer/app.js');
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(app)[1])();
-const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 } };
+const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 } };
 const S = 100;
 function setup(layout, pos) {
   const E = freshEngine(), log = { events: [], states: new Set() };
@@ -83,4 +83,12 @@ test('hatching shows the real sprite for every buddy in the machine, never a pla
   const win = {}; new Function('window', 'document', read('src/shared/recolor.js').replace(/typeof module !== 'undefined' && module.exports/, 'false') + ';' + read('src/settings/sprites.js'))(win, {});
   for (const c of cat.CHARACTERS) { assert.ok(win.SB.ART[c.id], c.id + ' has shop art'); assert.ok(fs.existsSync(path.join(ROOT, 'src/renderer', win.SB.ART[c.id].file))); }
   const html = read('src/settings/reveal.html'); assert.ok(html.indexOf('sprites.js') < html.indexOf('reveal.js"')); assert.ok(read('src/settings/reveal.js').includes('SB.spriteInto('));
+});
+
+test('belly slide and pebble: Pebble crosses the floor, never leaves it, and ends where it started', () => {
+  for (const [name, min] of [['slide', 3.5], ['pebble', 1.5]]) {
+    const { E } = setup(LAYOUTS.single, { x: 900, y: 940 }), floor = E.pos.y; E.startScript(scripts.makeScript('penguin', name, rng(2)), 1200);
+    let now = 1200, far = 0; while (E.script && now < 20000) { now += 1000 / 60; E.tick(now); far = Math.max(far, Math.abs(E.pos.x - 900)); assert.ok(Math.abs(E.pos.y - floor) < 1, name + ' left the floor'); }
+    assert.ok(far > S * min, name + ' went ' + far); assert.ok(Math.abs(E.pos.x - 900) < 2, name + ' came back to ' + E.pos.x);
+  }
 });

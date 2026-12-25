@@ -26,10 +26,11 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 | 21 | **Pebble** the penguin, rare | slides across the floor on the belly, brings you the perfect pebble, goes fishing | [frames](docs/review/pebble-frames.png), [costumes](docs/review/pebble-costumes.png), [antics](docs/review/pebble-antics.png) | `a288c9d` |
 | 22 | **Dune** the fennec fox, unique | leaps at tiny noises and lands nose first, digs for treasure, gets the zoomies | [frames](docs/review/dune-frames.png), [costumes](docs/review/dune-costumes.png), [antics](docs/review/dune-antics.png) | `81de6c2` |
 | 27 | **Squiggle** the octopus, unique. Floats like Boo | juggles three balls, does four jobs at once, hides in a puff of ink and comes out somewhere else | [frames](docs/review/squiggle-frames.png), [costumes](docs/review/squiggle-costumes.png), [antics](docs/review/squiggle-antics.png) | `e5ec1e0` |
+| 31 | **Biscuit** the capybara, uncommon | takes a hot bath, balances three oranges, eats watermelon very slowly | [frames](docs/review/capybara.png), [costumes](docs/review/capybara-costumes.png) | `1332934` |
 
 | # | Change | Commit |
 |---|---|---|
-| 30 | **Buddies play together.** With both on the desktop, Ember roasts marshmallows for Maple, Pebble gives Dune the perfect pebble, and Hoot teaches Squiggle, who takes notes with every arm. Boo and Blob, and Merlo and Pib, already had theirs. [Picture, put together from the frames](docs/review/scenes.png) | `ce98a5c` |
+| 30 | **Buddies play together.** With both on the desktop, Ember roasts marshmallows for Maple, Pebble gives Dune the perfect pebble, and Hoot teaches Squiggle, who takes notes with every arm. Captain Cram shows off while Biscuit goes on eating (`1332934`). Boo and Blob, and Merlo and Pib, already had theirs. [Picture, put together from the frames](docs/review/scenes.png) | `ce98a5c` |
 
 ## 3. Prices and Sparks
 
@@ -42,12 +43,12 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 
 Calculated for the app being open 5 hours a day. "Feeds a lot" buys every level that pays itself back within a day.
 
-| | First new buddy | All 10 other buddies |
+| | First new buddy | All 11 other buddies |
 |---|---|---|
-| 0.9.1 prices (if it had as many buddies), 2 hours of study a day | day 12 (feeds a lot: 4) | day 725 (feeds a lot: 98) |
-| 0.9.1 prices, no study | day 17 (4) | day 810 (99) |
-| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 49 (feeds a lot: 15)** |
-| **New, no study** | **day 6 (2)** | **day 134 (19)** |
+| 0.9.1 prices (if it had as many buddies), 2 hours of study a day | day 12 (feeds a lot: 4) | day 1064 (feeds a lot: 138) |
+| 0.9.1 prices, no study | day 17 (4) | day 1177 (141) |
+| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 54 (feeds a lot: 16)** |
+| **New, no study** | **day 6 (2)** | **day 145 (20)** |
 
 Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1.
 
@@ -85,7 +86,7 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 | 17 | After sleep, a helper process could stay behind. After a slow login, the app could keep using the weaker fallback. | `18dd199` *clean* |
 | 18 | Earning Sparks wrote to the disk every second. | `4e947e1` *clean* |
 | 19 | "Start on login" ignored it when you had switched the app off in Task Manager, and the update popup took the focus while you were typing. | `78f6f13` |
-| 20 | Safety: damaged settings are repaired, the app's pages cannot open other windows, and slow software graphics are tried again after an update. | `d70e929` |
+| 20 | Safety: damaged settings are repaired, the app's pages cannot open other windows, and slow software graphics are tried again after an update. (In test builds beta.1 to beta.3 this also stopped the buddy from coming back after a graphics hiccup; fixed in beta.4.) | `d70e929`, `75adb6c` |
 | 29 | On PCs without working graphics drivers, the cards in the window turned grey bit by bit until the text was hard to read. This was already so in 0.9.1. [Before and after](docs/review/software-mode.png) | `74641fb` |
 
 README and START-HERE were out of date (they promised a portable version that does not exist) and are corrected.
@@ -93,7 +94,7 @@ Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version num
 
 ## Before you publish
 
-This test build is called **0.10.0-beta.3**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
+This test build is called **0.10.0-beta.4**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Please try these on your own PC
 

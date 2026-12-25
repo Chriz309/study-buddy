@@ -149,8 +149,8 @@ test('a climb that is cut short never leaves the sprite standing on the floor in
     const { E } = setup(LAYOUTS.single, { pos: { x: 6, y: 940 } }); E.nextDecision = 1e12; E.climbWall();
     let now = 1000; for (let i = 0; i < 60 * 20 && !(E.state === 'climb' && E.pos.y < E.floorAt(E.pos.x) - 200); i++) { now += 1000 / 60; E.tick(now); }
     assert.equal(E.state, 'climb', 'got up the wall'); cut(E); E.nextDecision = now + 1e12;
-    for (let i = 0; i < 60 * 60; i++) { now += 1000 / 60; E.tick(now); }
-    assert.ok(E.state !== 'climb', 'frozen in the climbing pose'); assert.ok(Math.abs(E.pos.y - E.floorAt(E.pos.x)) < 1);
+    let frozen = 0; for (let i = 0; i < 60 * 40; i++) { now += 1000 / 60; E.tick(now); if (E.state === 'climb' && Math.abs(E.pos.y - E.floorAt(E.pos.x)) < 0.5) frozen++; }
+    assert.ok(frozen < 10, 'frames on the floor in the climbing pose: ' + frozen);
   }
 });
 

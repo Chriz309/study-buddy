@@ -886,14 +886,19 @@ const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.g
   ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
 const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
+// daily goal + the last 7 days
+const studyGoal = () => studyView_.goalOf(store.get().settings);
+studyParts.history = () => study.viewHistory(store.get().study, study.dayKey(Date.now()), studyGoal());
+studyDo.goal = (c) => { store.set({ settings: { studyGoal: c.goal } }); pushState(); return true; };
 // The buddy is hidden behind fullscreen apps (lecture videos, PDFs) and can be hidden by hand: the end of a block must still reach the user.
 // A normal system notification (Windows itself holds it back during presentations / Do Not Disturb). Off with settings.studyNotify = false.
 function studyNotify(title, body) {
   try { if (store.get().settings.studyNotify === false || !Notification.isSupported()) return; new Notification({ title, body, icon: path.join(ASSETS, 'icon.png') }).show(); } catch (e) { logError('notify', e); }
 }
 function sendStudy() { const st = studyStatus(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('study', st); }
-function studyCelebrate(bonus) {
-  petEventOut('popup', { text: '+' + bonus + ' ⚡' }); studySay('studyDone');
+function studyCelebrate(bonus, goalBonus) {
+  petEventOut('popup', { text: '+' + bonus + ' ⚡' }); studySay(goalBonus ? 'studyGoal' : 'studyDone');
+  if (goalBonus) setTimeout(() => { petEventOut('popup', { text: 'Daily goal! +' + goalBonus + ' ⚡' }); petEventOut('burst', { n: 18 }); }, 1500);   // after the first pop-up has faded
   const name = STUDY_CELEBRATE[store.get().active]; let ok = false;
   if (name && !fsDisplays.size && !userHidden && petWin && petWin._shown) { try { engine.settle(); ok = engine.canStartScript(true) && startAntic(name); } catch (e) { logError('study celebrate', e); } }
   if (!ok) { petEventOut('sparkle', { n: 14 }); petEventOut('happy'); }
@@ -901,9 +906,11 @@ function studyCelebrate(bonus) {
 function onStudyEvent(e) {
   if (e.type === 'focusComplete') {
     const s = store.get();
-    store.set({ sparks: +(s.sparks + e.bonus).toFixed(3), study: study.recordSession(s.study, study.dayKey(Date.now()), e.bonus) });
-    setImmediate(() => { try { studyCelebrate(e.bonus); } catch (err) { logError('study celebrate', err); } });   // after the break has begun, so the buddy is free to play
-    studyNotify('Focus block done', '+' + e.bonus + ' Sparks. Time for a break.');
+    const r = study.recordFocus(s.study, { day: study.dayKey(Date.now()), minutes: e.minutes, bonus: e.bonus, goal: studyGoal() });
+    store.set({ sparks: +(s.sparks + e.bonus + r.goalBonus).toFixed(3), study: r.stats });
+    setImmediate(() => { try { studyCelebrate(e.bonus, r.goalBonus); } catch (err) { logError('study celebrate', err); } });   // after the break has begun, so the buddy is free to play
+    if (r.reached) studyNotify('Daily goal reached', '+' + e.bonus + ' Sparks, and ' + r.goalBonus + ' more for your goal. Time for a break.');
+    else studyNotify('Focus block done', '+' + e.bonus + ' Sparks. Time for a break.');
     return;
   }
   if (e.type === 'breakComplete') { studySay('studyBreak'); studyNotify('Break is over', 'Ready for the next focus block?'); return; }

@@ -30,6 +30,44 @@ function viewStats(stats, day) {
   return { total: s.total, today: s.todayDay === day ? s.today : 0, streak: (s.lastDay === day || s.lastDay === prevDay(day)) ? s.streak : 0 };
 }
 
+// ---- history + daily goal: stats.days = [{ day: 'YYYY-MM-DD', min, goal? }], oldest first; goal: true = that day's bonus has been paid ----
+// The newest HISTORY_DAYS entries are kept, counted by entry and not by age, so a clock that jumps far ahead for a moment cannot wipe the history.
+const HISTORY_DAYS = 60, GOAL_BONUS = 1000, DAY_MAX_MIN = 24 * 60;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const isDayKey = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
+const minutesOf = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(DAY_MAX_MIN, Math.round(v * 100) / 100) : 0);
+// a damaged save must never break the timer: unknown shapes are dropped, a day that appears twice is merged (a paid bonus always stays paid)
+function cleanDays(days) {
+  const by = new Map();
+  for (const d of Array.isArray(days) ? days : []) {
+    if (!isObj(d) || !isDayKey(d.day)) continue;
+    const e = by.get(d.day) || { day: d.day, min: 0 }; e.min = Math.max(e.min, minutesOf(d.min)); if (d.goal === true) e.goal = true;
+    if (e.min || e.goal) by.set(d.day, e);
+  }
+  return [...by.values()].sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-HISTORY_DAYS);
+}
+// A finished focus block: session stats, minutes of the day, and the goal bonus the first time that day's minutes reach the goal (0 = no goal).
+// The paid mark lives in the day's own entry, so setting the clock away and back cannot pay the same day twice. A day too old to be kept pays nothing.
+function recordFocus(stats, { day, minutes, bonus, goal }) {
+  const s = recordSession(stats, day, bonus);
+  let days = cleanDays(s.days); let e = days.find(d => d.day === day);
+  if (!e) { e = { day, min: 0 }; days.push(e); }
+  e.min = minutesOf(e.min + (Number(minutes) || 0)); days = days.sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-HISTORY_DAYS);
+  const reached = goal > 0 && e.min >= goal && !e.goal && days.includes(e);
+  if (reached) { e.goal = true; s.sparks += GOAL_BONUS; }
+  return { stats: { ...s, days }, reached, goalBonus: reached ? GOAL_BONUS : 0 };
+}
+// the last n days for the Study tab, oldest first, today last
+function viewHistory(stats, day, goal, n = 7) {
+  const by = new Map(cleanDays(isObj(stats) ? stats.days : null).map(d => [d.day, d])), out = [];
+  for (let i = 0, k = day; i < n; i++, k = prevDay(k)) {
+    const [y, m, d] = k.split('-').map(Number), e = by.get(k) || { min: 0 };
+    out.unshift({ day: k, label: i === 0 ? 'Today' : WEEKDAYS[new Date(y, m - 1, d, 12).getDay()], min: Math.floor(e.min), hit: goal > 0 && e.min >= goal });
+  }
+  const t = by.get(day) || { min: 0 };
+  return { days: out, goal, today: Math.floor(t.min), reached: goal > 0 && t.min >= goal, paid: t.goal === true };
+}
+
 // the gate used by antics, desktop mischief, chatter and the calm pose: only a RUNNING focus block is quiet
 const isFocusing = (st) => !!st && st.phase === 'focus' && !st.paused;
 const focusGate = (st) => (isFocusing(st) ? 'study-focus' : null);
@@ -80,4 +118,4 @@ function createStudy({ now = Date.now, emit = () => {} } = {}) {
   };
 }
 
-module.exports = { SLEEP_GAP_MS, PRESETS, SPARKS_PER_MIN, bonusFor, fmt, dayKey, prevDay, recordSession, viewStats, isFocusing, focusGate, statusLine, createStudy, EMPTY_STATS };
+module.exports = { SLEEP_GAP_MS, PRESETS, SPARKS_PER_MIN, bonusFor, fmt, dayKey, prevDay, recordSession, recordFocus, viewHistory, cleanDays, HISTORY_DAYS, GOAL_BONUS, viewStats, isFocusing, focusGate, statusLine, createStudy, EMPTY_STATS };

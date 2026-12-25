@@ -571,6 +571,16 @@
 
   // Later additions, one entry per kind: { any: [...], <character>: [...] }. A character without lines of its own says the `any` lines.
   const EXTRA = {};
+  // the daily study goal was reached (said instead of studyDone)
+  EXTRA.studyGoal = {
+    any: ["Daily goal reached! Well done!", "That's your goal for today. Be proud!"],
+    blob: ["You hit your goal! I'm all wobbly!", "Daily goal done! Best. Human. Ever.", "Goal reached! Happy squish for you!"],
+    ghost: ["Goal reached. I'm glowing. Softly.", "You did your whole goal. Boo-tiful.", "Daily goal done. I'd clap, if I could."],
+    cat: ["Daily goal caught. Good hunting.", "Goal reached. You may pet me now.", "Whole goal done. I'm impressed. Purr."],
+    hero: ["DAILY GOAL SMASHED! KAPOW!", "Goal complete! The city cheers!", "You beat today's goal! Cape salute!"],
+    wizard: ["The daily quest is complete!", "Goal reached. The stars take note.", "A full day's magic. Well cast, scholar!"],
+    panda: ["Goal reached! This calls for tea.", "Whole goal done. Happy little roll!", "You did it all today. Tail hug!"],
+  };
 
   // Study timer lines (pomodoro): start of a focus block, focus done, break over, stopped early. Short, no dashes.
   const STUDY = {

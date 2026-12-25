@@ -16,6 +16,11 @@
     const c = st.cycle || 0, inSet = st.phase === 'break' && st.long ? 4 : c % 4;
     return { done: inSet, of: 4, show: true, current: st.phase === 'focus' ? Math.min(4, inSet + 1) : 0 };
   }
+  // ---- daily goal in focus minutes (0 = off), as remembered in the settings; damaged or missing: the default ----
+  const GOAL = { range: [0, 960], def: 100 };
+  function goalOf(settings) { const g = isObj(settings) ? whole(settings.studyGoal, GOAL.range) : null; return g == null ? GOAL.def : g; }
+  MORE.goal = (minutes) => { const goal = whole(minutes, GOAL.range); return goal == null ? null : { action: 'goal', goal }; };
+  Object.assign(api, { GOAL, goalOf });
   // which controls make sense right now
   function controls(st) {
     const idle = !st || st.phase === 'idle';
@@ -60,6 +65,7 @@
       'Stays calm and quiet while you focus: no antics, no chatter, just reading or sitting beside you.',
       'Shows a small ring on the desktop so you can see the time left at a glance.',
       'Celebrates when a focus block ends and gives you 60 Sparks for every focus minute you finish.',
+      'Cheers when you reach your daily goal, and pays a bonus of 1000 Sparks the first time each day.',
       'If you stop a block early there is no bonus, so only stop when you really need to.',
     ],
     tipsTitle: 'Tips for a good block',

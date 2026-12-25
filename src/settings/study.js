@@ -36,6 +36,19 @@
       <div class="card st-stats" id="stStats"></div>
     </div>
     <!-- history and goal -->
+    <div class="st-grid">
+      <div class="card st-week"><h3 id="stWeekT">Last 7 days</h3><p class="hint" id="stWeekSum"></p><div class="st-plot" id="stPlot"></div></div>
+      <div class="card st-goal">
+        <h3 id="stGoalT">Daily goal</h3>
+        <div class="st-goalnum" id="stGoalNum"></div>
+        <div class="st-bar" id="stGoalBar" role="progressbar" aria-labelledby="stGoalT" aria-valuemin="0"><i></i></div>
+        <p class="hint" id="stGoalMsg"></p>
+        <form class="st-form" id="stGoalForm" novalidate>
+          <label class="st-lab">Goal (minutes a day)<input class="field sm" id="stGoal" type="number" inputmode="numeric" step="10" min="${SV.GOAL.range[0]}" max="${SV.GOAL.range[1]}" aria-describedby="stGoalHint"></label>
+          <p class="hint" id="stGoalHint">0 turns the goal off.</p>
+        </form>
+      </div>
+    </div>
     <!-- exams -->
     <details class="card st-help">
       <summary><span>${esc(E.title)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -43,6 +56,8 @@
         <h4>${esc(E.buddyTitle)}</h4><ul>${li(E.buddy)}</ul><h4>${esc(E.tipsTitle)}</h4><ul>${li(E.tips)}</ul><p class="hint">${esc(E.tray)}</p></div>
     </details>`;
   const $ = (s) => root.querySelector(s);
+
+  const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   function paintTimer() {
     const st = view || { phase: 'idle', remainingMs: 0 }, idle = st.phase === 'idle', c = SV.controls(st), d = SV.dots(st);
@@ -64,6 +79,26 @@
     $('#stStats').innerHTML = '<h3>Study stats</h3>' + row('Sessions today', st.today) + row('Total sessions', st.total) + row('Daily streak', st.streak + (st.streak === 1 ? ' day' : ' days')) +
       row('Sparks from studying', (st.sparks || 0).toLocaleString() + ' ⚡', 'gold') + '<p class="hint">A finished focus block pays 60 Sparks per minute.</p>';
   }
+  // ---- last 7 days and the daily goal ----
+  const fGoal = $('#stGoal'), PLOT = 100;   // px of the tallest bar
+  const mins = (n) => n + (n === 1 ? ' minute' : ' minutes');
+  function paintHistory() {
+    const h = view && view.history; if (!h) return;
+    const sum = h.days.reduce((a, d) => a + d.min, 0), top = Math.max(1, h.goal, ...h.days.map(d => d.min)), px = (m) => Math.round(m / top * PLOT);
+    $('#stWeekSum').textContent = sum ? mins(sum).replace(/^\d+/, (n) => (+n).toLocaleString()) + ' of focus.' : 'Finish a focus block and it shows up here.';
+    $('#stPlot').innerHTML = (h.goal ? '<div class="goal" style="bottom:' + (px(h.goal) + 24) + 'px" aria-hidden="true"><span>Goal</span></div>' : '') +
+      '<ul aria-labelledby="stWeekT">' + h.days.map(d => { const say = d.label + ': ' + mins(d.min) + (d.hit ? ', goal reached' : '');
+        return '<li title="' + esc(say) + '"' + (d.label === 'Today' ? ' class="now"' : '') + '><span class="vh">' + esc(say) + '</span><span class="v" aria-hidden="true">' + (d.min || '') + '</span>' +
+          '<i style="height:' + (d.min ? Math.max(4, px(d.min)) : 2) + 'px"' + (d.min ? '' : ' class="none"') + '></i><span class="d" aria-hidden="true">' + (d.hit ? TICK : '') + esc(d.label) + '</span></li>'; }).join('') + '</ul>';
+    const bar = $('#stGoalBar'), left = h.goal - h.today;
+    $('#stGoalNum').innerHTML = '<b>' + h.today + '</b> ' + (h.goal ? 'of ' + mins(h.goal) + ' today' : (h.today === 1 ? 'minute' : 'minutes') + ' today');
+    bar.hidden = !h.goal; bar.setAttribute('aria-valuemax', h.goal); bar.setAttribute('aria-valuenow', Math.min(h.today, h.goal)); bar.setAttribute('aria-valuetext', h.today + ' of ' + mins(h.goal));
+    bar.classList.toggle('done', h.reached); bar.firstElementChild.style.width = (h.goal ? Math.min(100, h.today / h.goal * 100) : 0) + '%';
+    $('#stGoalMsg').textContent = !h.goal ? 'No goal set. Study at your own pace.' : h.reached ? 'Goal reached. Well done!' + (h.paid ? ' Your 1,000 bonus Sparks are in.' : '') : mins(left) + ' to go.' + (h.paid ? ' Today\'s bonus is already yours.' : ' Reaching it pays a bonus of 1,000 Sparks, once a day.');
+    if (document.activeElement !== fGoal) fGoal.value = h.goal;
+  }
+  $('#stGoalForm').addEventListener('change', () => { const was = view && view.history ? view.history.goal : SV.GOAL.def, g = SV.clampNumber(fGoal.value, SV.GOAL.range, was); fGoal.value = g; send('goal', g); });
+  $('#stGoalForm').addEventListener('submit', (e) => e.preventDefault());
   root.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-c]'); if (!b || b.disabled) return;
     send(b.dataset.c, b.dataset.p);
@@ -72,6 +107,7 @@
     return window.buddy.studyCmd(action, arg, extra).then((r) => { if (r && r.study) { view = r.study; paint(); } return r; }).catch(() => null);
   }
   const painters = [];   // one per feature below; each redraws its own part from `view`
+  painters.push(paintHistory);
   function paint() { paintTimer(); paintStats(); painters.forEach(f => f()); }
   window.addEventListener('focus', () => window.buddy.getState().then((s) => { view = s.study; paint(); }).catch(() => {}));   // a new day may have begun while the window was in the background
   // ---- custom lengths: typed freely, put in range when the field is left (or Enter / Start is pressed) and remembered by main ----

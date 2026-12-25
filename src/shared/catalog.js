@@ -92,6 +92,7 @@ const DEFAULTS = {
     studyNotify: true,         // system notification when a focus block or a break ends (the buddy may be hidden behind a fullscreen app)
     antics: true,              // now-and-then special antics (cat butterfly chase, Captain Cram's stunts)
     deskMischief: true,        // desktop mischief (overlay illusions, Windows): ON by default since 0.7.1. An explicit false (turned off, or tray "Stop mischief") stays off
+    studyGoal: 100,            // study timer: daily goal in focus minutes (0 = off)
     deskMischiefFreq: 'normal',// rare | normal | chaos
   },
 };

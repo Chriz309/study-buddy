@@ -495,6 +495,60 @@
         "Delicious. Restoring mana!",
         "Nom! Plus one to wisdom.",
         "Cauldron cake? Yes please!"]
+    },
+
+    // Maple: cosy, gentle, tea and blankets. Believes in small steps and snack breaks.
+    panda: {
+      greet: [
+        "Hi hi! Kettle's on.",
+        "Oh, you're here! I saved you a spot.",
+        "Maple here. Scarf on, ready to go.",
+        "Good to see you. Shall we start small?"],
+      idle: [
+        "One page, then tea. Deal?",
+        "I warmed up your chair. With my tail.",
+        "Small steps still get you there.",
+        "Is it leaf season yet? It is in my heart.",
+        "I organised your icons by cosiness.",
+        "A tidy desk, a warm cup, a good book.",
+        "My tail has nine stripes. I counted twice.",
+        "You're doing better than you think.",
+        "Have you had some water today?",
+        "I like the quiet bits between the busy bits.",
+        "Rolling is a perfectly good way to travel.",
+        "Try the easy question first. Warm up.",
+        "Blanket weather. All year round, really.",
+        "Look out of the window for a moment.",
+        "Shoulders down. Deep breath. Lovely.",
+        "If it's hard, it means you're learning.",
+        "I could nap. I could also not nap. Hmm.",
+        "Write it in your own words. It sticks better."],
+      pet: [
+        "Hehe! Mind the ears.",
+        "Mmm, that's the spot.",
+        "So warm. Don't stop.",
+        "You give the best pats.",
+        "My tail just went extra fluffy."],
+      sleep: [
+        "zzz... five more leaves...",
+        "*curls up tighter*",
+        "zzz... warm tail... zzz...",
+        "Goodnight. Wake me for snacks."],
+      study: [
+        "I brought my book. Read with me?",
+        "Just the first paragraph. Then we'll see.",
+        "Phone face down. Tea face up.",
+        "Quiet reading is my favourite sport.",
+        "Tick one thing off. Feels nice, doesn't it?",
+        "We can do this one page at a time.",
+        "Stuck? Say it out loud to me.",
+        "Ten cosy minutes. Go!",
+        "Notes first, highlighter second."],
+      fed: [
+        "For me? You're so kind!",
+        "Munch munch. Cosy tummy.",
+        "Yum! Almost as good as bamboo.",
+        "Snack break! The best kind of break."]
     }
   };
 
@@ -542,6 +596,11 @@
       studyDone: ["Break time! You earned it.", "A fine spell of focus!", "The stars applaud. Rest now."],
       studyBreak: ["Ready for another round?", "The pause ends. Read on?", "Shall we open the tome again?"],
       studyStop: ["The spell is broken. Try again soon.", "Closed the tome. Another day."] },
+    panda: {
+      studyStart: ["Book open, tea poured. Let's go.", "I'll read right here with you.", "Cosy and quiet. Off we go."],
+      studyDone: ["Break time! You earned it.", "Lovely work! Time for a stretch.", "All done! Tea for everyone!"],
+      studyBreak: ["Ready for another round?", "Tea's finished. One more chapter?", "Cosy again? Let's keep going."],
+      studyStop: ["That's okay. We did a bit, and it counts.", "Bookmark in. We'll come back."] },
   };
   const STUDY_KINDS = ['studyStart', 'studyDone', 'studyBreak', 'studyStop'];
 

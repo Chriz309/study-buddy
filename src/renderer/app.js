@@ -17,6 +17,9 @@
     // Merlo: 16-bit wizard, 48px frames, same crisp-pixel treatment as the hero
     wizard:{poses:(window.WIZARD_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:300,damp:9.5,squish:0.7},
             walk:['walk1','walk2']},
+    // Maple the red panda: 72px frames made by scripts/pixelize_sprites.py. A bigger canvas than the others, so small sizes are smoothed (see sharpness)
+    panda: {poses:(window.PANDA_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
+            walk:['walk1','walk2']},
   };
   // per-pose height scale so a lying cat doesn't look bigger than a standing one
   // heights chosen so the cat's head is the same size in every pose (all frames share one art scale)
@@ -24,7 +27,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -51,30 +54,20 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   let colorsMap={};
   let extraTint='';
   // Pixel buddies recolour only their CLOTHES (exact palette colours from scripts/gen_hero.py / gen_wizard.py) instead of tinting the
-  // whole sprite: Merlo's hat + robe, Captain Cram's suit + cape/boots. Skin, beard, gold trim, staff and eyes keep their colours.
-  const RECOLOR={ wizard:[[62,46,140],[38,28,96],[104,86,186],[84,58,164],[52,36,112]],
-                  hero:[[47,107,216],[31,69,160],[110,168,255],[214,40,57],[142,21,38],[255,90,106]] };
+  // whole sprite: Merlo's hat + robe, Captain Cram's suit + cape/boots, Maple's scarf. Skin, beard, gold trim, staff and eyes keep their colours.
+  const RC=window.Recolor;   // src/shared/recolor.js: the palettes and the maths, shared with the Settings window
   const tintCache={};
   const userHue=()=>((colorsMap&&colorsMap[curChar])||0);
-  function rotHue(r,g,b,deg){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn; let h=0, sat=0;
-    if(d){ sat=l>0.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4); h*=60; }
-    h=((h+deg)%360+360)%360; const q=l<0.5?l*(1+sat):l+sat-l*sat, pp=2*l-q, f=(t)=>{ t=(t%1+1)%1; return t<1/6?pp+(q-pp)*6*t:t<1/2?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp; };
-    const k=h/360; return [Math.round(f(k+1/3)*255),Math.round(f(k)*255),Math.round(f(k-1/3)*255)]; }
-  // the Settings colour swatches show hue-rotate(h) of #2fa8ff (hue ~205): turn the clothes so their MAIN colour lands on that swatch colour
-  const SW_HUE=205, MAIN_RGB={ wizard:[84,58,164], hero:[47,107,216] };
-  const hueOf=(r,g,b)=>{ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; if(!d) return 0; const h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4); return h*60; };
-  function texFor(key){ const base=poseImgs[curChar+'/'+key], set=RECOLOR[curChar], h0=userHue(); if(!base||!set||!h0) return base;
-    const h=Math.round(SW_HUE+h0-hueOf(...MAIN_RGB[curChar]));
+  function texFor(key){ const base=poseImgs[curChar+'/'+key], h0=userHue(); if(!base||!RC.has(curChar)||!h0) return base;
     const ck=curChar+'/'+key+'@'+h0; if(tintCache[ck]) return tintCache[ck];
     try{ const c=document.createElement('canvas'); c.width=base.width; c.height=base.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(base,0,0);
-      const id=g.getImageData(0,0,c.width,c.height), px=id.data, map=new Map(set.map(([r,gg,b])=>[(r<<16)|(gg<<8)|b, rotHue(r,gg,b,h)]));
-      for(let i=0;i<px.length;i+=4){ if(!px[i+3]) continue; const m=map.get((px[i]<<16)|(px[i+1]<<8)|px[i+2]); if(m){ px[i]=m[0]; px[i+1]=m[1]; px[i+2]=m[2]; } }
+      const id=g.getImageData(0,0,c.width,c.height); RC.recolorPixels(id.data,curChar,h0);
       g.putImageData(id,0,0); tintCache[ck]=c; return c; }catch(e){ return base; } }
   let texHue=0;   // the clothes hue the current texture was built with
   function applyColor(tint){ if(typeof tint==='string') extraTint=tint; let f='';
     if(curChar==='cat'){ f = CAT_COLORS[(colorsMap&&colorsMap.cat)||'ginger'] || ''; }
-    else { const h=(RECOLOR[curChar]?0:userHue())+fxHue; f = h?('hue-rotate('+h+'deg)'):''; }
-    if(RECOLOR[curChar] && userHue()!==texHue && curPose){ const k=curPose; curPose=null; swapTex(k); }   // colour picked: rebuild the clothes texture
+    else { const h=(RC.has(curChar)?0:userHue())+fxHue; f = h?('hue-rotate('+h+'deg)'):''; }
+    if(RC.has(curChar) && userHue()!==texHue && curPose){ const k=curPose; curPose=null; swapTex(k); }   // colour picked: rebuild the clothes texture
     if(curChar==='cat' && fxHue) f=(f+' hue-rotate('+fxHue+'deg)').trim();
     if(extraTint) f=(f+' '+extraTint).trim();
     glc.style.filter=f; faceSvg.style.filter=f; }
@@ -89,7 +82,15 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   const MISCHIEF_POSE={ shocked:'shock', frazzled:'frazzled', pulling:'pull', pushing:'pull', juggling:'juggle', peeking:'peek' };
   // every sprite state -> a WIZARD_ART key (checked against art-wizard.js by test/wizard.test.js)
   const WIZ_POSE={ sit:'idle', land:'idle', crouch:'idle', walk:'walk1', run:'walk1', climb:'walk1', fall:'fly', fly:'fly', dive:'fly', flex:'happy', happy:'happy', drag:'happy', juggling:'happy', cast:'cast', cast2:'cast2', point:'point', stir:'stir', drink:'drink', read:'read', frog:'frog', surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', pull:'pull', pulling:'pull', pushing:'pull', hang:'hang' };
+  // buddies whose poses are a plain table (state -> frame); anything not listed is 'idle'. Checked against the art by test/panda.test.js
+  const SPRITE_POSE={
+    panda:{ walk:'walk1', run:'walk1', climb:'walk1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
+            surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', tea:'tea', ball:'ball' },
+  };
+  const RESTING=new Set(['idle','sit','sleep','land','crouch']);
+  const reads=()=>!!poseImgs[curChar+'/read'];   // has a reading frame: reads while you focus
   function poseFor(st){
+    if(SPRITE_POSE[curChar]) return studyFocus&&RESTING.has(st) ? 'read' : (SPRITE_POSE[curChar][st]||'idle');
     if(curChar==='wizard'){ if(studyFocus&&(st==='idle'||st==='sit'||st==='sleep'||st==='land'||st==='crouch')) return 'read'; return WIZ_POSE[st]||'idle'; }   // Merlo reads while you focus
     if(MISCHIEF_POSE[st] && poseImgs[curChar+'/'+MISCHIEF_POSE[st]]) return MISCHIEF_POSE[st];
     if(curChar==='hero'){ switch(st){ case 'walk': case 'run': case 'climb': return 'walk1'; case 'fly': case 'dive': case 'fall': return 'fly'; case 'flex': return 'flex';
@@ -101,7 +102,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   // lightweight texture swap (same-size walk frames), keeps the soft-body jiggle
   function swapTex(key){ const im=texFor(key); if(!im||curPose===key) return; curPose=key; texHue=userHue(); jelly.aspect=im.width/im.height; jelly.load(im); }
   // quick eye-blink: flick to the closed-eye variant of the current pose, then back
-  const blinkKey=(base)=>curChar==='wizard' ? ((base==='idle'||base==='idle2')?'blink':null) : base+'_blink';   // the wizard has one shared closed-eye frame
+  const blinkKey=(base)=>(curChar==='wizard'||SPRITE_POSE[curChar]) ? ((base==='idle'||base==='idle2')?'blink':null) : base+'_blink';   // the wizard has one shared closed-eye frame
   function doBlink(){ const base=curPose, bk=blinkKey(base); if(!bk||!poseImgs[curChar+'/'+bk]) return;
     blinking=true; swapTex(bk); setTimeout(()=>{ blinking=false; if(curPose===bk) swapTex(base); }, 140); }
   // multi-pet satellite window: index.html?char=<id> pins this window to one buddy (ignores the lead) and tags its input messages
@@ -123,8 +124,11 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     im.src=cfg.art||('art/'+(id==='ghost'?'ghost-body.png':'blob-body.png')); }
   loadChar(forcedChar||'blob');
 
+  // Pixel art is sampled NEAREST so it stays crisp, but drawn SMALLER than its own frame that would drop whole rows of pixels: smooth it then
+  function sharpness(h){ const cfg=CHARS[curChar], im=curPose&&poseImgs[curChar+'/'+curPose]; if(!cfg||!cfg.nearest||!im) return;
+    const sharp=h>=im.height; if(jelly.nearest!==sharp){ jelly.nearest=sharp; jelly.load(texFor(curPose)); } }
   function applySize(){ const cssH=(pet.size||(settings&&settings.size)||140)*heightScale; const asp=jelly.aspect||0.95;
-    const h=cssH*dpr, w=h*asp; if(!jelly.restx) jelly.place(w,h); else jelly.resize(w,h);
+    const h=cssH*dpr, w=h*asp; sharpness(h); if(!jelly.restx) jelly.place(w,h); else jelly.resize(w,h);
     face.setRest(w,h,1/dpr); jelly._placed=true; lastSize=cssH; }
 
   function jiggle(){ return settings && typeof settings.jiggle==='number' ? settings.jiggle : 1.1; }
@@ -151,7 +155,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   window.buddy.getState().then((s)=>{ settings=s.settings; colorsMap=s.colors||colorsMap; if(settings){ jelly.squish=jiggle()*jellyScale; applySize(); } const want=forcedChar||s.active; if(want&&want!==curChar) loadChar(want); else applyColor(); });
 
   window.buddy.onPet((p)=>{
-    const was=pet.show, prevFacing=pet.facing; pet=p; if(studyShown) placeStudy(); if(studyFocus&&curChar==='wizard'&&p.show) setPose(poseFor(p.state));   // keep reading through blinks / state changes
+    const was=pet.show, prevFacing=pet.facing; pet=p; if(studyShown) placeStudy(); if(studyFocus&&reads()&&p.show) setPose(poseFor(p.state));   // keep reading through blinks / state changes
     if((p.clip==null?null:p.clip)!==lastClip){ lastClip=p.clip==null?null:p.clip; document.body.style.clipPath = lastClip==null ? '' : 'inset(0 0 calc(100% - '+Math.max(0,lastClip)+'px) 0)'; }   // peeking out of the taskbar
     const nsc=p.sc==null?1:p.sc, nhue=p.hue||0, na=p.alpha==null?1:p.alpha;
     if(nsc!==fxSc||nhue!==fxHue||na!==fxA){ const hueCh=nhue!==fxHue, aCh=na!==fxA; fxSc=nsc; fxHue=nhue; fxA=na;
@@ -212,7 +216,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   const studyEl=$('#study'), studyArc=studyEl.querySelector('.arc'), studyTxt=studyEl.querySelector('span'); let studyShown=false;
   function placeStudy(){ if(!studyShown) return; studyEl.style.left=Math.round(pet.x+pet.size*0.5)+'px'; studyEl.style.top=Math.round(pet.y+pet.size-heightScale*pet.size-4)+'px'; }
   window.buddy.onStudy((s)=>{ const on=s.phase==='focus'; studyShown=on&&pet.show!==false;
-    const calm=on&&!s.paused; if(calm!==studyFocus){ studyFocus=calm; if(curChar==='wizard'&&CHARS.wizard.poses) setPose(poseFor(lastState)); }
+    const calm=on&&!s.paused; if(calm!==studyFocus){ studyFocus=calm; if(reads()) setPose(poseFor(lastState)); }
     studyEl.style.display=studyShown?'flex':'none'; studyEl.classList.toggle('paused',!!s.paused); if(!on) return;
     const sec=Math.max(0,Math.ceil(s.remainingMs/1000)); studyTxt.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
     studyArc.style.strokeDashoffset=String(50.27*(1-(s.totalMs>0?Math.min(1,Math.max(0,s.remainingMs/s.totalMs)):0))); placeStudy(); });

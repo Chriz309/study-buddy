@@ -47,7 +47,7 @@ test('art: every catalog item has a pixel-art image whose size and attach point 
 
 test('anchors: every buddy and every frame it can show has a row; frame sizes match the real art', () => {
   assert.deepEqual(Object.keys(C.ANCHORS).sort(), cat.CHARACTERS.map(c => c.id).sort());
-  const real = { hero: frames('src/renderer/art-hero.js'), wizard: frames('src/renderer/art-wizard.js'), cat: { ...frames('src/renderer/art-cat.js'), ...frames('src/renderer/art-cat-mischief.js') } };
+  const real = { hero: frames('src/renderer/art-hero.js'), wizard: frames('src/renderer/art-wizard.js'), panda: frames('src/renderer/art-panda.js'), cat: { ...frames('src/renderer/art-cat.js'), ...frames('src/renderer/art-cat-mischief.js') } };
   for (const [char, fr] of Object.entries(real)) for (const [key, [w, h]] of Object.entries(fr)) {
     const A = C.anchorsFor(char, key); assert.ok(A, `${char}/${key} has anchors`);
     assert.deepEqual([A.fw, A.fh], [w, h], `${char}/${key} frame size`);
@@ -57,7 +57,7 @@ test('anchors: every buddy and every frame it can show has a row; frame sizes ma
     for (const key of ['front', 'back']) { const A = C.anchorsFor(char, key); assert.ok(A, char + '/' + key); assert.deepEqual([A.fw, A.fh], pngSize(s), char + ' body size'); }
   }
   // no stale rows: every row in the table is a frame that exists (the *_blink and Merlo's 'blink' frames reuse their base row)
-  for (const char of ['hero', 'wizard', 'cat']) for (const key of Object.keys(C.ANCHORS[char].poses)) assert.ok(real[char][key], `${char}/${key} is not a real frame`);
+  for (const char of ['hero', 'wizard', 'panda', 'cat']) for (const key of Object.keys(C.ANCHORS[char].poses)) assert.ok(real[char][key], `${char}/${key} is not a real frame`);
   assert.equal(C.poseKey('wizard', 'blink'), 'idle'); assert.equal(C.poseKey('hero', 'idle2_blink'), 'idle2'); assert.equal(C.poseKey('cat', 'sit_blink'), 'sit');
   assert.equal(C.anchorsFor('cat', 'nope'), null); assert.equal(C.anchorsFor('dragon', 'front'), null);
 });
@@ -84,6 +84,7 @@ test('anchors: placements are finite and sane, hidden slots return nothing, item
   }
   assert.equal(C.place('wizard', 'frog', eq, ART).length, 0, 'nothing on the frog');
   assert.equal(C.place('wizard', 'sleep', eq, ART).length, 0, 'nothing on the sleeping wizard');
+  assert.equal(C.place('panda', 'ball', eq, ART).length, 0, 'nothing on a rolling ball');
   assert.equal(C.place('blob', 'back', eq, ART).some(p => p.slot === 'face'), false, 'no glasses on a back turned to us');
   assert.equal(C.place('hero', 'idle', { head: 'bow_tie' }, ART).length, 0, 'an item in the wrong slot is ignored');
   // pixel buddies are drawn 1:1 so the art stays crisp: Captain Cram and Merlo use whole-pixel scale

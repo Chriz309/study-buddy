@@ -40,11 +40,21 @@ test('recolorPixels turns only the clothes palette; skin, transparency and non-r
   assert.equal(R.shiftFor('blob', 90), 0); assert.equal(R.has('cat'), false);
 });
 
-test('same numbers as the desktop pet (src/renderer/app.js), and the value 360 survives main.js setColor', () => {
-  const app = read('src/renderer/app.js').replace(/\s+/g, '');
-  assert.ok(app.includes('RECOLOR={wizard:' + JSON.stringify(R.RECOLOR.wizard) + ',hero:' + JSON.stringify(R.RECOLOR.hero) + '}'));
-  assert.ok(app.includes('SW_HUE=' + R.SW_HUE + ',MAIN_RGB={wizard:' + JSON.stringify(R.MAIN_RGB.wizard) + ',hero:' + JSON.stringify(R.MAIN_RGB.hero) + '}'));
-  assert.ok(app.includes("Math.round(SW_HUE+h0-hueOf(...MAIN_RGB[curChar]))"));
+test('the desktop pet and the Settings window share this one module, and the value 360 survives main.js setColor', () => {
+  const app = read('src/renderer/app.js'), html = read('src/renderer/index.html');
+  assert.ok(html.indexOf('shared/recolor.js') > 0 && html.indexOf('shared/recolor.js') < html.indexOf('src="app.js"'), 'loaded before app.js');
+  assert.ok(app.includes('RC=window.Recolor') && app.includes('RC.recolorPixels('));
+  assert.ok(!/RECOLOR=\{/.test(app.replace(/\s+/g, '')), 'no second copy of the palettes');
   assert.ok(read('src/main/main.js').includes('Math.max(0, Math.min(360, Math.round(Number(val))))'));
   assert.ok(/shared\/recolor\.js/.test(read('src/settings/settings.html')));
+});
+
+test('every recoloured palette colour really occurs in that buddy\'s art, and its swatches are distinct', () => {
+  const { decodeArt } = require('./helpers');
+  for (const [id, file, name] of [['wizard', 'art-wizard.js', 'WIZARD_ART'], ['hero', 'art-hero.js', 'HERO_ART'], ['panda', 'art-panda.js', 'PANDA_ART']]) {
+    const seen = new Set(); for (const im of Object.values(decodeArt(file, name))) for (let i = 0; i < im.data.length; i += 4) if (im.data[i + 3]) seen.add(im.data[i] + ',' + im.data[i + 1] + ',' + im.data[i + 2]);
+    for (const c of R.RECOLOR[id]) assert.ok(seen.has(c.join(',')), id + ' ' + c);
+    const hues = R.paletteFor(id).map(v => R.hueOf(...R.mainColor(id, v)));
+    for (let i = 0; i < hues.length; i++) for (let j = i + 1; j < hues.length; j++) assert.ok(hueDist(hues[i], hues[j]) >= 20, `${id} swatches ${i} and ${j}: ${hues[i]} ${hues[j]}`);
+  }
 });

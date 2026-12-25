@@ -24,6 +24,7 @@ const CHARACTERS = [
   { id: 'blob',  name: 'Blob', tier: 1, move: 'walk',  rarity: 'common',   cost: 0,   personality: 'sunny', sizeScale: 0.66, blurb: 'A cheerful little slime. Squishy, glossy, alive.', implemented: true },
   { id: 'ghost', name: 'Boo',  tier: 1, move: 'float', rarity: 'uncommon', cost: 600, personality: 'shy',   blurb: 'A bashful ghost, floats, swirls, and phases in and out.', implemented: true },
   { id: 'cat',   name: 'Pib',  tier: 1, move: 'walk',  gait: 'step', rarity: 'rare', cost: 900, personality: 'playful', blurb: 'A cozy orange tabby, strolls about, sits to watch, and curls up for naps. Now and then it spots a butterfly and gives chase.', implemented: true },
+  { id: 'panda', name: 'Maple', tier: 1, move: 'walk', gait: 'step', rarity: 'rare', cost: 1200, personality: 'cosy', blurb: 'A red panda in a leaf-green scarf. Brews tea, reads beside you while you focus, and rolls across the desktop like a stripy ball.', implemented: true },
   // Tier 2: rarer (unique), but can come out of any crank.
   { id: 'hero',  name: 'Captain Cram', tier: 2, move: 'walk', gait: 'step', rarity: 'unique', cost: 1500, personality: 'hyper', blurb: 'A tiny 16-bit caped crusader fuelled by revision. Leaps off the top of the screen, patrols the skies and powers up with +1 INT.', implemented: true },
   // Tier 3: legendary. Sprite-only spell antics (levitate, potions, blink, study, star show) plus the big desktop spells.

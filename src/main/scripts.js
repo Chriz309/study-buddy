@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -458,12 +458,61 @@ function wizStarshow(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Maple (red panda): same step framework as the spells
+// teatime: a warm cup, a few quiet sips, a happy stretch.
+function pandaTea(R = Math.random) {
+  return spell('teatime', 11000, (c) => {
+    const { e } = c; const sip = (d) => ({ d, st: 'tea', f: gnd });
+    return [
+      { d: 1.6, st: 'tea', on: () => ev(e, 'popup', { text: 'Tea time!' }), f: gnd },
+      sip(1.6), { d: 1.4, st: 'tea', on: () => ev(e, 'popup', { text: 'Sluuurp' }), f: gnd }, sip(1.8),
+      { d: 1.2, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'Ahh!' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// tumble: curls into a stripy ball, rolls towards the roomy side and back again, then sits up dizzy. The ball turns exactly as far as it travels.
+function pandaTumble(R = Math.random) {
+  return spell('tumble', 12000, (c) => {
+    const { e, S, D } = c, r = S * 0.42;
+    // the curled frame is an oval (35 x 27 px half extents) in the middle of its 72 px canvas, drawn 1.2x: its lowest point depends on the angle, keep that on the floor
+    const sink = (deg) => { const a = deg * Math.PI / 180; return (36 - Math.hypot(35 * Math.sin(a), 27 * Math.cos(a))) / 72 * 1.2 * S; };
+    const room = c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, dist = Math.min(room, S * (4 + c.R() * 3)), secs = clamp(dist / (S * 2.6), 0.9, 2.6);
+    let from = c.x0, turn = 0; const puff = pace(0.25);
+    const roll = (dir) => ({ d: secs, st: 'ball', on: () => { from = e.pos.x; e.facing = dir; }, f: (e, k, dt) => {
+      const dx = dir * dist * ease(k); e.pos.x = clamp(from + dx, D.x0, D.x1 - S);
+      turn = (dx / r) * 180 / Math.PI; e.pos.y = e.floorAt(e.pos.x) + sink(turn); wfx(e, { rot: turn }); if (k > 0.1 && k < 0.9) puff(dt, () => ev(e, 'dust')); } });
+    const settle = (d) => ({ d, st: 'ball', on: () => { c.r0 = ((turn + 180) % 360 + 360) % 360 - 180; }, f: (e, k) => { const a = c.r0 * (1 - ease(k)); e.pos.y = e.floorAt(e.pos.x) + sink(a); wfx(e, { rot: a }); } });
+    return [
+      { d: 0.5, st: 'happy', on: () => ev(e, 'popup', { text: 'Wheee!' }), f: gnd },
+      roll(c.dir), settle(0.35), roll(-c.dir), settle(0.45),
+      { d: 0.9, st: 'surprised', on: () => { wclear(e); gnd(e); ev(e, 'land', { vy: 260 }); ev(e, 'popup', { text: 'Dizzy...' }); }, f: gnd },
+      { d: 0.9, st: 'happy', on: () => ev(e, 'sparkle', { n: 6 }), f: gnd },
+    ];
+  }, R);
+}
+
+// bookworm: settles down with a book and gets so into it that the hearts and sparkles come out.
+function pandaBook(R = Math.random) {
+  return spell('bookworm', 10000, (c) => {
+    const { e } = c; const p = pace(1.3);
+    return [
+      { d: 1.8, st: 'read', on: () => ev(e, 'say', { kind: 'study' }), f: gnd },
+      { d: 3.6, st: 'read', f: (e, k, dt) => { gnd(e); p(dt, () => ev(e, 'sparkle', { n: 3 })); } },
+      { d: 0.8, st: 'surprised', on: () => ev(e, 'popup', { text: 'Plot twist!' }), f: gnd },
+      { d: 1.4, st: 'read', f: gnd },
+      { d: 0.9, st: 'happy', on: () => ev(e, 'sparkle', { n: 8 }), f: gnd },
+    ];
+  }, R);
+}
+
 const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatrol, powerup: heroPowerUp },
   blob: { wallscale: blobWallScale, spree: blobSpree }, ghost: { wallphase: ghostWallPhase, swoop: ghostSwoop },
-  wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'] };
+  wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow },
+  panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

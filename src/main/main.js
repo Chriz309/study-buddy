@@ -530,6 +530,7 @@ function refreshTrayMenu() {
       { label: 'DEV: cat chase', click: () => devTrigger('chase') }, { label: 'DEV: hero landing', click: () => devTrigger('landing') },
       { label: 'DEV: hero patrol', click: () => devTrigger('patrol') }, { label: 'DEV: hero power up', click: () => devTrigger('powerup') },
       { label: 'DEV: unlock Merlo (wizard)', click: () => devUnlock('wizard') }, ...['levitate', 'potion', 'blink', 'study', 'starshow'].map(n => ({ label: 'DEV: wizard ' + n, click: () => devTrigger(n) })),
+      { label: 'DEV: unlock Maple (red panda)', click: () => devUnlock('panda') }, ...scripts.ANTIC_NAMES.panda.map(n => ({ label: 'DEV: red panda ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: mischief', submenu: [...Object.keys(MGAGS.G).map(id => ({ label: MGAGS.G[id].label, click: () => devPrank(id) })), { type: 'separator' },
         { label: 'chaos: a prank every 30-90 s', type: 'checkbox', checked: mischiefChaos, click: (mi) => { mischiefChaos = mi.checked; if (mischief) mischief.setChaos(mischiefChaos); devLog('mischief chaos', mischiefChaos); } }] }] : []),
     { label: 'Quit Study Buddy', click: () => { app.isQuiting = true; app.quit(); } },
@@ -871,7 +872,7 @@ const studyTimer = study.createStudy({ now: Date.now, emit: (e) => { try { onStu
 const studyStatus = () => studyTimer.status();
 const studyFocusing = () => study.isFocusing(studyStatus());
 const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) } });
-const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase' };   // each character's best antic; others get sparkles + a happy squish
+const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
 // The buddy is hidden behind fullscreen apps (lecture videos, PDFs) and can be hidden by hand: the end of a block must still reach the user.
 // A normal system notification (Windows itself holds it back during presentations / Do Not Disturb). Off with settings.studyNotify = false.
@@ -1008,7 +1009,7 @@ function devUnlock(id) {
 }
 function devTrigger(name) {
   if (!DEV) return false;
-  const want = name === 'chase' ? 'cat' : ['levitate', 'potion', 'blink', 'study', 'starshow'].includes(name) ? 'wizard' : 'hero';
+  const want = Object.keys(scripts.ANTIC_NAMES).find(id => scripts.ANTIC_NAMES[id].includes(name)); if (!want) return false;
   if (store.get().active !== want) devUnlock(want);
   if (userHidden) showBuddy();
   engine.cancelScript('dev'); resetInteraction();
@@ -1028,6 +1029,7 @@ function startDevRun() {
       devLog('DEV step', step.cmd, step.arg || '');
       switch (step.cmd) {
         case 'unlock': devUnlock(step.arg); break;
+        case 'do': devLog('started:', devTrigger(step.arg)); break;   // do:<antic>, any buddy's antic by name
         case 'chase': case 'landing': case 'patrol': case 'powerup': case 'levitate': case 'potion': case 'blink': case 'study': case 'starshow': devLog('started:', devTrigger(step.cmd)); break;
         case 'snap': devSnapshot(step.arg || ''); break;
         case 'pomo': devStudy(step.arg); break;   // "pomo:1@2000" = 1 min focus + 1 min break; see devStudy

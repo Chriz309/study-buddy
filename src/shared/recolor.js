@@ -1,17 +1,19 @@
 // Clothes recolouring for the pixel buddies (Merlo, Captain Cram): the colour picked in Customise turns only the CLOTHES palette,
-// never skin, beard, gold trim or eyes. The desktop pet does this in src/renderer/app.js (texFor); this module holds the same numbers
-// and maths for the Settings window (swatches + preview), and test/recolor.test.js keeps the two in step.
+// never skin, beard, gold trim or eyes. The one place for the palettes and the maths: used by the desktop pet (src/renderer/app.js, texFor) and by the
+// Settings window (swatches + preview).
 // Works as a CommonJS module (tests) and as window.Recolor (script tag).
 (function (root) {
   'use strict';
   const RECOLOR = { wizard: [[62, 46, 140], [38, 28, 96], [104, 86, 186], [84, 58, 164], [52, 36, 112]],
-                    hero: [[47, 107, 216], [31, 69, 160], [110, 168, 255], [214, 40, 57], [142, 21, 38], [255, 90, 106]] };
-  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216] };
+                    hero: [[47, 107, 216], [31, 69, 160], [110, 168, 255], [214, 40, 57], [142, 21, 38], [255, 90, 106]],
+                    panda: [[59, 118, 50], [100, 156, 68], [105, 168, 71], [121, 175, 77]] };   // Maple's scarf (palette pinned in assets/panda-src/sprite.json)
+  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68] };
   const SW_HUE = 205, SWBASE = '#2fa8ff';   // the swatch base colour and its hue
   const PALETTE = [0, 45, 90, 140, 190, 250, 300];
   // Merlo's own robe is purple (hue ~255). The 45 swatch (hue 250) was purple again, so he had two purples and no blue, and the
   // "original" swatch was drawn blue. His second swatch is 360 instead: a full turn of the swatch (blue) that is not the value 0 (original).
-  const PALETTE_BY = { wizard: [0, 360, 90, 140, 190, 250, 300] };
+  // Maple's scarf is green (hue ~98), so the 250 swatch (hue 95) would be the same green again: she gets that blue instead too.
+  const PALETTE_BY = { wizard: [0, 360, 90, 140, 190, 250, 300], panda: [0, 360, 45, 90, 140, 190, 300] };
 
   function hueOf(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0;
     const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4); return h * 60; }

@@ -68,12 +68,21 @@
   const CAT_FRAMES = { side: [299, 252], side2: [299, 252], side3: [299, 252], side4: [299, 252], front: [193, 265], sit: [181, 269], lay: [253, 181],
                        shock: [180, 194], frazzled: [168, 212], pull: [208, 162], juggle: [184, 212], peek: [148, 128] };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD };
+  // ---- Maple: 72x72 frames, items at 2x (still whole pixels). A tie would cover the cup and the book, and a rolled up ball wears nothing. ----
+  const pan = (hx, hy, ex, ey, nx, ny, side) => P([hx, hy, 2, 0], [ex, ey, 3, 0, side ? 0.5 : 1], nx == null ? null : [nx, ny, 2, 0]);
+  const PANDA = { w: 72, h: 72, nudge: { blush: -5 }, poses: {   // nudge: her cheeks sit closer to her eyes than the blush item expects
+    idle: pan(29, 12, 29, 32, 29, 44), surprised: pan(29, 12, 29, 32, 29, 44), tea: pan(29, 12, 29, 32),
+    walk1: pan(47, 13, 53, 30, 47, 42, true), walk2: pan(47, 12, 53, 29, 47, 41, true),
+    happy: pan(32, 9, 32, 26, 32, 37), read: pan(29, 8, 29, 29),
+    sleep: P(null, null, null), ball: P(null, null, null),
+  } };
 
-  // the art switches to *_blink frames (and Merlo to 'blink') for a moment: same head, same anchors
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA };
+
+  // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {
     const a = ANCHORS[char]; if (!a) return null;
-    if (char === 'wizard' && pose === 'blink') return 'idle';
+    if (pose === 'blink') return a.poses.idle ? 'idle' : null;
     const k = String(pose || '').replace(/_blink$/, '');
     return a.poses[k] ? k : null;
   }
@@ -92,9 +101,9 @@
     for (const slot of ORDER) {
       const id = equipped[slot], it = id && art[id], an = A[slot];
       if (!it || !an || it.slot !== slot) continue;
-      const s = an[2], sx = an[4] == null ? 1 : an[4];
+      const s = an[2], dy = (ANCHORS[char].nudge || {})[id] || 0, sx = an[4] == null ? 1 : an[4];
       const ox = it.ax * s * sx, oy = it.ay * s;
-      out.push({ id, slot, x: an[0] - ox, y: an[1] - oy, w: it.w * s * sx, h: it.h * s, ox, oy, rot: an[3] || 0 });
+      out.push({ id, slot, x: an[0] - ox, y: an[1] - oy + dy, w: it.w * s * sx, h: it.h * s, ox, oy, rot: an[3] || 0 });
     }
     return out;
   }

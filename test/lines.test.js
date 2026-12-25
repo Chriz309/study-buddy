@@ -3,16 +3,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LINES, SHARED, MAX_LEN, getPool, createPicker } = require('../src/renderer/lines');
 
-const CHARS = ['blob', 'ghost', 'cat', 'hero', 'wizard'];
+const CHARS = ['blob', 'ghost', 'cat', 'hero', 'wizard', 'panda'];
 const MIN = { idle: 40, study: 25, pet: 12, sleep: 8, fed: 8, greet: 6 };
-const NAMES = { blob: ['blob'], ghost: ['boo'], cat: ['pib'], hero: ['captain cram', 'cram'], wizard: ['merlo'] };
-const WIZ_MIN = { idle: 15, study: 8, pet: 4, sleep: 3, fed: 3, greet: 3 };   // Merlo has a compact, hand-picked set
+const NAMES = { blob: ['blob'], ghost: ['boo'], cat: ['pib'], hero: ['captain cram', 'cram'], wizard: ['merlo'], panda: ['maple'] };
+const COMPACT = new Set(['wizard', 'panda']);
+const WIZ_MIN = { idle: 15, study: 8, pet: 4, sleep: 3, fed: 3, greet: 3 };   // compact, hand-picked sets
 
 // small deterministic RNG (mulberry32)
 const rng = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 test('every character has enough lines of every kind', () => {
-  for (const c of CHARS) for (const [k, n] of Object.entries(c === 'wizard' ? WIZ_MIN : MIN)) {
+  for (const c of CHARS) for (const [k, n] of Object.entries(COMPACT.has(c) ? WIZ_MIN : MIN)) {
     assert.ok(LINES[c][k].length >= n, `${c}.${k} has ${LINES[c][k].length}, needs ${n}`);
   }
 });

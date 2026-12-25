@@ -457,7 +457,15 @@ function moveOffFullscreen() {
 }
 
 // --- settings / shop window ---------------------------------------------
+function shopTip(tries = 0) {
+  try {
+    const s = store.get(); if (!launch.wantsShopTip(s)) return;
+    if (examQuiet()) { if (tries < 20) setTimeout(shopTip, 15000, tries + 1); return; }   // hidden, busy, already talking or studying: a little later
+    petEventOut('say', { kind: 'shopTip', force: true }); store.set({ shopTips: (Number(s.shopTips) || 0) + 1 });
+  } catch (e) { logError('shop tip', e); }
+}
 function openSettings() {
+  if (store.get().shopSeen !== true) store.set({ shopSeen: true });
   if (settingsWin) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
     width: 940, height: 680, minWidth: 760, minHeight: 540, title: 'Study Buddy',
@@ -1181,7 +1189,7 @@ app.on('ready', () => {
   startEngine();
   createPetWindow();
   buildTray();
-  initUpdates();
+  initUpdates(); setTimeout(shopTip, 6000);
   // save immediately when the PC sleeps or shuts down (laptops often die asleep)
   try { for (const ev of ['suspend', 'shutdown', 'lock-screen']) powerMonitor.on(ev, () => { try { store.saveNow(); } catch {} }); } catch {}
   // after sleep / unlock / RDP the OS can drop topmost + the click-through style and reshuffle displays

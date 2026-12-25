@@ -27,6 +27,10 @@ function loginApproved(items, byUser) {
   return items.some(i => i && i.enabled !== false);
 }
 
+// The window never opens by itself, so the buddy says how to open it: after the first starts, until it has been opened once.
+const SHOP_TIPS = 3;
+const wantsShopTip = (s) => !!s && s.shopSeen !== true && (Number(s.shopTips) || 0) < SHOP_TIPS && !(s.settings && s.settings.speech === false);
+
 // Software graphics: a small flag file remembers that this PC could not draw with its graphics card. First line = the app version that found out
 // (another version tries the card once more), or 'always' (written by hand) to stay in software mode for good.
 const softwareGLNote = (version, webgl) => 'v' + version + '\nWebGL was "' + webgl + '" on ' + new Date().toISOString() + '\n';
@@ -38,4 +42,4 @@ function keepSoftwareGL(file, version) {
   } catch { return true; }   // there, but unreadable or locked: stay on the safe side
 }
 
-module.exports = { softwareGLNote, keepSoftwareGL, loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };
+module.exports = { wantsShopTip, SHOP_TIPS, softwareGLNote, keepSoftwareGL, loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };

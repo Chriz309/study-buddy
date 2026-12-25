@@ -48,3 +48,8 @@ test('the update popup never takes the keyboard and waits for a fresh fullscreen
   const f = main.slice(main.indexOf('function showUpdatePopup'), main.indexOf("ipcMain.handle('update:check'"));
   assert.ok(f.includes('showInactive()') && !/\.show\(\)/.test(f)); assert.ok(f.includes('fsCheckedAt'));
 });
+
+test('shop tip: said on the first starts only, never again once the window was opened, not with speech off', () => {
+  const w = launch.wantsShopTip; assert.equal(w({}), true); assert.equal(w({ shopTips: 2, settings: { speech: true } }), true); assert.equal(w({ shopTips: 3 }), false);
+  assert.equal(w({ shopSeen: true }), false); assert.equal(w({ settings: { speech: false } }), false); assert.equal(w(null), false);
+});

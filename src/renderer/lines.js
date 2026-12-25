@@ -633,6 +633,18 @@
     owl: ["Goal met! Straight to the honour roll.", "Hoo did it? You did it!", "Top marks today. I am most proud."],
   };
 
+  // Said a few times after start-up until the Shop & Settings window has been opened once: it never opens by itself.
+  EXTRA.shopTip = {
+    any: ["Double-click me to open the shop!", "Psst. Double-click me for the shop."],
+    blob: ["Hi! Double-click me to open the shop!", "Psst! Double-click me. I hide a shop!"],
+    ghost: ["Double-click me. There's a shop inside.", "Boo. Double-click me to see the shop."],
+    cat: ["Double-click me for the shop. Gently.", "The shop? Double-click my head, human."],
+    hero: ["Double-click me to enter the shop! KAPOW!", "Secret base: double-click me, citizen!"],
+    wizard: ["Double-click me to reveal the shop.", "Two clicks upon me, and a shop appears!"],
+    panda: ["Double-click me, the shop is open!", "Come in! Double-click me for the shop."],
+    owl: ["Lesson one: double-click me for the shop.", "Double-click me. Hoo knew? A shop!"],
+  };
+
   // Study timer lines (pomodoro): start of a focus block, focus done, break over, stopped early. Short, no dashes.
   const STUDY = {
     blob: {

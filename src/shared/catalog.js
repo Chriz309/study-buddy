@@ -68,6 +68,8 @@ const DEFAULTS = {
   active: 'blob',
   owned: ['blob'],             // start with just Blob; everyone else lives in the gumball machine
   levels: {},
+  shopSeen: false,             // the Shop & Settings window has been opened at least once
+  shopTips: 0,                 // how often the buddy has told the user how to open it (three times at most)
   names: {},                   // per-character custom names { blob: 'Gloop' }
   colors: {},                  // per-character hue-rotate degrees { blob: 120 }
   cosmetics: { owned: [], equipped: {} },   // Wardrobe: owned item ids + per-buddy equipped { charId: { head, face, neck } } (src/shared/wardrobe.js)

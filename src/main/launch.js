@@ -5,6 +5,7 @@
 // Why this needs rules: v0.9.1 set a Windows app id, and Electron names the "start on login" registry entry after that id.
 // Everyone who updated kept the entry with the old name too, so Windows started the app twice at login, and the second
 // launch opened the window. The old entry is removed (STALE_LOGIN_NAMES) and a background launch never opens anything.
+const fs = require('fs');
 const HIDDEN_ARG = '--hidden';                                  // passed by our own login entry
 const STARTUP_QUIET_MS = 15000;                                 // a second launch this soon after the first is start-up noise, not a request
 const STALE_LOGIN_NAMES = ['electron.app.Study Buddy'];         // names Electron used before the app id was set
@@ -26,4 +27,15 @@ function loginApproved(items, byUser) {
   return items.some(i => i && i.enabled !== false);
 }
 
-module.exports = { loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };
+// Software graphics: a small flag file remembers that this PC could not draw with its graphics card. First line = the app version that found out
+// (another version tries the card once more), or 'always' (written by hand) to stay in software mode for good.
+const softwareGLNote = (version, webgl) => 'v' + version + '\nWebGL was "' + webgl + '" on ' + new Date().toISOString() + '\n';
+function keepSoftwareGL(file, version) {
+  try {
+    if (!fs.existsSync(file)) return false;
+    const first = fs.readFileSync(file, 'utf8').split('\n')[0].trim(); if (first === 'always' || first === 'v' + version) return true;
+    fs.unlinkSync(file); return false;
+  } catch { return true; }   // there, but unreadable or locked: stay on the safe side
+}
+
+module.exports = { softwareGLNote, keepSoftwareGL, loginApproved, HIDDEN_ARG, STARTUP_QUIET_MS, STALE_LOGIN_NAMES, isBackgroundLaunch, onSecondLaunch, activateOpensWindow };

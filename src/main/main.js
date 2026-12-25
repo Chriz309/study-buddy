@@ -7,6 +7,7 @@ const store = require('./store');
 const engine = require('./engine');
 const { CHARACTERS, CURRENCY, DEV_TOOLS, GUMBALL_COST, RARITIES, PERSONALITIES, characterById, sizeFor, rollPool, lockedIds, tierUnlocked, pickWeighted, COSMETICS } = require('../shared/catalog');
 const wardrobe = require('../shared/wardrobe');
+const { cleanPatch } = require('../shared/settings');
 const fs = require('fs');
 const geo = require('../shared/geometry');
 const watchdog = require('./watchdog');
@@ -86,14 +87,15 @@ app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 // newer Electron doesn't, the pet would be invisible. We detect that once after start-up,
 // remember it in a small flag file and relaunch in software mode (and stay in it on that PC).
 const SOFTWARE_GL_FLAG = path.join(app.getPath('userData'), 'use-software-graphics');
-const useSoftwareGL = (() => { try { return require('fs').existsSync(SOFTWARE_GL_FLAG); } catch { return false; } })();
+// The mode is tried again once after every app update (a repaired driver or a newer Electron may have cured it): the flag holds the version it was set by.
+const useSoftwareGL = launch.keepSoftwareGL(SOFTWARE_GL_FLAG, app.getVersion());
 if (useSoftwareGL) { app.commandLine.appendSwitch('use-gl', 'angle'); app.commandLine.appendSwitch('use-angle', 'swiftshader'); }
 function checkGraphicsOnce() {
   if (useSoftwareGL) return;
   let webgl = '';
   try { webgl = String((app.getGPUFeatureStatus() || {}).webgl || ''); } catch { return; }
   if (!webgl || webgl.startsWith('enabled')) return;
-  try { require('fs').writeFileSync(SOFTWARE_GL_FLAG, `WebGL was "${webgl}" on ${new Date().toISOString()}\n`); } catch { return; }
+  try { require('fs').writeFileSync(SOFTWARE_GL_FLAG, launch.softwareGLNote(app.getVersion(), webgl)); } catch { return; }
   try { store.saveNow(); } catch {}
   app.relaunch(); app.exit(0);
 }
@@ -107,6 +109,9 @@ app.on('second-instance', (_e, argv) => {
   if (what === 'ignore') return;
   bringBuddyBack(); if (what === 'window') openSettings();
 });
+
+// Every window shows its own local page and nothing else: no page may open a window or lead one somewhere else.
+app.on('web-contents-created', (_e, wc) => { wc.setWindowOpenHandler(() => ({ action: 'deny' })); wc.on('will-navigate', (e) => e.preventDefault()); });
 
 // --- single moving pet window -------------------------------------------
 let userHidden = false;   // user hid the buddy via the tray/GUI
@@ -472,7 +477,7 @@ function fullState() {
   const pool = rollPool(s.owned).map(c => c.id);
   return { ...s, lockedIds: lockedIds(s.owned), catalog: CHARACTERS, currency: CURRENCY, rarities: RARITIES, personalities: PERSONALITIES,
     cosmeticCatalog: COSMETICS, rate: sparkRate(), gumballCost: gumballCost(), gumballPool: pool, buddyHidden: userHidden,
-    study: studyView(), devTools: DEV_TOOLS, infiniteSparks: economy.infinite, mischiefOn: mischiefEnabled(), update, platform: process.platform, appVersion: app.getVersion() };
+    study: studyView(), softwareGL: useSoftwareGL, devTools: DEV_TOOLS, infiniteSparks: economy.infinite, mischiefOn: mischiefEnabled(), update, platform: process.platform, appVersion: app.getVersion() };
 }
 function pushState() {
   const payload = fullState();
@@ -648,6 +653,7 @@ function initUpdates() {
 ipcMain.handle('state:get', () => fullState());
 ipcMain.handle('settings:patch', (_e, patch) => applySettingsPatch(patch));
 function applySettingsPatch(patch) {
+  patch = cleanPatch(patch); if (!Object.keys(patch).length) return fullState();   // unknown settings and impossible values stop here
   store.set({ settings: patch }); if (DEV) devLog('settings', Object.keys(patch).map(k => k + '=' + patch[k]).join(' '));
   if ('startOnBoot' in patch) setStartOnBoot(patch.startOnBoot);
   if ('showAll' in patch || 'hideBuddies' in patch) companions.sync();

@@ -12,6 +12,7 @@ const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { DEFAULTS, GUMBALL_COST } = require('../shared/catalog');
+const { cleanSettings } = require('../shared/settings');
 const { normalizeCosmetics } = require('../shared/wardrobe');
 
 const FILE = () => path.join(app.getPath('userData'), 'buddy-save.json');
@@ -87,6 +88,7 @@ function load() {
     state.version = 6;
     save();
   }
+  state.settings = cleanSettings(state.settings);   // after the migrations: they look at values as they were saved
   // an unknown active character (e.g. a save from a newer build) falls back to Blob
   if (!state.owned.includes(state.active)) state.active = 'blob';
   return state;

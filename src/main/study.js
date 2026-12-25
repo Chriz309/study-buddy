@@ -69,8 +69,8 @@ function viewHistory(stats, day, goal, n = 7) {
     const [y, m, d] = k.split('-').map(Number), e = by.get(k) || { min: 0 };
     out.unshift({ day: k, label: i === 0 ? 'Today' : WEEKDAYS[new Date(y, m - 1, d, 12).getDay()], min: Math.floor(e.min), hit: goal > 0 && e.min >= goal });
   }
-  const t = by.get(day) || { min: 0 };
-  return { days: out, goal, today: Math.floor(t.min), reached: goal > 0 && t.min >= goal, paid: t.goal === true };
+  const t = by.get(day) || { min: 0 }, best = Math.floor(Math.max(0, ...[...by.values()].map(d => d.min)));   // best day of the kept history (60 days)
+  return { best, days: out, goal, today: Math.floor(t.min), reached: goal > 0 && t.min >= goal, paid: t.goal === true };
 }
 
 // the gate used by antics, desktop mischief, chatter and the calm pose: only a RUNNING focus block is quiet

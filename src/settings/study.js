@@ -88,7 +88,8 @@
   function paintStats() {
     const st = view && view.stats; if (!st) return;
     const row = (k, v, cls) => '<div class="st-row"><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>';
-    $('#stStats').innerHTML = '<h3>Study stats</h3>' + row('Sessions today', st.today) + row('Total sessions', st.total) + row('Daily streak', st.streak + (st.streak === 1 ? ' day' : ' days')) +
+    const h = view.history, focus = h ? row('Focus today', SV.dur(h.today)) + row('Last 7 days', SV.dur(h.days.reduce((a, d) => a + d.min, 0))) + row('Best day', SV.dur(h.best || 0)) : '';
+    $('#stStats').innerHTML = '<h3>Study stats</h3>' + focus + row('Sessions today', st.today) + row('Total sessions', st.total) + row('Daily streak', st.streak + (st.streak === 1 ? ' day' : ' days')) +
       row('Sparks from studying', (st.sparks || 0).toLocaleString() + ' ⚡', 'gold') + '<p class="hint">Finished focus time pays ' + (st.perMin || 240).toLocaleString() + ' Sparks per minute, 4 times what your buddies earn on their own (feeding not counted).</p>';
   }
   // ---- last 7 days and the daily goal ----

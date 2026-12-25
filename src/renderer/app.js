@@ -227,6 +227,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       case 'pulse': jelly.stretch(.22); setTimeout(()=>jelly.squash(.18),120); break;
       case 'dust': dust(10,1); break;
       case 'sparkle': sparkles(e.n||8); break;
+      case 'chime': if(window.Chime) window.Chime.play(e.kind); break;
       case 'burst': stars(e.n||14); break;
       case 'popup': popup(e.text||'+1 INT!'); break;
       case 'xray': xray(e.ms||500); break;

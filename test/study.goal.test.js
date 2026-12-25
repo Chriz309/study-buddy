@@ -88,3 +88,20 @@ test('the bonus grows with the goal, so a tiny goal is no shortcut; study pay do
   assert.ok(/rate: unfedRate/.test(main) && /unfedRate = \(\) => economy_\.sparkRate\(store\.get\(\)\.owned, null\)/.test(main));
   assert.ok(/if \(name && !store\.get\(\)\.settings\.reduceMotion/.test(main), 'no big antic after a block with Reduce motion on');
 });
+
+test('history knows the best day, and durations read well', () => {
+  const days = [{ day: '2026-04-20', min: 130.5 }, { day: '2026-06-09', min: 40 }, { day: '2026-06-10', min: 25 }]; const h = S.viewHistory({ days }, '2026-06-10', 100);
+  assert.equal(h.best, 130); assert.equal(h.today, 25); assert.equal(S.viewHistory({}, '2026-06-10', 100).best, 0);
+  assert.deepEqual([0, 1, 59.9, 60, 130, 600].map(SV.dur), ['0 min', '1 min', '59 min', '1 h', '2 h 10 min', '10 h']);
+});
+
+test('chime: three sounds, quiet, never two on top of each other, no sound device is no problem', () => {
+  const C = require('../src/renderer/chime'), log = [], param = () => ({ setValueAtTime() {}, exponentialRampToValueAtTime: (v) => log.push(v) });
+  const ctx = { currentTime: 0, destination: {}, createOscillator: () => ({ frequency: {}, connect() {}, start() {}, stop() {} }), createGain: () => ({ gain: param(), connect() {} }) };
+  assert.deepEqual(Object.keys(C.NOTES), ['focus', 'break', 'goal']); C._reset();
+  assert.equal(C.play('focus', () => ctx, 1000), true); assert.ok(log.length && Math.max(...log) <= 0.12); assert.equal(C.play('break', () => ctx, 1800), false, 'too soon'); assert.equal(C.play('goal', () => ctx, 9000), true);
+  for (const k of ['nope', 'constructor', undefined]) assert.equal(C.play(k, () => ctx, 99000), false);
+  C._reset(); assert.equal(C.play('focus', () => { throw new Error('no device'); }, 1000), false);
+  const main = require('fs').readFileSync(require('path').join(__dirname, '../src/main/main.js'), 'utf8'), html = require('fs').readFileSync(require('path').join(__dirname, '../src/renderer/index.html'), 'utf8');
+  assert.ok(/if \(store\.get\(\)\.settings\.sound\) petEventOut\('chime'/.test(main)); assert.ok(html.indexOf('chime.js') > 0 && html.indexOf('chime.js') < html.indexOf('src="app.js"')); assert.equal(require('../src/shared/catalog').DEFAULTS.settings.sound, false, 'off until you want it');
+});

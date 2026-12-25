@@ -666,6 +666,7 @@ ipcMain.handle('state:get', () => fullState());
 ipcMain.handle('settings:patch', (_e, patch) => applySettingsPatch(patch));
 function applySettingsPatch(patch) {
   patch = cleanPatch(patch); if (!Object.keys(patch).length) return fullState();   // unknown settings and impossible values stop here
+  if (patch.sound === true && !store.get().settings.sound) petEventOut('chime', { kind: 'focus' });   // switched on: let it be heard once
   store.set({ settings: patch }); if (DEV) devLog('settings', Object.keys(patch).map(k => k + '=' + patch[k]).join(' '));
   if ('startOnBoot' in patch) setStartOnBoot(patch.startOnBoot);
   if ('showAll' in patch || 'hideBuddies' in patch) companions.sync();
@@ -909,10 +910,11 @@ studyDo.goal = (c) => { store.set({ settings: { studyGoal: c.goal } }); pushStat
 // A normal system notification (Windows itself holds it back during presentations / Do Not Disturb). Off with settings.studyNotify = false.
 let studyNote = null;
 function studyNotify(title, body, onClick) {
-  try { if (store.get().settings.studyNotify === false || !Notification.isSupported()) return; const n = new Notification({ title, body, icon: path.join(ASSETS, 'icon.png') });
+  try { if (store.get().settings.studyNotify === false || !Notification.isSupported()) return; const n = new Notification({ title, body, icon: path.join(ASSETS, 'icon.png'), silent: !!store.get().settings.sound });   // our own chime rings instead of the system sound
     if (onClick) { studyNote = n; n.on('click', () => { try { onClick(); } catch (e) { logError('notify click', e); } }); }   // kept: a collected notification loses its click
     n.show(); } catch (e) { logError('notify', e); }
 }
+const studyChime = (kind) => { if (store.get().settings.sound) petEventOut('chime', { kind }); };
 function sendStudy() { const st = studyStatus(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('study', st); }
 function studyCelebrate(bonus, goalBonus) {
   petEventOut('popup', { text: '+' + bonus + ' ⚡' }); studySay(goalBonus ? 'studyGoal' : 'studyDone');
@@ -927,11 +929,12 @@ function onStudyEvent(e) {
     const r = study.recordFocus(s.study, { day: study.dayKey(Date.now()), minutes: e.minutes, bonus: e.bonus, goal: studyGoal() });
     store.set({ sparks: +(s.sparks + e.bonus + r.goalBonus).toFixed(3), study: r.stats });
     setImmediate(() => { try { studyCelebrate(e.bonus, r.goalBonus); } catch (err) { logError('study celebrate', err); } });   // after the break has begun, so the buddy is free to play
+    studyChime(r.reached ? 'goal' : 'focus');
     if (r.reached) studyNotify('Daily goal reached', '+' + e.bonus + ' Sparks, and ' + r.goalBonus + ' more for your goal. Time for a break.');
     else studyNotify('Focus block done', '+' + e.bonus + ' Sparks. Time for a break.');
     return;
   }
-  if (e.type === 'breakComplete') { studySay('studyBreak'); if (e.waiting) studyNotify('Break is over', 'Click here to start the next focus block.', () => { if (studyStatus().waiting) studyCommand('resume'); });
+  if (e.type === 'breakComplete') { studySay('studyBreak'); studyChime('break'); if (e.waiting) studyNotify('Break is over', 'Click here to start the next focus block.', () => { if (studyStatus().waiting) studyCommand('resume'); });
     else studyNotify('Break is over', 'The next focus block has started.'); return; }
   if (e.type === 'slept') { devLog('study: timer held for ' + Math.round(e.ms / 1000) + ' s of sleep'); return; }
   if (e.type === 'stopped') { studySay('studyStop'); return; }

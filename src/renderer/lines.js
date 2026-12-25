@@ -615,6 +615,38 @@
       studyBreak: ["Ready for another round?", "Tea's finished. One more chapter?", "Cosy again? Let's keep going."],
       studyStop: ["That's okay. We did a bit, and it counts.", "Bookmark in. We'll come back."] },
   };
+
+  // The nearest exam, now and then. {exam} is its name (main shortens long ones), {when} is "in 5 days". Friendly, never pushy.
+  EXTRA.examSoon = {
+    any: ["{exam} is {when}. You've got this.", "{exam} {when}. A little each day."],
+    blob: ["{exam} is {when}! We've got this!", "{exam} {when}? Tiny steps, big squish!"],
+    ghost: ["{exam} is {when}. Nothing to fear.", "{exam} {when}. I'll float beside you."],
+    cat: ["{exam} is {when}. One paw at a time.", "{exam} {when}. Study, nap, repeat."],
+    hero: ["{exam} {when}! Train on, hero!", "Next mission: {exam}, {when}. Easy!"],
+    wizard: ["{exam} is {when}. Brew steadily.", "{exam} {when}. The stars look kind."],
+    panda: ["{exam} {when}. Small steps, warm tea.", "{exam} {when}. One cosy page a day."],
+  };
+  EXTRA.examTomorrow = {
+    any: ["{exam} is tomorrow. You're ready.", "Sleep well. {exam} is tomorrow."],
+    blob: ["{exam} tomorrow! I believe in you!", "Sleep tight! {exam} is tomorrow."],
+    ghost: ["{exam} tomorrow. Rest. I'll keep watch.", "Good luck with {exam} tomorrow. Softly."],
+    cat: ["{exam} tomorrow. Curl up early tonight.", "You know this, human. {exam} tomorrow."],
+    hero: ["{exam} tomorrow! Even capes need sleep!", "You trained well! {exam} tomorrow!"],
+    wizard: ["{exam} tomorrow. The spell is ready.", "Rest now, scholar. {exam} tomorrow."],
+    panda: ["{exam} tomorrow. Warm tea, early bed.", "{exam} is tomorrow. You did the work."],
+  };
+  EXTRA.examToday = {
+    any: ["{exam} is today. Good luck!", "Today is {exam}. You can do this."],
+    blob: ["{exam} today! Lucky squish for you!", "It's {exam} day! I'm so proud of you!"],
+    ghost: ["{exam} is today. Good luck, from Boo.", "{exam} today. I'm with you in spirit."],
+    cat: ["{exam} today. Land on your feet, human.", "Good luck with {exam}. Slow blink."],
+    hero: ["{exam} today! Go get it, champ!", "Mission day: {exam}! You're ready!"],
+    wizard: ["{exam} today. Cast what you know!", "May the runes favour you in {exam}."],
+    panda: ["{exam} today. My scarf's on for luck!", "Deep breath. {exam} is today. You can!"],
+  };
+  // Put the values into a line as plain text. A placeholder without a value disappears.
+  const fill = (line, vars) => String(line).replace(/\{(\w+)\}/g, (_m, k) => (vars && Object.hasOwn(vars, k) && vars[k] != null ? String(vars[k]) : ''));
+
   const STUDY_KINDS = ['studyStart', 'studyDone', 'studyBreak', 'studyStop'];
 
   const NIGHT_FROM = 23, NIGHT_TO = 5;
@@ -671,5 +703,6 @@
   }
 
   const api = { LINES, SHARED, STUDY, STUDY_KINDS, EXTRA, KINDS, MAX_LEN, getPool, createPicker, isNight };
+  api.fill = fill;
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SBLines = api;
 })(typeof window !== 'undefined' ? window : this);

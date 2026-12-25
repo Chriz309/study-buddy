@@ -335,6 +335,23 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .st-help ul{padding-left:18px;display:flex;flex-direction:column;gap:4px;color:var(--dim)}
 .st-help li::marker{color:var(--mute)}
 
+/* exams */
+.st-exams{padding:20px}
+.st-exams h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.st-exams ul{list-style:none;margin:8px 0 16px}
+.st-exams li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.st-exams li .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.st-exams li b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.st-exams li .sub{font-size:12px;color:var(--dim)}
+.st-exams li .chip{margin-right:8px;font-variant-numeric:tabular-nums}
+.st-exams li.on b{color:var(--cool)}
+.st-exams li.past .txt,.st-exams li.past .chip{opacity:.5}
+.st-exams li.none{font-size:13px;color:var(--dim)}
+.st-lab.grow{flex:1 1 200px}
+.st-lab .field[type=date]{width:150px;color-scheme:dark}
+.field[aria-invalid=true]{border-color:var(--bad)}
+#stExMsg{min-height:19px;margin-top:8px}
+
 /* ---- about ---- */
 .about{max-width:480px;margin:8px auto 0;padding:32px 28px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .aboutLogo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin-bottom:4px;

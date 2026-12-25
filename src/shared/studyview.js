@@ -67,6 +67,7 @@
       'Celebrates when a focus block ends and gives you 60 Sparks for every focus minute you finish.',
       'Cheers when you reach your daily goal, and pays a bonus of 1000 Sparks the first time each day.',
       'If you stop a block early there is no bonus, so only stop when you really need to.',
+      'Wishes you luck now and then once an exam in your list is 14 days away or less, but never during a focus block.',
     ],
     tipsTitle: 'Tips for a good block',
     tips: [
@@ -78,5 +79,24 @@
   };
   const allText = () => [EXPLAINER.title, EXPLAINER.intro, ...EXPLAINER.rhythm, EXPLAINER.buddyTitle, ...EXPLAINER.buddy, EXPLAINER.tipsTitle, ...EXPLAINER.tips, EXPLAINER.tray];
   Object.assign(api, { PRESET_KEYS, ACTIONS, clock, phaseLabel, dots, controls, clampNumber, parseCommand, EXPLAINER, allText });
+
+  // ---- exams: { id, name, date: 'YYYY-MM-DD' }; the list itself is kept by src/main/exams.js ----
+  const EXAM = { max: 8, name: 40 };
+  // a name as typed -> one clean line of at most 40 characters ('' = no usable name). Control characters and text-direction marks go; the rest is shown as plain text only.
+  function examName(v) {
+    if (typeof v !== 'string') return '';
+    const s = v.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+    return Array.from(s).slice(0, EXAM.name).join('').trim();
+  }
+  // a real calendar day between 2000 and 2100 -> itself, anything else -> ''
+  function examDate(v) {
+    const m = typeof v === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m || m[1] < 2000 || m[1] > 2100) return '';
+    const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3])); return d.toISOString().slice(0, 10) === v ? v : '';
+  }
+  const examId = (v) => (typeof v === 'string' && /^e\d{1,9}$/.test(v) ? v : '');
+  MORE.examAdd = (_id, o) => { const name = isObj(o) && examName(o.name), date = isObj(o) && examDate(o.date); return name && date ? { action: 'examAdd', name, date } : null; };
+  MORE.examEdit = (id, o) => { const c = MORE.examAdd(id, o); return c && examId(id) ? { ...c, action: 'examEdit', id } : null; };
+  MORE.examRemove = (id) => (examId(id) ? { action: 'examRemove', id } : null);
+  Object.assign(api, { EXAM, examName, examDate, examId });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.StudyView = api;
 })(typeof window !== 'undefined' ? window : this);

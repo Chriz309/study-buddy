@@ -135,10 +135,10 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
 
   // per-character speech lines and the shuffle-bag picker live in lines.js (window.SBLines)
   const linePicker=SBLines.createPicker(Math.random);
-  function speak(kind, force){ if(settings&&settings.speech===false&&!force) return;
+  function speak(kind, force, vars){ if(settings&&settings.speech===false&&!force) return;
     let chatter=(settings&&typeof settings.chatter==='number')?settings.chatter:0.6;
     if(!force&&(kind==='idle'||kind==='study')&&Math.random()>chatter) return;
-    speechEl.textContent=linePicker.pick(curChar, kind, new Date().getHours());
+    speechEl.textContent=SBLines.fill(linePicker.pick(curChar, kind, new Date().getHours()), vars);   // textContent: an exam name is the user's own text
     speechEl.classList.add('show'); face.talk(Math.min(1.6,0.5+speechEl.textContent.length*0.045));
     const showMs=2400+Math.random()*1200;
     clearTimeout(speechTimer); speechTimer=setTimeout(()=>speechEl.classList.remove('show'),showMs);
@@ -198,7 +198,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       case 'dizzy': transient('dizzy',1700); break;
       case 'phase': phaseFx(); break;
       case 'look': face.glance(e.dir); break;
-      case 'say': speak(e.kind||'idle', !!e.force); break;
+      case 'say': speak(e.kind||'idle', !!e.force, e.vars); break;
       case 'resetInput': resetInput(); break;
       case 'wiggle': jelly.squash(.3); setTimeout(()=>jelly.stretch(.3),170); setTimeout(()=>jelly.squash(.3),340); setTimeout(()=>jelly.stretch(.25),510); break;
       case 'happy': jelly.squash(.4); hearts(); break;

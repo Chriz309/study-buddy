@@ -20,6 +20,7 @@ const toy = require('./toy');
 const devrun = require('./devrun');
 const study = require('./study');                 // pomodoro state machine (pure): see "study timer" below
 const studyView_ = require('../shared/studyview');   // Study tab helpers (pure): command validation, labels, explainer copy
+const exams = require('./exams');                 // exam countdown (pure): list rules, labels, when the buddy may mention one
 const mlogic = require('./mischief/logic');       // desktop mischief (Windows overlay illusions): see src/main/mischief/
 const { createManager } = require('./mischief/manager');
 const { createHost } = require('./mischief/host');
@@ -967,6 +968,42 @@ function devStudy(arg) {
   else if (m || n) { const ms = m ? +m[1] * 1000 : +a * 60000; startStudy('25/5', { focusMs: ms, breakMs: ms }); }
 }
 
+// --- exams: the list of the Study tab, and a friendly word about the nearest one now and then ------------------
+const examDay = () => study.dayKey(Date.now()), savedExams = () => (store.get().study || {}).exams;
+studyParts.exams = () => exams.view(savedExams(), examDay());
+studyDo.examAdd = studyDo.examEdit = studyDo.examRemove = (c) => {
+  const r = exams.change(savedExams(), c, examDay()); if (!r.ok) return r.reason;
+  store.set({ study: { exams: r.exams } }); pushState(); return true;
+};
+const EXAM_CHECK_MS = 10 * 60000, EXAM_CHANCE = 0.3;   // looked at every 10 minutes; when a line is due it comes at a random one of those looks
+let examSaidUp = null, examSeenDay = '';
+// null = the buddy may talk about an exam now, otherwise why not
+function examQuiet() {
+  const s = store.get().settings;
+  if (studyStatus().phase === 'focus') return 'study-focus';   // a paused block counts as well
+  if (s.speech === false || s.chatter === 0 || s.paused) return 'quiet';
+  if (userHidden || fsDisplays.size || !petWin || petWin.isDestroyed() || !petWin._shown) return 'hidden';
+  if (engine.script || engine.dragging || engine.state === 'sleep' || engine.isSpeaking(Date.now()) || (mischief && mischief.isRunning())) return 'busy';
+  return null;
+}
+function examTalk(chance) {
+  const next = exams.nearest(savedExams(), examDay()); if (!next) return 'none';
+  const why = examQuiet(); if (why) return why;
+  const wall = Date.now(), up = process.uptime() * 1000, due = exams.talkDue({ wall, up, saidAt: (store.get().study || {}).examSaidAt, saidUp: examSaidUp });
+  if (due === 'reset') store.set({ study: { examSaidAt: wall } });   // the clock was set back: wait three hours from here
+  if (due !== 'yes') return due;
+  if (Math.random() >= chance) return 'later';
+  petEventOut('say', exams.talk(next)); examSaidUp = up; store.set({ study: { examSaidAt: wall } }); return 'said';
+}
+function examTick() {
+  try {
+    const day = examDay(); if (examSeenDay && examSeenDay !== day) pushState(); examSeenDay = day;   // past midnight: "tomorrow" is now "today" in an open window
+    examTalk(EXAM_CHANCE);
+  } catch (e) { logError('exam tick', e); }
+  setTimeout(examTick, EXAM_CHECK_MS);
+}
+setTimeout(examTick, EXAM_CHECK_MS);
+
 // --- desktop mischief ----------------------------------------------------------------------------
 // ON by default for everyone since 0.7.1 (store migration v6; an explicit false stays off). Overlay illusions only: see src/main/mischief/manager.js.
 const mischiefActivity = mlogic.createActivity();
@@ -1059,6 +1096,7 @@ function startDevRun() {
         case 'do': devLog('started:', devTrigger(step.arg)); break;   // do:<antic>, any buddy's antic by name
         case 'chase': case 'landing': case 'patrol': case 'powerup': case 'levitate': case 'potion': case 'blink': case 'study': case 'starshow': devLog('started:', devTrigger(step.cmd)); break;
         case 'snap': devSnapshot(step.arg || ''); break;
+        case 'exam': devLog('exam talk:', examTalk(1)); break;   // the real path and every gate, only without the dice
         case 'pomo': devStudy(step.arg); break;   // "pomo:1@2000" = 1 min focus + 1 min break; see devStudy
         case 'flick': { // simulate a hard throw: grab, then release with a given velocity ("vx,vy")
           const [vx, vy] = (step.arg || '2500,-2500').split(',').map(Number);

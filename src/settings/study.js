@@ -50,6 +50,18 @@
       </div>
     </div>
     <!-- exams -->
+    <div class="card st-exams">
+      <h3 id="stExT">Exams</h3>
+      <p class="hint">From two weeks before, your buddy cheers you on now and then.</p>
+      <ul id="stExList" aria-labelledby="stExT"></ul>
+      <form class="st-form" id="stExForm" aria-label="Add an exam" novalidate>
+        <label class="st-lab grow">Exam name<input class="field sm" id="stExName" type="text" maxlength="${SV.EXAM.name}" autocomplete="off" spellcheck="false" placeholder="For example: Maths paper 1"></label>
+        <label class="st-lab">Date<input class="field sm" id="stExDate" type="date" max="2100-12-31"></label>
+        <button class="btn" type="submit" id="stExSave">Add exam</button>
+        <button class="btn" type="button" id="stExCancel" hidden>Cancel</button>
+      </form>
+      <p class="hint" id="stExMsg" role="status"></p>
+    </div>
     <details class="card st-help">
       <summary><span>${esc(E.title)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="body"><p>${esc(E.intro)}</p><ul>${li(E.rhythm)}</ul>
@@ -126,4 +138,52 @@
   window.buddy.onStudy((s) => { view = { ...(view || {}), ...s }; if (root.parentElement.classList.contains('active')) paintTimer(); });
   window.buddy.onState((s) => { view = s.study; paint(); });
   window.buddy.getState().then((s) => { view = s.study; paint(); });
+  // ---- exams: the list is redrawn only when it changed; one form adds and edits. Names are the user's text: textContent only, never HTML. ----
+  {
+    const list = $('#stExList'), form = $('#stExForm'), name = $('#stExName'), date = $('#stExDate'), save = $('#stExSave'), cancel = $('#stExCancel'), msg = $('#stExMsg');
+    let editing = '', drawn = '', said = '';
+    const MSG = { name: 'Give the exam a name first.', date: 'Pick a date for the exam.', past: 'That day is already over. Pick today or later.', full: 'The list is full. Remove an exam first.', gone: 'That exam is no longer in the list.' };
+    const FULL = 'That is ' + SV.EXAM.max + ' exams, the most the list can hold.';
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const items = () => (view && view.exams && view.exams.list) || [];
+    const full = () => !!(view && view.exams && view.exams.full);
+    const tell = (t) => { said = t || ''; msg.textContent = said || (full() && !editing ? FULL : ''); };
+    function mode(x) {   // x = the exam to edit, nothing = back to adding
+      editing = x ? x.id : ''; name.value = x ? x.name : ''; date.value = x ? x.date : ''; mark();
+      save.textContent = x ? 'Save' : 'Add exam'; form.setAttribute('aria-label', x ? 'Edit exam' : 'Add an exam'); cancel.hidden = !x; tell(''); drawn = ''; draw();
+    }
+    const mark = (bad) => { for (const f of [name, date]) { if (f === bad) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid'); } if (bad) bad.focus(); };
+    function row(x) {
+      const li = el('li', x.past ? 'past' : x.id === editing ? 'on' : ''), txt = el('div', 'txt'), b = (t, act) => { const n = el('button', 'btn sm', t); n.type = 'button'; n.dataset.x = act; n.dataset.id = x.id; n.setAttribute('aria-label', t + ' ' + x.name); return n; };
+      txt.append(el('b', '', x.name), el('span', 'sub', x.day));
+      li.append(txt, el('span', 'chip' + (x.past ? '' : x.days <= 1 ? ' gold' : x.days <= 14 ? ' cool' : ''), x.label), b('Edit', 'edit'), b('Remove', 'remove')); return li;
+    }
+    function draw() {
+      const key = JSON.stringify([items(), editing]); if (key !== drawn) {
+        drawn = key; const f = document.activeElement, was = list.contains(f) ? [f.dataset.x, f.dataset.id] : null;
+        list.replaceChildren(...(items().length ? items().map(row) : [el('li', 'none', 'No exams yet. Add one and the countdown starts.')]));
+        if (was) { const n = list.querySelector('[data-x="' + was[0] + '"][data-id="' + was[1] + '"]'); if (n) n.focus(); }
+      }
+      const off = full() && !editing; name.disabled = date.disabled = save.disabled = off;
+      if (view && view.exams) date.min = view.exams.today; if (!said) tell('');
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); const x = { name: SV.examName(name.value), date: SV.examDate(date.value) };
+      if (!x.name) { mark(name); return tell(MSG.name); } if (!x.date) { mark(date); return tell(MSG.date); }
+      const was = editing, r = await send(was ? 'examEdit' : 'examAdd', was || undefined, x);
+      if (r && r.ok) { mode(null); (full() ? list.querySelector('[data-x]') : name).focus(); return tell(was ? 'Saved.' : full() ? 'Added. ' + FULL : 'Added.'); }
+      const why = r && r.reason; if (why === 'gone') mode(null); if (why === 'past') mark(date); tell(MSG[why] || 'That did not work. Please try again.');
+    });
+    form.addEventListener('input', () => { mark(); tell(''); });
+    cancel.addEventListener('click', () => { mode(null); name.focus(); });
+    form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) { mode(null); name.focus(); } });
+    list.addEventListener('click', async (e) => {
+      const b = e.target.closest && e.target.closest('[data-x]'); if (!b) return; const id = b.dataset.id, i = items().findIndex(x => x.id === id);
+      if (b.dataset.x === 'edit') { if (i >= 0) { mode(items()[i]); name.focus(); } return; }
+      if (editing === id) mode(null);
+      await send('examRemove', id); tell('Removed.');
+      const next = list.querySelectorAll('[data-x=remove]'); if (next.length) next[Math.min(i, next.length - 1)].focus(); else name.focus();   // keep the keyboard in the list
+    });
+    painters.push(draw);
+  }
 })();

@@ -66,6 +66,7 @@ Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1
 | 26 | **Study stats show focus time**: today, the last 7 days and your best day. Same picture. | `a1367df` |
 | 28 | **To-do list** on the Study tab, up to 12 tasks. The first open task is shown under the timer while you focus; finished ones stay until the end of the day. [Picture](docs/review/todo-list.png) | `64325dc` |
 | 32 | **Badges.** Twelve milestones on the Study tab (first block, streaks, a two-hour day, daily goals, collecting buddies). Each pays once, 1,000 to 50,000 Sparks; what people already did counts at the first start. The day counts in section 3 leave these rewards out. [Picture](docs/review/badges.png) | `2b14f94` |
+| 38 | **Every buddy reads while you focus.** Blob, Boo, Pib and Captain Cram only sat there; now they hold a book, their eyes follow the lines and a page turns now and then. [Picture](docs/review/reading.png) | `225b5fb` |
 
 Before and after: [Study](docs/review/before-after-study.png). The code these four build on is `3d46522`.
 
@@ -94,6 +95,7 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 | 20 | Safety: damaged settings are repaired, the app's pages cannot open other windows, and slow software graphics are tried again after an update. (In test builds beta.1 to beta.3 this also stopped the buddy from coming back after a graphics hiccup; fixed in beta.4.) | `d70e929`, `75adb6c` |
 | 29 | On PCs without working graphics drivers, the cards in the window turned grey bit by bit until the text was hard to read. This was already so in 0.9.1. [Before and after](docs/review/software-mode.png) | `74641fb` |
 | 33 | Pop-ups were cut off when longer than the buddy's window ("Daily goal! +5,000"), and covered each other and the spoken line when a block ended. This was already so in 0.9.1. [Now](docs/review/celebration.png) | `4b1f8c4` |
+| 39 | At the start of a focus block the spoken line covered the timer above the buddy. | `33a7710` |
 
 README and START-HERE were out of date (they promised a portable version that does not exist) and are corrected.
 Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version number: `10685df`.

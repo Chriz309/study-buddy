@@ -60,6 +60,12 @@
         </form>
       </div>
     </div>
+    <!-- badges -->
+    <div class="card st-badges">
+      <h3 id="stBdT">Badges</h3>
+      <p class="hint" id="stBdSum"></p>
+      <ul id="stBdList" aria-labelledby="stBdT"></ul>
+    </div>
     <!-- exams -->
     <div class="card st-exams">
       <h3 id="stExT">Exams</h3>
@@ -151,6 +157,25 @@
   window.buddy.onStudy((s) => { view = { ...(view || {}), ...s }; if (root.parentElement.classList.contains('active')) paintTimer(); });
   window.buddy.onState((s) => { view = s.study; paint(); });
   window.buddy.getState().then((s) => { view = s.study; paint(); });
+  // ---- badges: redrawn only when something changed ----
+  {
+    const ic = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const ICON = {
+      blocks: ic('<path d="M12 6.500C9.500 4.800 6.500 4.500 3.500 5v13c3-.5 6-.2 8.500 1.500 2.500-1.700 5.500-2 8.500-1.500V5c-3-.5-6-.2-8.500 1.500zM12 6.500v13"/>'),
+      streak: ic('<path d="M12 3c.5 3.500 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2 .8-3.500 2-4.500.2 1.500 1 2.300 2 2.500C10 9 10.500 6 12 3z"/>'),
+      day: ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'),
+      goals: ic('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8"/>'),
+      buddies: ic('<path d="M12 20s-7.500-4.500-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/>'),
+    };
+    let drawn = '';
+    painters.push(() => {
+      const b = view && view.badges, key = JSON.stringify(b || 0); if (!b || key === drawn) return; drawn = key;
+      $('#stBdSum').textContent = b.done === b.of ? 'You have all ' + b.of + '. Amazing!' : b.done + ' of ' + b.of + ' earned. Each one pays its Sparks once.';
+      $('#stBdList').innerHTML = b.list.map(x => { const u = x.unit ? ' ' + x.unit : '', pay = x.pay.toLocaleString() + ' ⚡';
+        return '<li class="' + (x.done ? 'got' : '') + '"><span class="bd-ic">' + (ICON[x.kind] || '') + '</span><div class="bd-t"><b>' + esc(x.name) + '</b><span>' + esc(x.text) + '</span>' +
+          (x.done ? '<small>' + TICK + 'Earned, +' + pay + '</small>' : '<div class="st-bar" aria-hidden="true"><i style="width:' + Math.round(x.now / x.need * 100) + '%"></i></div><small>' + x.now + ' of ' + x.need + u + ', pays ' + pay + '</small>') + '</div></li>'; }).join('');
+    });
+  }
   // ---- to-do list: same rules as the exams below. The top open task is the one shown under the timer. ----
   {
     const list = $('#stTdList'), form = $('#stTdForm'), name = $('#stTdName'), msg = $('#stTdMsg'); let drawn = '';

@@ -47,7 +47,7 @@ Your Sparks and buddies are kept.
   across multiple monitors.
 - **Reacts to you**: pat it with a click, drag it, throw it (sometimes it opens a parachute).
 - **Study timer**: 25/5, 50/10 or your own length, a daily goal, your last 7 days, a
-  countdown to your exams, and a to-do list. Your buddy reads along quietly while you focus.
+  countdown to your exams, a to-do list, and badges to earn. Your buddy reads along quietly while you focus.
 - **Sparks**: your buddies earn them on their own, and a finished focus minute pays
   4 times as much. Feeding a buddy raises what it earns on its own.
 - **12 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
@@ -92,6 +92,7 @@ src/
     scripts.js   the special antics of each buddy
     launch.js    what may happen at startup (never opens the window)
     study.js, exams.js, tasks.js   study timer, daily goal, exam countdown, to-do list
+    badges.js            one-time milestones and their rewards
     store.js     the save file
   renderer/    the buddy overlay (WebGL soft body, voice lines, costumes, art-<buddy>.js)
   settings/    the Shop & Settings window, hatching and the update popup

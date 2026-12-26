@@ -21,6 +21,7 @@ const toy = require('./toy');
 const devrun = require('./devrun');
 const study = require('./study');                 // pomodoro state machine (pure): see "study timer" below
 const studyView_ = require('../shared/studyview');   // Study tab helpers (pure): command validation, labels, explainer copy
+const badges = require('./badges');               // one-time milestones (pure): rules, rewards
 const tasks = require('./tasks');                 // to-do list (pure): list rules
 const exams = require('./exams');                 // exam countdown (pure): list rules, labels, when the buddy may mention one
 const mlogic = require('./mischief/logic');       // desktop mischief (Windows overlay illusions): see src/main/mischief/
@@ -690,6 +691,7 @@ ipcMain.handle('buddy:roll', () => {
   store.set({ sparks: economy.after(s.sparks, cost), owned: [...s.owned, got.id], active: got.id });
   syncActiveChar(); pushState();
   showHatch(got.id, got.name, got.rarity);   // egg-hatch reveal on the desktop
+  awardBadges(7000);   // shown once the egg is gone
   const left = rollPool(store.get().owned).length;
   return { ok: true, got: got.id, name: got.name, rarity: got.rarity, emoji: got.id, remaining: left, sparks: store.get().sparks };
 });
@@ -920,8 +922,10 @@ function studyNotify(title, body, onClick) {
 }
 const studyChime = (kind) => { if (store.get().settings.sound) petEventOut('chime', { kind }); };
 function sendStudy() { const st = studyStatus(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('study', st); }
-function studyCelebrate(bonus, goalBonus) {
-  petEventOut('popup', { text: '+' + bonus + ' ⚡' }); studySay(goalBonus ? 'studyGoal' : 'studyDone');
+// Pop-ups first, one after the other (Sparks, daily goal, badge), then the spoken line: all at once they covered each other.
+function studyCelebrate(bonus, goalBonus, badge) {
+  petEventOut('popup', { text: '+' + bonus + ' ⚡' });
+  setTimeout(() => { if (!studyFocusing()) studySay(goalBonus ? 'studyGoal' : 'studyDone'); }, 1700 + (goalBonus ? 1500 : 0) + (badge ? 1700 : 0));
   if (goalBonus) setTimeout(() => { petEventOut('popup', { text: 'Daily goal! +' + goalBonus + ' ⚡' }); petEventOut('burst', { n: 18 }); }, 1500);   // after the first pop-up has faded
   const name = STUDY_CELEBRATE[store.get().active]; let ok = false;
   if (name && !store.get().settings.reduceMotion && !fsDisplays.size && !userHidden && petWin && petWin._shown) { try { engine.settle(); ok = engine.canStartScript(true) && startAntic(name); } catch (e) { logError('study celebrate', e); } }
@@ -932,7 +936,8 @@ function onStudyEvent(e) {
     const s = store.get();
     const r = study.recordFocus(s.study, { day: study.dayKey(Date.now()), minutes: e.minutes, bonus: e.bonus, goal: studyGoal() });
     store.set({ sparks: +(s.sparks + e.bonus + r.goalBonus).toFixed(3), study: r.stats });
-    setImmediate(() => { try { studyCelebrate(e.bonus, r.goalBonus); } catch (err) { logError('study celebrate', err); } });   // after the break has begun, so the buddy is free to play
+    const badge = awardBadges(r.reached ? 3200 : 1700);   // after the Sparks pop-ups have faded
+    setImmediate(() => { try { studyCelebrate(e.bonus, r.goalBonus, badge); } catch (err) { logError('study celebrate', err); } });   // after the break has begun, so the buddy is free to play
     studyChime(r.reached ? 'goal' : 'focus');
     if (r.reached) studyNotify('Daily goal reached', '+' + e.bonus + ' Sparks, and ' + r.goalBonus + ' more for your goal. Time for a break.');
     else studyNotify('Focus block done', '+' + e.bonus + ' Sparks. Time for a break.');
@@ -993,6 +998,14 @@ function devStudy(arg) {
   else if (m || n) { const ms = m ? +m[1] * 1000 : +a * 60000; startStudy('25/5', { focusMs: ms, breakMs: ms }); }
 }
 
+// --- badges: checked after a focus block, after a crank and once at the start (people who used the app before badges existed get theirs then)
+studyParts.badges = () => badges.view(store.get(), CHARACTERS.length, study.dayKey(Date.now()));
+function awardBadges(showAfter = 0) {
+  const s = store.get(), r = badges.check(s, CHARACTERS.length); if (!r.fresh.length) return false;
+  store.set({ sparks: +(s.sparks + r.sparks).toFixed(3), study: { badges: r.ids } }); pushState(); if (DEV) devLog('badges', r.fresh.map(b => b.id).join(' '), '+' + r.sparks);
+  setTimeout(() => { petEventOut('popup', { text: badges.cheer(r) }); petEventOut('burst', { n: 16 }); }, showAfter);
+  return true;
+}
 // --- to-do list: the first open task is shown under the timer; ticking one off makes the buddy happy (quietly while a block runs)
 studyParts.tasks = () => tasks.view((store.get().study || {}).tasks, examDay());
 studyDo.taskAdd = studyDo.taskDone = studyDo.taskTop = studyDo.taskRemove = (c) => {
@@ -1203,7 +1216,7 @@ app.on('ready', () => {
   startEngine();
   createPetWindow();
   buildTray();
-  initUpdates(); setTimeout(shopTip, 6000);
+  initUpdates(); setTimeout(shopTip, 6000); setTimeout(awardBadges, 10000);
   // save immediately when the PC sleeps or shuts down (laptops often die asleep)
   try { for (const ev of ['suspend', 'shutdown', 'lock-screen']) powerMonitor.on(ev, () => { try { store.saveNow(); } catch {} }); } catch {}
   // after sleep / unlock / RDP the OS can drop topmost + the click-through style and reshuffle displays

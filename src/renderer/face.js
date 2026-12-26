@@ -60,12 +60,14 @@
       this._glanceBack=this.t+0.7+Math.random()*1.3; }
     lookAt(dx){ this.lookTarget={x:Math.max(-3,Math.min(3,dx)),y:this.lookTarget.y}; this._glanceBack=this.t+1.2; }
     talk(sec){ this.talkUntil=this.t+(sec||1.2); }
+    // eyes on the book: line by line, or simply down when motion is reduced
+    setReading(on,still){ if(!on&&this.reading) this.lookTarget={x:0,y:0}; this.reading=!!on; this.readStill=!!still; }
     setWalking(on){ this.walking=on; }
     setBack(on){ if(this.back===on)return; this.back=on; this.faceG.style.display=on?'none':''; this.feet.style.display=on?'':'none'; }
-    idle(dt){ this.nextBlink-=dt;
+    idle(dt){ this.nextBlink-=dt; if(this.reading&&!this._glanceBack) this.lookTarget={x:this.readStill?0:-2.2+4.4*((this.t%2.6)/2.6),y:2.6};
       if(this.nextBlink<=0){ this.blink(); if(Math.random()<.25) setTimeout(()=>this.blink(),160); this.nextBlink=1.6+Math.random()*3.6; }
       if(this._glanceBack&&this.t>this._glanceBack){ this.lookTarget={x:0,y:0}; this._glanceBack=0; }
-      if(!this._glanceBack&&Math.random()<dt*0.22) this.glance(); }
+      if(!this._glanceBack&&Math.random()<dt*(this.reading?0.03:0.22)) this.glance(); }
     step(dt){ this.t+=dt;
       this.look.x+=(this.lookTarget.x-this.look.x)*Math.min(1,dt*8); this.look.y+=(this.lookTarget.y-this.look.y)*Math.min(1,dt*8);
       this.pupils.setAttribute('transform',`translate(${this.look.x} ${this.look.y})`);

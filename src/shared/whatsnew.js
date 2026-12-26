@@ -6,7 +6,7 @@ const NEWS = {
   items: [
     ['Nine new buddies', 'Maple, Hoot, Ember, Pebble, Dune, Squiggle, Biscuit, Cog and Moss are waiting in the gumball machine.'],
     ['Studying pays more', 'A finished focus minute earns 4 times what your buddies earn on their own, and new buddies cost less.'],
-    ['A fuller Study tab', 'Your own timer length, a daily goal, a to-do list and a countdown to your exams.'],
+    ['A fuller Study tab', 'Your own timer length, a daily goal, a to-do list and a countdown to your exams. Every buddy reads along.'],
     ['Badges', 'Twelve milestones with a Spark reward. What you already did counts.'],
     ['Eight new costumes', 'From bunny ears to a pirate hat, in Customise.'],
     ['Quiet start', 'This window stays closed when your PC starts. Double-click your buddy to open it.'],

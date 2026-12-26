@@ -33,6 +33,11 @@ body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none
 .pop { position: absolute; pointer-events: none; transform: translateX(-50%); white-space: nowrap; font-family: "Courier New", monospace; font-weight: 900; color: #ffe14d;
        text-shadow: -1px -1px 0 #7a1f00, 1px -1px 0 #7a1f00, -1px 1px 0 #7a1f00, 1px 1px 0 #7a1f00, 0 2px 0 #7a1f00; animation: pop 1.7s steps(14) forwards; }
 @keyframes pop { 0% { opacity: 0; margin-top: 0;} 12% { opacity: 1;} 80% { opacity: 1;} 100% { opacity: 0; margin-top: -34px;} }
+/* the book of the buddies without a reading frame (book.js): in front of the sprite and its costume */
+#book { position: absolute; left: 0; top: 0; z-index: 13; display: none; pointer-events: none; will-change: transform; }
+#book svg { display: block; overflow: visible; }
+#book .leaf { transform-box: fill-box; transform-origin: 0 50%; } #book.turn .leaf { animation: leaf .7s ease-in-out; }
+@keyframes leaf { 0% { transform: scaleX(1); } 45% { transform: scaleX(.05) translateY(-6%); } 100% { transform: scaleX(-1); } }
 /* study timer: a tiny progress ring + mm:ss beside the head during a focus block (hidden otherwise) */
 #study { position: absolute; left: 0; top: 0; z-index: 14; display: none; pointer-events: none; align-items: center; gap: 3px; padding: 1px 5px 1px 2px; border-radius: 10px;
          background: rgba(20,16,36,.55); color: #fff; font: 700 10px/1 "Segoe UI", system-ui, sans-serif; transform: translate(-50%,-100%); transition: opacity .3s; }
@@ -56,6 +61,7 @@ body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none
   <svg id="face"></svg>
   <img id="chute" />
   <img id="food" />
+  <div id="book"></div>
   <div id="trail"></div>
   <div id="fx"></div>
   <div id="speech"></div>
@@ -80,6 +86,7 @@ body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none
   <script src="cosmetics.js"></script>
   <script src="parachute.js"></script>
   <script src="food.js"></script>
+  <script src="book.js"></script>
   <script src="jelly.js"></script>
   <script src="face.js"></script>
   <script src="lines.js"></script>

@@ -133,9 +133,20 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   };
   const RESTING=new Set(['idle','sit','sleep','land','crouch']);
   const reads=()=>!!poseImgs[curChar+'/read'];   // has a reading frame: reads while you focus
+  // the others get a book in front of them (book.js) while they rest during a focus block
+  const bookEl=$('#book'); let bookOf=null, pageT=0;
+  function bookFrame(dt){ const b=studyFocus && !chuteOn && RESTING.has(pet.state) ? SBBook.bookFor(curChar) : null;
+    if(!b){ if(bookOf){ bookOf=null; bookEl.style.display='none'; face.setReading(false); } return; }
+    const calm=!!(settings&&settings.reduceMotion);
+    if(bookOf!==b){ bookOf=b; bookEl.innerHTML=b.svg; bookEl.style.display='block'; pageT=6+Math.random()*6; }
+    face.setReading(true,calm);
+    const r=jelly.getBounds(), w=(r.maxx-r.minx)/dpr*b.w, h=w*b.ratio;
+    bookEl.style.width=w.toFixed(1)+'px'; bookEl.style.height=h.toFixed(1)+'px'; bookEl.style.transform='translate('+((r.minx+r.maxx)/2/dpr-w/2).toFixed(1)+'px,'+((r.maxy-(r.maxy-r.miny)*b.up)/dpr-h).toFixed(1)+'px)'; bookEl.style.opacity=String(fxA);
+    pageT-=dt; if(pageT<=0){ pageT=12+Math.random()*14; if(!calm){ bookEl.classList.remove('turn'); void bookEl.offsetWidth; bookEl.classList.add('turn'); } } }
   function poseFor(st){
     if(SPRITE_POSE[curChar]) return studyFocus&&RESTING.has(st) ? 'read' : (SPRITE_POSE[curChar][st]||'idle');
     if(curChar==='wizard'){ if(studyFocus&&(st==='idle'||st==='sit'||st==='sleep'||st==='land'||st==='crouch')) return 'read'; return WIZ_POSE[st]||'idle'; }   // Merlo reads while you focus
+    const bk=studyFocus&&RESTING.has(st)?SBBook.bookFor(curChar):null; if(bk&&bk.pose) return bk.pose;   // facing us, awake, with a book
     if(MISCHIEF_POSE[st] && poseImgs[curChar+'/'+MISCHIEF_POSE[st]]) return MISCHIEF_POSE[st];
     if(curChar==='hero'){ switch(st){ case 'walk': case 'run': case 'climb': return 'walk1'; case 'fly': case 'dive': case 'fall': return 'fly'; case 'flex': return 'flex';
       case 'land': case 'crouch': return 'land'; case 'sleep': return 'sleep'; case 'happy': case 'drag': return 'happy'; default: return 'idle'; } }
@@ -262,7 +273,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   const studyEl=$('#study'), studyArc=studyEl.querySelector('.arc'), studyTxt=studyEl.querySelector('span'); let studyShown=false;
   function placeStudy(){ if(!studyShown) return; studyEl.style.left=Math.round(pet.x+pet.size*0.5)+'px'; studyEl.style.top=Math.round(pet.y+pet.size-heightScale*pet.size-4)+'px'; }
   window.buddy.onStudy((s)=>{ const on=s.phase==='focus'; studyShown=on&&pet.show!==false;
-    const calm=on&&!s.paused; if(calm!==studyFocus){ studyFocus=calm; if(reads()) setPose(poseFor(lastState)); }
+    const calm=on&&!s.paused; if(calm!==studyFocus){ studyFocus=calm; if(CHARS[curChar]&&CHARS[curChar].poses) setPose(poseFor(lastState)); }
     studyEl.style.display=studyShown?'flex':'none'; studyEl.classList.toggle('paused',!!s.paused); if(!on) return;
     const sec=Math.max(0,Math.ceil(s.remainingMs/1000)); studyTxt.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
     studyArc.style.strokeDashoffset=String(50.27*(1-(s.totalMs>0?Math.min(1,Math.max(0,s.remainingMs/s.totalMs)):0))); placeStudy(); });
@@ -335,7 +346,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   function frameBody(now){ let dt=(now-last)/1000; last=now;
     if(!ready){ return; }
     // hidden: clear once, then do nothing until the pet shows again (was a GPU clear every frame)
-    if(!pet.show){ cos.hide(); if(!cleared){ jelly.clear(); cleared=true; } return; }
+    if(!pet.show){ cos.hide(); bookEl.style.display='none'; bookOf=null; if(!cleared){ jelly.clear(); cleared=true; } return; }
     cleared=false;
     // GPU/CPU saver: while resting (sleeping / sitting / idle, nothing popping up) draw at
     // ~20fps instead of 60, the breathing/blink motions are slow, so it looks the same.
@@ -373,7 +384,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     // main moves the window in whole pixels; it sends the sub-pixel remainder (fx, fy) so the sprite glides instead of stepping
     const sx=pet.fx||0, sy=pet.fy||0;
     jelly.setOrigin((pet.x+sx+pet.size/2)*dpr, (pet.y+sy+pet.size+bob)*dpr);
-    jelly.draw(); if(vectorFace && jelly._placed){ face.follow(jelly.getBounds()); faceFx(); } cosFrame();
+    jelly.draw(); if(vectorFace && jelly._placed){ face.follow(jelly.getBounds()); faceFx(); } cosFrame(); bookFrame(dt);
     // the line sits at a fixed spot over the resting sprite (not tied to the wobbling jelly bounds) so it never shakes
     if(speechEl.classList.contains('show')){ speechEl.style.left=Math.round(pet.x+pet.size/2)+'px'; speechEl.style.top=Math.round(pet.y+pet.size-heightScale*pet.size-12)+'px'; }
     if(chuteOn){ const cw=pet.size*1.35, chh=cw*1.081, sway=Math.sin(now/420)*7;

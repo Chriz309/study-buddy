@@ -2,7 +2,39 @@
 
 Handoff between build sessions. What's done, what's next, how to add content.
 
-## ⭐ CURRENT DIRECTION (v0.3, 2026-10-27) — READ FIRST
+## Where it stands (0.10.0, December 2026): read this first
+
+- **13 buddies**, 1 free and 12 in the gumball machine. The newer ones are pixel art drawn by scripts (`scripts/draw_<id>.js`), so a frame can be changed without an image tool.
+- **Releasing:** a push to `main` publishes a public release and every installed copy updates itself. Any other branch only gives a private test installer (Actions, "Run workflow"). A version with `beta` in it is refused on `main`.
+- **For each release:** set the version in `package.json`, write `docs/releases/<version>.md` (the release page), and change `id` and texts in `src/shared/whatsnew.js` (the card in the app).
+- **Everything changed for 0.10.0**, with pictures and commits: `CHANGES-TO-REVIEW.md`.
+
+### Adding a buddy
+
+`npm test` names most of what is missing. The places:
+
+| What | Where |
+|---|---|
+| Name, rarity, cost, way of moving | `src/shared/catalog.js` |
+| Frames | `src/renderer/art-<id>.js`, a script tag in `src/renderer/index.html`, `CHARS`, `PIX_H` and `SPRITE_POSE` in `src/renderer/app.js`, `ART` in `src/settings/sprites.js` |
+| Colours to choose from | `RECOLOR`, `MAIN_RGB`, `PALETTE_BY` in `src/shared/recolor.js` |
+| Where hats, glasses and scarves sit | `ANCHORS` in `src/renderer/cosmetics.js`, one row per frame. Look at the result with `node scripts/wardrobe_check.js <id>` |
+| Lines | `src/renderer/lines.js`, 60 characters at most |
+| Antics | `src/main/scripts.js`: the scripts and the four tables |
+| Study celebration, developer menu | `src/main/main.js` |
+| A scene with a friend (optional) | `src/shared/pairs.js` |
+
+### Ideas not built yet
+
+- Real Windows checks that a build server cannot do: see the list at the end of `CHANGES-TO-REVIEW.md`.
+- A signed installer, so Windows does not warn on the first start. This costs money every year.
+- Seasonal costumes, for example for exam time.
+
+---
+
+Everything below is history. It explains old decisions but no longer describes the app.
+
+## The direction at v0.3 (2026-10-27)
 Chris rejected hand-coded SVG art ("looks like MS Paint"). We pivoted to a real
 art + animation pipeline, and **focused on Blob only** until it's perfect. Other
 characters were removed from the catalog and return later via the gacha.

@@ -346,7 +346,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   function frameBody(now){ let dt=(now-last)/1000; last=now;
     if(!ready){ return; }
     // hidden: clear once, then do nothing until the pet shows again (was a GPU clear every frame)
-    if(!pet.show){ cos.hide(); bookEl.style.display='none'; bookOf=null; if(!cleared){ jelly.clear(); cleared=true; } return; }
+    if(!pet.show){ cos.hide(); bookEl.style.display='none'; bookOf=null; face.setReading(false); if(!cleared){ jelly.clear(); cleared=true; } return; }
     cleared=false;
     // GPU/CPU saver: while resting (sleeping / sitting / idle, nothing popping up) draw at
     // ~20fps instead of 60, the breathing/blink motions are slow, so it looks the same.

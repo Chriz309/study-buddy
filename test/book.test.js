@@ -18,3 +18,10 @@ test('wiring: only at rest in a running block, gone when the buddy hides, still 
   assert.ok(app.includes("studyFocus && !chuteOn && RESTING.has(pet.state) ? SBBook.bookFor(curChar) : null")); assert.ok(app.includes("if(!pet.show){ cos.hide(); bookEl.style.display='none';")); assert.ok(app.includes("if(!calm){ bookEl.classList.remove('turn')"));
 });
 test('the spoken line leaves room for the study timer above the head', () => { assert.ok(/heightScale\*pet\.size-\(studyShown\?26:12\)\)\+'px'/.test(read('src/renderer/app.js'))); });
+test('the eyes follow the lines while reading and look up again afterwards, also after being hidden', () => {
+  const vm = require('vm'), node = () => ({ style: {}, setAttribute() {}, appendChild() {} }), box = { window: {}, document: { createElementNS: node }, Math, setTimeout: () => 0 };
+  vm.createContext(box); vm.runInContext(read('src/renderer/face.js') + '\n;globalThis.F = window.Face || Face;', box); const f = new box.F(node()); Object.assign(f, { blink() {}, glance() {} });
+  const xs = []; f.setReading(true, false); for (let i = 0; i < 60; i++) { f.t += 0.05; f.idle(0.05); xs.push(f.lookTarget.x); assert.ok(f.lookTarget.y > 2); } assert.ok(Math.max(...xs) > 1.5 && Math.min(...xs) < -1.5);
+  f.setReading(true, true); f.idle(0.05); assert.equal(f.lookTarget.x, 0); f.setReading(false); f.idle(0.05); assert.deepEqual({ ...f.lookTarget }, { x: 0, y: 0 });
+  assert.ok(read('src/renderer/app.js').includes("bookOf=null; face.setReading(false); if(!cleared)"));
+});

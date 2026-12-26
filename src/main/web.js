@@ -9,7 +9,7 @@ const SPOKES = 4, RINGS = [0.84, 0.66, 0.48, 0.3];
 
 // D = the display's work area {x0,x1,y0,y1}, side 1 = top left corner, -1 = top right, S = sprite size
 function make(D, side, S) {
-  const R = Math.round(clamp(S * 3.5, 150, Math.max(150, Math.min((D.x1 - D.x0) * 0.4, (D.y1 - D.y0) * 0.6)))), threads = [];
+  const R = Math.round(clamp(Math.max(S * 3.5, 230), 150, Math.max(150, Math.min((D.x1 - D.x0) * 0.4, (D.y1 - D.y0) * 0.6)))), threads = [];
   const add = (kind, a, b, sag, flip) => { const m = mix(a, b, 0.5), c = [m[0] * (1 - sag), m[1] * (1 - sag)]; const t = flip ? { a: b, c, b: a } : { a, c, b }; threads.push({ id: threads.length, kind, ...t, k: 0, wait: 0 }); return t; };
   const bridge = add('bridge', [R, 0], [0, R], 0.16), rays = [[R, 0]];
   for (let i = 1; i <= SPOKES; i++) { const p = point(bridge, i / (SPOKES + 1)); rays.push(p); }
@@ -17,7 +17,7 @@ function make(D, side, S) {
   for (let i = 1; i <= SPOKES; i++) add('spoke', [0, 0], rays[i], 0, i % 2 === 1);
   RINGS.forEach((f, r) => { const seg = []; for (let i = 0; i < rays.length - 1; i++) seg.push([mix([0, 0], rays[i], f), mix([0, 0], rays[i + 1], f)]);
     if (r % 2) seg.reverse(); for (const [a, b] of seg) add('ring', a, b, 0.1, r % 2 === 1); });
-  return { side, S, R, D: { ...D }, threads, home: [R * 0.44, R * 0.46], fx: [], rev: 0, snips: 0, snipAt: -1e9, bug: null };
+  return { side, S, R, D: { ...D }, threads, home: [R * 0.44, clamp(S / 2 + 74, R * 0.46, R * 0.66)], fx: [], rev: 0, snips: 0, snipAt: -1e9, bug: null };
 }
 const same = (w, D, side, S) => !!w && w.side === side && w.S === S && ['x0', 'x1', 'y0', 'y1'].every(k => w.D[k] === D[k]);
 const toLocal = (w, p) => [w.side > 0 ? p.x - w.D.x0 : w.D.x1 - p.x, p.y - w.D.y0];

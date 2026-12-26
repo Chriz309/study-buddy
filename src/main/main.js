@@ -265,7 +265,7 @@ function startEngine() {
     const calm = pacing.isCalm(engine, !!grabOff, now, motion.until);
     if (calm && (++calmSkip % 3)) return;
     if (!calm) calmSkip = 0;
-    const cur = screen.getCursorScreenPoint();
+    const cur = devCur || screen.getCursorScreenPoint();
     engine.setCursor({ x: cur.x, y: cur.y }); mischiefActivity.note(cur.x, cur.y, now);   // the only per-frame cost of desktop mischief: one EMA update
     if (grabOff && engine.dragging) engine.dragTo(cur.x - grabOff.dx + engine.size / 2, cur.y - grabOff.dy + engine.size / 2);
     engine.tick(now);
@@ -278,7 +278,7 @@ function startEngine() {
     if (petWin._shown) { positionPetWindow(); sendPet(); setPetInteractive(cur); keepOnTop(); }
   }
 }
-let propRig = null;
+let propRig = null, devCur = null;   // devCur: a pretend cursor for scripted dev runs
 function positionPetWindow() {
   try {
     if (!petWin || petWin.isDestroyed()) return;
@@ -365,7 +365,7 @@ function rebuildPetWindow() {
 }
 // Multi-pet mode (settings.showAll && more than one buddy owned): one satellite window per other owned buddy. Nothing exists otherwise.
 const companions = createCompanions({
-  BrowserWindow, createRig, screen, store, characterById, petBox, fullState: () => fullState(), worldDisplays: () => worldDisplays(), cursor: () => screen.getCursorScreenPoint(),
+  BrowserWindow, createRig, screen, store, characterById, petBox, fullState: () => fullState(), worldDisplays: () => worldDisplays(), cursor: () => devCur || screen.getCursorScreenPoint(),
   lead: () => ({ pos: engine.pos, size: engine.size }), leadActor: () => ({ id: store.get().active, engine, shown: !!(petWin && !petWin.isDestroyed() && petWin._shown) }), indexPath: INDEX, preloadPath: path.join(__dirname, 'preload.js'), softwareGL: useSoftwareGL,
   gates: () => { const mr = !!(mischief && mischief.isRunning()); return { userHidden, fsDisplays, leadBusy: !!engine.script || mr, leadSpeaking: engine.isSpeaking(Date.now()), focus: studyFocusing(), mischiefRunning: mr }; },
   log: (...a) => devLog(...a), logError,
@@ -1104,8 +1104,8 @@ function stopMischief() {   // tray "Stop mischief": end the current prank right
 }
 function devPrank(id) {
   if (!DEV || !mischief) return;
-  engine.cancelScript('dev'); resetInteraction(); engine.setLedge(null); engine.pos.y = engine.floorAt(engine.pos.x); engine.onFloor = true; engine.vel.x = engine.vel.y = 0; engine.setState('idle', 1000);
-  devLog('dev prank', id); return mischief.start({ only: id, force: true });
+  engine.cancelScript('dev'); resetInteraction(); engine.speakingUntil = 0; engine.setLedge(null); engine.pos.y = engine.floorAt(engine.pos.x); engine.onFloor = true; engine.vel.x = engine.vel.y = 0; engine.setState('idle', 1000);
+  devLog('dev prank', id); return mischief.start({ only: id, force: true }).then((r) => { devLog('dev prank result', id, r && r.status, (r && r.reason) || '', { script: engine.script && engine.script.name, state: engine.state, speaking: engine.isSpeaking(Date.now()), onFloor: engine.onFloor, ledge: engine.onLedge() }); return r; });
 }
 // DEV: prove a prank restores the screen. Captures the target area (sprite hidden) before and after, compares in memory, logs the numbers. Nothing is saved.
 async function devVerify(id) {
@@ -1166,6 +1166,10 @@ function startDevRun() {
           engine.cancelScript('dev'); engine.grab(); engine.vel.x = vx; engine.vel.y = vy; engine.release(); break; }
         case 'grab': engine.grab(); grabOff = { dx: engine.size / 2, dy: engine.size / 2 }; dragStartAt = dragPingAt = Date.now(); break;
         case 'release': engine.release(); grabOff = null; break;
+        case 'cur': { const [x, y] = (step.arg || '').split(',').map(Number); devCur = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null; break; }
+        case 'fps': for (const w of BrowserWindow.getAllWindows()) if (/overlay\.html/.test(w.webContents.getURL())) w.webContents.executeJavaScript(`new Promise(r => { const g = []; let p = 0, t0 = 0; const f = (t) => { if (p) g.push(t - p); else t0 = t; p = t; if (t - t0 < 4000) requestAnimationFrame(f); else { g.sort((a, b) => a - b); r({ frames: g.length, median: +g[g.length >> 1].toFixed(1), p95: +g[Math.floor(g.length * 0.95)].toFixed(1), worst: +g[g.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); })`).then(r => devLog('FPS', r)).catch(() => {}); break;   // frame gaps (ms) of a running prank, over 4 s
+        case 'props': devLog('PROPS', { n: propRig && propRig.count(), web: engine.web && { spun: engine.web.threads.filter(t => t.k >= 1).length, of: engine.web.threads.length, snips: engine.web.snips }, prop: engine.prop && engine.prop.kind, line: !!engine.line, state: engine.state, pos: [Math.round(engine.pos.x), Math.round(engine.pos.y)] }); companions.forEach((sat) => devLog('PROPS sat', sat.id, { shown: sat.shown, n: sat.rig && sat.rig.count(), web: sat.engine.web && sat.engine.web.threads.filter(t => t.k >= 1).length, snips: sat.engine.web && sat.engine.web.snips, prop: sat.engine.prop && sat.engine.prop.kind, state: sat.engine.state, pos: [Math.round(sat.engine.pos.x), Math.round(sat.engine.pos.y)] })); break;
+        case 'satdo': { const [id, n] = (step.arg || '').split(','), sat = companions.get(id); if (sat) { sat.engine.settle(); sat.engine.speakingUntil = 0; devLog('sat can start', { onFloor: sat.engine.onFloor, state: sat.engine.state, script: sat.engine.script && sat.engine.script.name, ledge: sat.engine.onLedge() }); devLog('sat started', id, n, sat.engine.startScript(scripts.makeScript(id, n), Date.now())); } break; }   // an extra buddy's antic
         case 'bringback': bringBuddyBack(); break;
         case 'prank': devPrank(step.arg); break;
         case 'set': { const [k, v] = (step.arg || '').split('='); if (k) applySettingsPatch({ [k]: /^-?[0-9]+(\.[0-9]+)?$/.test(v) ? +v : v === 'true' ? true : v === 'false' ? false : v }); break; }
@@ -1190,6 +1194,7 @@ function startDevRun() {
         case 'shot': { // dev: save the pet window (and the toy) as PNGs next to the log
           const dir = path.dirname(DEV_LOG || path.join(app.getPath('userData'), 'x'));
           if (petWin && !petWin.isDestroyed()) petWin.webContents.capturePage().then(i => fs.writeFileSync(path.join(dir, 'shot-' + (step.arg || 'pet') + '.png'), i.toPNG())).catch(() => {});
+          if (propRig) propRig.windows().forEach((w, n) => w.webContents.capturePage().then(i => fs.writeFileSync(path.join(dir, 'shot-' + (step.arg || 'pet') + '-prop' + n + '.png'), i.toPNG())).catch(() => {}));
           toy._capture().then(i => { if (i) fs.writeFileSync(path.join(dir, 'shot-' + (step.arg || 'pet') + '-toy.png'), i.toPNG()); }).catch(() => {});
           break; }
         case 'offscreen': engine.pos.x = engine.world.x1 + 5000; engine.pos.y = engine.world.y0 - 5000; break;   // simulate a lost sprite

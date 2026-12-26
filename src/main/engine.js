@@ -243,7 +243,7 @@ const Engine = {
     if(this.state==='walk'){ this.setState('idle',0); this.nextDecision=now+rnd(2500,6000); }
     if(now>this.nextDecision){ const r=Math.random(); this._webSpot=null;
       if(r<0.08) this.nap(); else if(r<0.18) say('say',{kind:'idle'});
-      else if(r<0.5&&!this.settings.reduceMotion){ const q=WEB.point(w.threads[(Math.random()*w.threads.length)|0],0.5); this._webSpot=q[1]>S*0.9?q:null; }   // a stroll over the web (not so high that a speech line would leave the screen)
+      else if(r<0.5&&!this.settings.reduceMotion){ const q=WEB.point(w.threads[(Math.random()*w.threads.length)|0],0.5); this._webSpot=q[1]>=w.home[1]*0.95?q:null; }   // a stroll over the web (not so high that a speech line would leave the screen)
       if(this.state!=='sleep') this.setState('idle',0); this.nextDecision=now+rnd(4000,9000); } },
   stepFloat(dt,now){ if(this.gait==='web') return this.stepWeb(dt,now); const W0=this.world.x0,W1=this.world.x1,H0=this.world.y0,H1=this.world.y1;
     if(this.state==='drag'){ return; }

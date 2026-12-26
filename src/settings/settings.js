@@ -154,13 +154,12 @@
     const feed = el.querySelector('[data-feed]');
     if (!feed._flash) { feed.innerHTML = `Feed · <span class="cost">${cost}⚡</span>`; feed.disabled = !affordable(cost); }
     el.querySelector('[data-use]').hidden = main;
-    // On desktop: the main buddy is always out; the others follow showAll and the hide list
-    const s = state.settings, hide = Array.isArray(s.hideBuddies) ? s.hideBuddies : [];
-    const cb = el.querySelector('[data-desk]'), out = main || (!!s.showAll && !hide.includes(c.id));
+    // On desktop: the main buddy is always out; the others are ticked when they are really out. With every place taken the rest cannot be ticked.
+    const cb = el.querySelector('[data-desk]'), out = main || state.desktopIds.includes(c.id), full = !out && deskFull();
     const cant = !main && !!state.softwareGL;   // this PC draws without graphics acceleration: one buddy at a time
-    cb.checked = out && !cant; cb.disabled = main || cant;
-    el.querySelector('.check').title = cant ? 'This PC runs without graphics acceleration, so only one buddy fits on the desktop at a time.' : '';
-    setText(el.querySelector('.check small'), main ? 'always' : cant ? 'not on this PC' : '');
+    cb.checked = out && !cant; cb.disabled = main || cant || full;
+    el.querySelector('.check').title = cant ? 'This PC runs without graphics acceleration, so only one buddy fits on the desktop at a time.' : full ? 'Your desktop is full. Untick another buddy first.' : '';
+    setText(el.querySelector('.check small'), main ? 'always' : cant ? 'not on this PC' : full ? 'full' : '');
     const sell = el.querySelector('[data-sell]'); sell.hidden = !(state.devTools && c.id !== 'blob');
     spriteInto(el.querySelector('[data-sprite]'), c.id, state.colors);
   }
@@ -181,17 +180,19 @@
     });
     [...grid.children].forEach(el => { if (!keep.has(el)) el.remove(); });
     const have = state.owned.length, total = state.catalog.filter(c => c.implemented).length;
+    setText($('#deskHint'), deskFull() ? `${state.maxExtras} of ${state.maxExtras} extras are out. Untick one to make room for another.` : `Tick “On desktop” to let a buddy roam beside your main one (${state.desktopIds.length} of ${state.maxExtras} extras out).`);
     setText($('#collTitle'), 'Your collection · ' + have + (total >= have ? ' of ' + total : ''));
   }
   function flash(btn, msg) {
     btn._flash = true; btn.textContent = msg;
     setTimeout(() => { btn._flash = false; if (state) paintBuddies(); }, 1100);
   }
+  const deskFull = () => state.desktopIds.length >= state.maxExtras;
   // On desktop tick: one patch with showAll and the full hide list (every other non-main owned buddy that stays unticked)
   function tickDesktop(id, on) {
-    const s = state.settings, hide = Array.isArray(s.hideBuddies) ? s.hideBuddies : [];
+    if (on && deskFull()) { paintBuddies(); return; }   // never swap one buddy for another
     const others = state.catalog.filter(c => state.owned.includes(c.id) && c.id !== state.active).map(c => c.id);
-    const ticked = new Set(others.filter(x => s.showAll && !hide.includes(x)));
+    const ticked = new Set(state.desktopIds);
     if (on) ticked.add(id); else ticked.delete(id);
     if (ticked.size === 0) window.buddy.patchSettings({ showAll: false, hideBuddies: [] });
     else window.buddy.patchSettings({ showAll: true, hideBuddies: others.filter(x => !ticked.has(x)) });

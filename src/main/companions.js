@@ -16,13 +16,23 @@ const MAX_SATS = 4, STAGGER_MS = 500, ANTIC_GAP_MS = 8000, SAY_GAP_MS = 90000, S
 const NO_SAT_ANTICS = new Set(['chase']);   // the cat's chase needs the toy window (lead only)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// which owned buddies get a window: [] unless the mode is on and there is more than one buddy
-function wantedIds(state, softwareGL, known) {
+// every owned buddy the user wants beside the main one, before the limit
+function pickedIds(state, softwareGL, known) {
   if (!state || !state.settings || !state.settings.showAll || softwareGL) return [];
   const owned = Array.isArray(state.owned) ? state.owned : [];
   if (owned.length < 2) return [];
   const hide = Array.isArray(state.settings.hideBuddies) ? state.settings.hideBuddies : [];   // the user's own pick: owned buddies left at home
-  return owned.filter(id => id !== state.active && !hide.includes(id) && (!known || known(id))).slice(0, MAX_SATS);
+  return owned.filter(id => id !== state.active && !hide.includes(id) && (!known || known(id)));
+}
+// which owned buddies get a window: [] unless the mode is on and there is more than one buddy
+const wantedIds = (state, softwareGL, known) => pickedIds(state, softwareGL, known).slice(0, MAX_SATS);
+// The main buddy or the collection changes (before -> after). When that asks for more buddies than fit, the ones already out stay out and the
+// rest go on the hide list, so nobody is swapped for somebody else. Returns the new hide list, or null when everybody fits.
+function hideForLimit(before, after, softwareGL, known) {
+  const picked = pickedIds(after, softwareGL, known); if (picked.length <= MAX_SATS) return null;
+  const first = [...wantedIds(before, softwareGL, known), before.active, ...picked];   // out already, then the old main buddy (it takes the new one's place), then the rest
+  const stay = [...new Set(first)].filter(id => picked.includes(id)).slice(0, MAX_SATS);
+  return [...new Set([...(after.settings.hideBuddies || []), ...picked.filter(id => !stay.includes(id))])];
 }
 const anticNames = (id) => (scripts.ANTIC_NAMES[id] || []).filter(n => !NO_SAT_ANTICS.has(n));
 
@@ -374,7 +384,8 @@ function createCompanions(d) {
     forEach: (fn) => { for (const s of [...sats.values()]) fn(s); },
     broadcast: (channel, payload) => { for (const s of sats.values()) { try { if (s.win && !s.win.isDestroyed()) s.win.webContents.send(channel, payload); } catch {} } },
     count: () => sats.size,
+    outIds: wanted,   // who is out beside the main buddy (Settings ticks exactly these)
   };
 }
 
-module.exports = { createCompanions, wantedIds, anticNames, MAX_SATS, STAGGER_MS, ANTIC_GAP_MS, SAY_GAP_MS };
+module.exports = { createCompanions, wantedIds, hideForLimit, anticNames, MAX_SATS, STAGGER_MS, ANTIC_GAP_MS, SAY_GAP_MS };

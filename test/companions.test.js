@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LAYOUTS } = require('./helpers');
 const Engine = require('../src/main/engine');
-const { createCompanions, wantedIds, MAX_SATS, ANTIC_GAP_MS, SAY_GAP_MS } = require('../src/main/companions');
+const { createCompanions, wantedIds, hideForLimit, MAX_SATS, ANTIC_GAP_MS, SAY_GAP_MS } = require('../src/main/companions');
 const { characterById } = require('../src/shared/catalog');
 
 class FakeWin {
@@ -73,6 +73,19 @@ test('one satellite per owned non-active buddy, capped at 4, loading index.html?
   assert.deepEqual(wantedIds({ owned: ['x', 'y', 'z'], active: 'x', settings: { showAll: true, hideBuddies: ['y'] } }), ['z']);   // user kept y home
   assert.deepEqual(wantedIds({ owned: ['x'], active: 'x', settings: { showAll: true } }), []);   // never anything not owned
   assert.ok(live().every(w => w.opts.transparent && w.opts.focusable === false && w.ignore === true));   // click-through until the cursor is over a buddy
+});
+
+test('full desktop: a new main buddy or a new friend never pushes out one that is already there', () => {
+  const st = (owned, active, hideBuddies = [], showAll = true) => ({ owned, active, settings: { showAll, hideBuddies } });
+  const out = (before, patch) => { const after = { ...before, ...patch }, hide = hideForLimit(before, after); return wantedIds({ ...after, settings: { ...after.settings, hideBuddies: hide || after.settings.hideBuddies } }).sort().join(''); };
+  const full = st(['m', 'a', 'b', 'c', 'd', 'e', 'f'], 'm', ['e', 'f']);
+  assert.equal(out(full, { active: 'e' }), 'abcd', 'a main buddy from home: the old one goes home');
+  assert.equal(out(full, { active: 'a' }), 'bcdm', 'a main buddy that was out: the old one takes its place');
+  assert.equal(out(st(['m', 'a', 'b', 'c', 'd'], 'm'), { owned: ['m', 'a', 'b', 'c', 'd', 'n'], active: 'n' }), 'abcd', 'out of the gumball machine');
+  assert.equal(out(st(['b', 'm', 'z'], 'm', ['b']), { owned: ['b', 'm', 'z', 'p', 'q', 'r', 's'] }), 'pqrz', 'every buddy unlocked: free places fill up, one kept home stays home');
+  assert.equal(hideForLimit(st(['m', 'a', 'b'], 'm'), st(['m', 'a', 'b'], 'a')), null, 'everybody fits: nothing changes');
+  assert.equal(hideForLimit({ ...full, settings: { showAll: false } }, { ...full, active: 'a', settings: { showAll: false } }), null, 'mode off');
+  assert.equal(hideForLimit(full, { ...full, active: 'e' }, true), null, 'software graphics: nobody is out anyway');
 });
 
 test('satellites are created one at a time, staggered', () => {

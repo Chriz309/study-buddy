@@ -30,7 +30,7 @@ const { createManager } = require('./mischief/manager');
 const { createHost } = require('./mischief/host');
 const { createProbe, killAll: killProbes } = require('./mischief/probe');
 const MGAGS = require('../mischief/gags');
-const { createCompanions } = require('./companions');   // multi-pet mode: the other owned buddies roam in their own small windows (settings.showAll)
+const { createCompanions, hideForLimit, MAX_SATS } = require('./companions');   // multi-pet mode: the other owned buddies roam in their own small windows (settings.showAll)
 
 // --- dev mode (STUDYBUDDY_DEV=1): tray test items, a scripted command run and a log file. Off in
 // normal use; it also keeps test runs from registering a login item (see applyLoginItem).
@@ -374,6 +374,11 @@ function syncEngineSettings() {
   engine.setSize(sizeFor(store.get().active, s.size));
 }
 let _lastActive = null;
+// Change the main buddy and / or the collection; with a full desktop the buddies that are out stay out (companions.js hideForLimit).
+function setBuddies(patch) {
+  const before = store.get(), hide = hideForLimit(before, { ...before, ...patch }, useSoftwareGL, (id) => !!characterById(id));
+  store.set(hide ? { ...patch, settings: { hideBuddies: hide } } : patch);
+}
 function syncActiveChar() {
   const id = store.get().active, c = characterById(id);
   if (id !== _lastActive) { engine.cancelScript('char'); _lastActive = id; anticPlanner.reset(Date.now()); devLog('character', id); }
@@ -490,7 +495,7 @@ function fullState() {
   const pool = rollPool(s.owned).map(c => c.id);
   return { ...s, lockedIds: lockedIds(s.owned), catalog: CHARACTERS, currency: CURRENCY, rarities: RARITIES, personalities: PERSONALITIES,
     cosmeticCatalog: COSMETICS, rate: sparkRate(), gumballCost: gumballCost(), gumballPool: pool, buddyHidden: userHidden,
-    news: whatsnew.unread(s) ? whatsnew.NEWS : null, study: studyView(), softwareGL: useSoftwareGL, devTools: DEV_TOOLS, infiniteSparks: economy.infinite, mischiefOn: mischiefEnabled(), update, platform: process.platform, appVersion: app.getVersion() };
+    news: whatsnew.unread(s) ? whatsnew.NEWS : null, study: studyView(), softwareGL: useSoftwareGL, desktopIds: companions.outIds(), maxExtras: MAX_SATS, devTools: DEV_TOOLS, infiniteSparks: economy.infinite, mischiefOn: mischiefEnabled(), update, platform: process.platform, appVersion: app.getVersion() };
 }
 function pushState() {
   const payload = fullState();
@@ -693,7 +698,7 @@ ipcMain.handle('buddy:roll', () => {
   const cost = gumballCost();
   if (!economy.canAfford(s.sparks, cost)) return { ok: false, reason: 'poor', cost };
   const got = pickWeighted(pool, Math.random);                               // rarity-weighted
-  store.set({ sparks: economy.after(s.sparks, cost), owned: [...s.owned, got.id], active: got.id });
+  setBuddies({ sparks: economy.after(s.sparks, cost), owned: [...s.owned, got.id], active: got.id });
   syncActiveChar(); pushState();
   showHatch(got.id, got.name, got.rarity);   // egg-hatch reveal on the desktop
   awardBadges(7000);   // shown once the egg is gone
@@ -744,7 +749,7 @@ ipcMain.handle('cosmetic:equip', (_e, charId, slot, id) => {
   if (r.ok) { store.replace({ ...store.get(), ...r.patch }); pushState(); }
   return r.ok ? { ok: true } : { ok: false, reason: r.reason };
 });
-ipcMain.handle('buddy:setActive', (_e, id) => { const s = store.get(); if (s.owned.includes(id)) { store.set({ active: id }); syncActiveChar(); pushState(); } return fullState(); });
+ipcMain.handle('buddy:setActive', (_e, id) => { const s = store.get(); if (s.owned.includes(id)) { setBuddies({ active: id }); syncActiveChar(); pushState(); } return fullState(); });
 ipcMain.handle('buddy:rename', (_e, id, name) => {
   const s = store.get(); if (!s.owned.includes(id)) return fullState();
   const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 18);
@@ -1119,9 +1124,9 @@ async function devVerify(id) {
 function devUnlock(id) {
   if (!DEV) return;
   const s = store.get();
-  if (id === 'all') { store.set({ owned: [...new Set([...s.owned, ...CHARACTERS.filter(c => c.implemented).map(c => c.id)])] }); syncActiveChar(); companions.sync(); pushState(); devLog('dev unlocked', store.get().owned.length); return; }
+  if (id === 'all') { setBuddies({ owned: [...new Set([...s.owned, ...CHARACTERS.filter(c => c.implemented).map(c => c.id)])] }); syncActiveChar(); companions.sync(); pushState(); devLog('dev unlocked', store.get().owned.length); return; }
   if (!characterById(id)) return;
-  store.set({ owned: s.owned.includes(id) ? s.owned : [...s.owned, id], active: id });
+  setBuddies({ owned: s.owned.includes(id) ? s.owned : [...s.owned, id], active: id });
   syncActiveChar(); pushState(); devLog('dev unlocked', id);
 }
 function devTrigger(name) {

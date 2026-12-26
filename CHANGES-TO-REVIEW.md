@@ -78,6 +78,7 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 | 14 | **Boo talks and naps as often as the others.** It was four times as much. | `fc433dc` *clean* |
 | 23 | **Eight new costumes** (4,000 to 25,000 Sparks): bunny ears, propeller cap, pirate hat, halo, heart glasses, eye patch, little bell, flower garland. [Picture](docs/review/new-costumes.png) | `e140859` |
 | 24 | **The gumball machine shows how far the next buddy is**, in Sparks and in focus time. The button disappears once the collection is complete. [Picture](docs/review/crank-progress.png) | `9c7a9b3` |
+| 35 | **What's new.** After an update a card at the top of the window lists the news until "Got it"; the buddy mentions it once. New users never see it. The public release page gets a [real text](docs/releases/0.10.0.md) instead of only the version number | [picture](docs/review/whats-new.png) | `adc5305` |
 
 ## 6. Bugs fixed
 

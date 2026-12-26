@@ -386,7 +386,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     jelly.setOrigin((pet.x+sx+pet.size/2)*dpr, (pet.y+sy+pet.size+bob)*dpr);
     jelly.draw(); if(vectorFace && jelly._placed){ face.follow(jelly.getBounds()); faceFx(); } cosFrame(); bookFrame(dt);
     // the line sits at a fixed spot over the resting sprite (not tied to the wobbling jelly bounds) so it never shakes
-    if(speechEl.classList.contains('show')){ speechEl.style.left=Math.round(pet.x+pet.size/2)+'px'; speechEl.style.top=Math.round(pet.y+pet.size-heightScale*pet.size-12)+'px'; }
+    if(speechEl.classList.contains('show')){ speechEl.style.left=Math.round(pet.x+pet.size/2)+'px'; speechEl.style.top=Math.round(pet.y+pet.size-heightScale*pet.size-(studyShown?26:12))+'px'; }
     if(chuteOn){ const cw=pet.size*1.35, chh=cw*1.081, sway=Math.sin(now/420)*7;
       chute.style.width=cw+'px'; chute.style.left=(pet.x+pet.size/2-cw/2+sway)+'px'; chute.style.top=(pet.y-chh+pet.size*0.18)+'px'; }
     if(foodOn){ foodT+=dt; const dur=0.62, p=Math.min(1,foodT/dur), fw=pet.size*0.5;

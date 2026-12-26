@@ -17,3 +17,4 @@ test('wiring: only at rest in a running block, gone when the buddy hides, still 
   const app = read('src/renderer/app.js'), page = read('src/renderer/index.html'); assert.ok(page.includes('id="book"') && page.indexOf('book.js') < page.indexOf('app.js'));
   assert.ok(app.includes("studyFocus && !chuteOn && RESTING.has(pet.state) ? SBBook.bookFor(curChar) : null")); assert.ok(app.includes("if(!pet.show){ cos.hide(); bookEl.style.display='none';")); assert.ok(app.includes("if(!calm){ bookEl.classList.remove('turn')"));
 });
+test('the spoken line leaves room for the study timer above the head', () => { assert.ok(/heightScale\*pet\.size-\(studyShown\?26:12\)\)\+'px'/.test(read('src/renderer/app.js'))); });

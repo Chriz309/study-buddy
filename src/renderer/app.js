@@ -6,7 +6,7 @@
   const glc=$('#gl'), faceSvg=$('#face'), fx=$('#fx'), speechEl=$('#speech'), chute=$('#chute'), food=$('#food');
   if(window.PARACHUTE_ART) chute.src=window.PARACHUTE_ART;
   if(window.FOOD_ART) food.src=window.FOOD_ART;
-  let flapT=0, chuteOn=false, foodT=0, foodOn=false;
+  let flapT=0, flapI=0, chuteOn=false, foodT=0, foodOn=false;
   const CHARS={
     blob:  {art:window.BLOB_ART,  float:false, swirl:false, vectorFace:true},
     ghost: {art:window.GHOST_ART, float:true,  swirl:true,  vectorFace:true},
@@ -38,9 +38,9 @@
     // Pebble the penguin: same recipe (scripts/draw_penguin.js)
     penguin:{poses:(window.PENGUIN_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
             walk:['walk1','walk2']},
-    // Ember the baby dragon: same recipe (scripts/draw_dragon.js)
-    dragon:{poses:(window.DRAGON_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
-            walk:['walk1','walk2'], flap:['fly1','fly2']},
+    // Ember the dragon: 96x80 frames (scripts/draw_dragon.js), wider than the rest because of the wings. `flick` = frames that take turns while a pose is held
+    dragon:{poses:(window.DRAGON_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:260,damp:9,squish:0.6},
+            walk:['walk1','walk2','walk3','walk4'], flap:['fly1','fly2','fly3','fly2'], sway:['idle','idle2'], flick:['fire2','fire3']},
   };
   // per-pose height scale so a lying cat doesn't look bigger than a standing one
   // heights chosen so the cat's head is the same size in every pose (all frames share one art scale)
@@ -48,7 +48,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2, robot:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:4/3, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2, robot:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -122,8 +122,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
              surprised:'surprised', shocked:'error', frazzled:'error', sleep:'sleep', read:'read', dance1:'dance1', dance2:'dance2', scan1:'scan1', scan2:'scan2', error:'error', boot1:'boot1', boot2:'boot2' },
     penguin:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'slide1', dive:'slide2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', slide:'slide1', slideb:'slide2', gift:'gift', fish:'fish', snack:'snack', waddlel:'waddle1', waddler:'waddle2' },
-    dragon:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly1', fly:'fly1', dive:'fly2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
-             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', spark:'fire1', fire:'fire2', roast:'roast', munch:'munch' },
+    dragon:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly2', fly:'fly1', dive:'fly3', flex:'proud', happy:'happy', drag:'surprised', juggling:'happy',
+             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', inhale:'inhale', spark:'fire1', fire:'fire2', roast:'roast', munch:'munch', proud:'proud', roar:'roar' },
   };
   const RESTING=new Set(['idle','sit','sleep','land','crouch']);
   const reads=()=>!!poseImgs[curChar+'/read'];   // has a reading frame: reads while you focus
@@ -359,8 +359,9 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
         if(walkDist>=step){ walkDist%=step; walkFrame=(walkFrame+1)%WALK.length; swapTex(WALK[walkFrame]); }
       } else { walkDist=0; walkFrame=0; }
       // wings: down on the beat, up a little slower; Reduce motion glides on open wings
-      const flap=CHARS[curChar].flap;
-      if(flap && flap.includes(curPose) && !(settings&&settings.reduceMotion)){ flapT+=dt; if(flapT>(curPose===flap[0]?0.13:0.17)){ flapT=0; swapTex(curPose===flap[0]?flap[1]:flap[0]); } }
+      const cfgA=CHARS[curChar], flick=cfgA.flick&&cfgA.flick.includes(curPose), flap=flick?cfgA.flick:cfgA.flap;
+      if(flap && flap.includes(curPose) && !(settings&&settings.reduceMotion)){ flapT+=dt; if(flap[flapI%flap.length]!==curPose) flapI=flap.indexOf(curPose);
+        if(flapT>(flick?0.09:flap.length>2?0.1:curPose===flap[0]?0.13:0.17)){ flapT=0; flapI=(flapI+1)%flap.length; swapTex(flap[flapI]); } }
       // gentle breathing + the occasional ear-perk so it feels alive at rest
       if(['idle','sit'].includes(pet.state) && !(settings&&settings.reduceMotion)){ breatheT+=dt;
         if(breatheT>2.1){ breatheT=0; jelly.squash(Math.random()<0.25?0.07:0.035); } }

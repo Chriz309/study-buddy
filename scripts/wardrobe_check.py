@@ -39,7 +39,7 @@ BASE = {'hero': js_frames('art-hero.js'), 'wizard': js_frames('art-wizard.js'), 
         'cat': {**js_frames('art-cat.js'), **js_frames('art-cat-mischief.js')},
         'blob': {'front': with_face(body('art.js')), 'back': body('art.js')},
         'ghost': {'front': with_face(body('art-ghost.js')), 'back': body('art-ghost.js')}}
-TARGET_H = {'hero': 160, 'wizard': 144, 'cat': 200, 'blob': 130, 'ghost': 160, 'panda': 216, 'owl': 216, 'dragon': 216, 'penguin': 216, 'fox': 216, 'octopus': 216, 'capybara': 216, 'robot': 216}
+TARGET_H = {'hero': 160, 'wizard': 144, 'cat': 200, 'blob': 130, 'ghost': 160, 'panda': 216, 'owl': 216, 'dragon': 240, 'penguin': 216, 'fox': 216, 'octopus': 216, 'capybara': 216, 'robot': 216}
 PIXEL = ('hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus', 'capybara', 'robot')
 
 

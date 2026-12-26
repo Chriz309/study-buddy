@@ -85,12 +85,13 @@
     walk1: P([38, 11, 2, 0], [50, 26, 3, 0, 0.5], [46, 42, 2, 0]), walk2: P([38, 13, 2, 0], [50, 28, 3, 0, 0.5], [46, 44, 2, 0]),
   } };
 
-  // ---- Ember: 72x72 frames, items at 2x; hats sit between the horns. Breathing fire Ember stands further left, a tie would burn. ----
-  const drg = (dy, tie = true) => P([36, 11 + dy, 2, 0], [36, 25 + dy, 3, 0], tie ? [36, 44 + dy, 2, 0] : null);
-  const DRAGON = { w: 72, h: 72, poses: {
-    idle: drg(0), happy: drg(0), surprised: drg(-1), fly1: drg(0), fly2: drg(0), sleep: drg(7), read: drg(1, false), roast: drg(0), munch: drg(0),
-    walk1: P([38, 11, 2, 0], [48, 24, 3, 0, 0.5], [40, 43, 2, 0]), walk2: P([38, 12, 2, 0], [48, 25, 3, 0, 0.5], [40, 44, 2, 0]),
-    fire1: P([23, 12, 2, 0], [32, 25, 3, 0, 0.5], null), fire2: P([23, 12, 2, 0], [32, 25, 3, 0, 0.5], null),
+  // ---- Ember: 96x80 frames, items at 2x; hats sit between the horns. With a flame in front of the chest a tie would burn. ----
+  const drg = (dy, tie = true) => P([48, 14 + dy, 2, 0], [48, 27 + dy, 3, 0], tie ? [48, 45 + dy, 2, 0] : null);
+  const drs = (dx, dy, tie = true) => P([68 + dx, 18 + dy, 2, 8], [74 + dx, 26 + dy, 3, 0, 0.5], tie ? [62 + dx, 45 + dy, 2, 14] : null);   // side: dx, dy = how far the head is from where it is on a walk
+  const DRAGON = { w: 96, h: 80, poses: {
+    idle: drg(0), idle2: drg(0), happy: drg(0), surprised: drg(-1), proud: drg(-1), roar: drg(-1), read: drg(2, false), roast: drg(0), munch: drg(0),
+    walk1: drs(0, 0), walk2: drs(0, -1), walk3: drs(0, 0), walk4: drs(0, -1), fly1: drs(4, 7, false), fly2: drs(4, 6, false), fly3: drs(4, 5, false),
+    sleep: drs(-29, 32, false), inhale: drs(-33, -3, false), fire1: drs(-29, 0, false), fire2: drs(-29, 0, false), fire3: drs(-29, 0, false),
   } };
 
   // ---- Pebble: 72x72 frames, items at 2x; the tuft pokes out behind a hat. Things in the flippers cover the tie. ----

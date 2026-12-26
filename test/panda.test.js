@@ -12,7 +12,7 @@ const { ROOT, LAYOUTS, freshEngine, run, rng, decodeArt } = require('./helpers')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app = read('src/renderer/app.js');
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(app)[1])();
-const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true }, capybara: { file: 'art-capybara.js', art: 'CAPYBARA_ART', size: 72 }, robot: { file: 'art-robot.js', art: 'ROBOT_ART', size: 72 } };
+const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 96, h: 80 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true }, capybara: { file: 'art-capybara.js', art: 'CAPYBARA_ART', size: 72 }, robot: { file: 'art-robot.js', art: 'ROBOT_ART', size: 72 } };
 const S = 100;
 function setup(layout, pos, float) {
   const E = freshEngine(), log = { events: [], states: new Set() };
@@ -27,9 +27,9 @@ for (const [id, b] of Object.entries(BUDDIES)) {
   const ART = decodeArt(b.file, b.art);
   test(`${id}: art frames share one canvas, stand on its bottom edge and are never empty`, () => {
     for (const [k, im] of Object.entries(ART)) {
-      assert.deepEqual([im.w, im.h], [b.size, b.size], k);
+      assert.deepEqual([im.w, im.h], [b.size, b.h || b.size], k);
       let low = -1, n = 0; for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const a = im.data[(y * im.w + x) * 4 + 3]; assert.ok(a === 0 || a === 255, k + ' has soft pixels'); if (a) { n++; low = y; } }
-      assert.ok(n > 600, k + ' is nearly empty'); if (k !== 'ball') assert.ok(low >= im.h - 3, k + ' floats: lowest row ' + low);
+      assert.ok(n > 600, k + ' is nearly empty'); if (k !== 'ball' && !/^fly\d$/.test(k) || id === 'owl') assert.ok(low >= im.h - 3, k + ' floats: lowest row ' + low);
     }
   });
   test(`${id}: every mapped state has a frame, and the page + shop load the art`, () => {

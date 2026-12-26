@@ -21,7 +21,7 @@ const flip = (side, k) => { const [d] = FLIP[k]; return g((k === 'hold' ? `<path
 const head = (o) => pa(FACE, C.wh) + clip(`<path d="${FACE}"/>`, el(44, 35, 9, 6, C.w2)) + (o.blush ? el(25, 31.500, 2.800, 1.700, C.pk) + el(47, 31.500, 2.800, 1.700, C.pk) : '') + eye(29, 25, o) + eye(43, 25, o) + beak(o);
 const front = (h = {}, o = {}) => { const fl = o.arms || 'rest', inFront = fl === 'hold';
   return (o.feet === false ? '' : foot(27, o.lift) + foot(45, o.lift2 == null ? o.lift : o.lift2)) + (inFront ? '' : flip('l', fl) + flip('r', o.arm2 || fl)) + tuft +
-    pa(BODY, C.m) + clip(`<path d="${BODY}"/>`, el(56, 46, 13, 30, C.d) + el(30, 11, 9, 3.400, C.l, 'rotate(-16 30 11)') + el(16.500, 47, 2, 9, C.l, 'rotate(6 16.500 47)') + pa(TUM, C.wh) + clip(`<path d="${TUM}"/>`, el(47, 60, 11, 15, C.w2) + el(39, 69, 14, 4, C.w3))) +
+    pa(BODY, C.m) + clip(`<path d="${BODY}"/>`, el(56, 46, 13, 30, C.d) + el(30, 11, 9, 3.400, C.l, 'rotate(-16 30 11)') + pa(TUM, C.wh) + clip(`<path d="${TUM}"/>`, el(47, 60, 11, 15, C.w2) + el(39, 69, 14, 4, C.w3))) +
     g(head(h), `translate(0 ${o.hy || 0})`) + (o.over || '') + (inFront ? flip('l', fl) + flip('r', fl) : ''); };
 const book = pa('M17 49 L36 53 L55 49 L55 65 L36 69 L17 65 Z', C.rd) + pa('M36 53 L55 49 L55 65 L36 69 Z', C.rs) + pa('M19 47.500 Q28 46.500 36 51 Q44 46.500 53 47.500 L53 51 Q44 50 36 55 Q28 50 19 51 Z', C.pg) + ln('M36 52 V68', C.line, 1.200) + ln('M26 56 v7 M22.500 59.500 h7 M23.500 57 l5 5 M28.500 57 l-5 5', C.ic, 1.300);
 const stone = (y, s = 1) => g(pa('M-8 4 C-9 -2 -4 -6 1 -6 C7 -6 10 -1 9 4 C6 7 -5 7 -8 4 Z', C.p1) + pa('M-1 6 C6 6 9 4 9 2 C10 -1 8 -4 6 -5 C7 1 4 4 -1 6 Z', C.p2) + el(-2.500, -2.500, 3, 1.500, C.p3, 'rotate(-20)'), `translate(36 ${y}) scale(${s})`);

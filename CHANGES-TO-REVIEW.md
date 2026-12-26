@@ -78,7 +78,7 @@ Before and after: [Study](docs/review/before-after-study.png). The code these fo
 | 14 | **Boo talks and naps as often as the others.** It was four times as much. | `fc433dc` *clean* |
 | 23 | **Eight new costumes** (4,000 to 25,000 Sparks): bunny ears, propeller cap, pirate hat, halo, heart glasses, eye patch, little bell, flower garland. [Picture](docs/review/new-costumes.png) | `e140859` |
 | 24 | **The gumball machine shows how far the next buddy is**, in Sparks and in focus time. The button disappears once the collection is complete. [Picture](docs/review/crank-progress.png) | `9c7a9b3` |
-| 35 | **What's new.** After an update a card at the top of the window lists the news until "Got it"; the buddy mentions it once. New users never see it. The public release page gets a [real text](docs/releases/0.10.0.md) instead of only the version number | [picture](docs/review/whats-new.png) | `adc5305` |
+| 35 | **What's new.** After an update a card at the top of the window lists the news until "Got it"; the buddy mentions it once. New users never see it. The public release page gets a [real text](docs/releases/0.10.0.md) instead of only the version number. [Picture](docs/review/whats-new.png) | `adc5305` |
 
 ## 6. Bugs fixed
 
@@ -98,7 +98,7 @@ Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version num
 
 ## Before you publish
 
-This test build is called **0.10.0-beta.5**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
+This test build is called **0.10.0-beta.6**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Please try these on your own PC
 

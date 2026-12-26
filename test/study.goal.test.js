@@ -105,3 +105,10 @@ test('chime: three sounds, quiet, never two on top of each other, no sound devic
   const main = require('fs').readFileSync(require('path').join(__dirname, '../src/main/main.js'), 'utf8'), html = require('fs').readFileSync(require('path').join(__dirname, '../src/renderer/index.html'), 'utf8');
   assert.ok(/if \(store\.get\(\)\.settings\.sound\) petEventOut\('chime'/.test(main)); assert.ok(html.indexOf('chime.js') > 0 && html.indexOf('chime.js') < html.indexOf('src="app.js"')); assert.equal(require('../src/shared/catalog').DEFAULTS.settings.sound, false, 'off until you want it');
 });
+test('chime: the sound device is let go after the last note, so the PC can go to sleep', () => {
+  const C = require('../src/renderer/chime'), param = () => ({ setValueAtTime() {}, exponentialRampToValueAtTime() {} }); let osc = [], off = 0, on = 0;
+  const ctx = { currentTime: 0, state: 'suspended', resume() { on++; }, suspend() { off++; }, createGain: () => ({ gain: param(), connect() {} }), createOscillator: () => { const o = { frequency: {}, connect() {}, start() {}, stop() {} }; osc.push(o); return o; } };
+  C._reset(); assert.equal(C.play('focus', () => ctx, 10000), true); assert.equal(on, 1); const first = osc; osc = [];
+  first.slice(1).forEach(o => o.onended()); assert.equal(off, 0, 'one note still sounds');
+  assert.equal(C.play('break', () => ctx, 20000), true); first[0].onended(); assert.equal(off, 0, 'a newer chime is playing'); osc.forEach(o => o.onended()); assert.equal(off, 1); C._reset();
+});

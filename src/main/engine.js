@@ -8,7 +8,7 @@ const sign=(v)=>v<0?-1:1;
 const geo=require('../shared/geometry');
 // "nothing changed for this long" = stuck, pick something new. A walk across a wide desktop or a parachute drop legitimately takes longer than
 // a rest, so moving states get more time (7 s used to cut every walk over ~900 px short and re-decide in the middle of a long fall).
-const STUCK_MS=7000, STUCK_MOVING_MS=30000;
+const STUCK_MS=7000, STUCK_MOVING_MS=30000, NO_PROGRESS_MS=900;   // NO_PROGRESS_MS: a walk that gets no closer for this long is over (never walk on the spot against an edge)
 
 const Engine = {
   hooks:{}, size:140, baseSpeed:80, moveType:'walk', gait:'hop',
@@ -111,9 +111,9 @@ const Engine = {
     switch(b){
       case 'walk': { let a=x0+mid, b=x1-mid; if(this.onLedge()){ a=this.ledge.x0+mid*0.5; b=this.ledge.x1-mid*0.5; } // hop along the window edge when perched
         if(this.settings.reduceMotion){ const c=this.pos.x+mid, r=this.size*3; a=Math.max(a,c-r); b=Math.max(a,Math.min(b,c+r)); }   // a few steps, not the whole screen
-        this.target=this._onFloorX(rnd(a,b)); this.setState('walk',1e9); break; }
+        this.target=this._onFloorX(rnd(a,b))-mid; this.setState('walk',1e9); break; }   // a..b is where the sprite's CENTRE may go, the target is its left side
       case 'zoom': { const a=x0+mid, b2=x1-mid, cx=this.pos.x+mid, far=(cx-a)>(b2-cx)?[a,cx-(b2-a)*0.35]:[cx+(b2-a)*0.35,b2];   // a long dash to the far side
-        this.target=this._onFloorX(clamp(rnd(Math.min(far[0],far[1]),Math.max(far[0],far[1])),a,b2)); this._zoom=true; this.setState('walk',1e9); this.hooks.event&&this.hooks.event('wiggle'); break; }
+        this.target=this._onFloorX(clamp(rnd(Math.min(far[0],far[1]),Math.max(far[0],far[1])),a,b2))-mid; this._zoom=true; this.setState('walk',1e9); this.hooks.event&&this.hooks.event('wiggle'); break; }
       case 'idle': this.setState('idle',rnd(1200,3000)); break;
       case 'sit': this.setState('sit',rnd(2500,6000)); break;
       case 'sleep': this.nap(); break;
@@ -160,6 +160,12 @@ const Engine = {
       if(this._climbStopY!=null && this.pos.y<=this._climbStopY){ // reached the window top -> perch
         this.pos.y=this._climbStopY; this._wantClimb=false; this._climbStopY=null; this.onFloor=true; this.vel.y=0; this.setState('idle',rnd(800,1800)); return; }
       if(this.pos.y<this.world.y0+rnd(10,60)){ this._wantClimb=false; this._climbStopY=null; this.onFloor=false; this.vel.y=0; this.setState('fall',1e9); } return; }
+    if(this.state==='walk'){
+      if(this.target==null){ if(this.onFloor&&!this._wantClimb) this.setState('idle',400); }          // nowhere to go (pulled back onto a monitor, settled): stand, do not walk on the spot
+      else { this.target=clamp(this.target,x0,x1-this.size); const left=Math.abs(this.target-this.pos.x);
+        if(this._wayFor!==this.target||left<this._wayLeft-2){ this._wayFor=this.target; this._wayLeft=left; this._wayAt=now; }
+        else if(this.onFloor&&left>=this.size*0.35&&now-this._wayAt>NO_PROGRESS_MS){ this._wayFor=null; this.target=null; this._wantClimb=this._peeking=this._zoom=false; this._climbStopY=null; this.setState('idle',rnd(500,1200)); } }
+    } else this._wayFor=null;
     if(this.state==='walk'&&this.target!=null&&this.onFloor){ const d=this.target-this.pos.x, hp=(this.settings.speed||1);
       if(Math.abs(d)<this.size*0.35){ this.pos.x=this.target; this.target=null; this._zoom=false;
         if(this._peeking){ this._peeking=false; this.hooks.event&&this.hooks.event('look'); this.setState('idle',rnd(900,1800)); }

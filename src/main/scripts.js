@@ -572,6 +572,33 @@ function octoInk(R = Math.random) {
   }, R));
 }
 
+// bubbles: puffs its cheeks, blows a stream of small ones, then one far too big one. It pops.
+function octoBubbles(R = Math.random) {
+  return floating(spell('bubbles', 13000, (c) => {
+    const { e } = c, bob = hover(c, 0.05), fizz = pace(0.22);
+    return [
+      { d: 0.8, st: 'puff1', on: () => ev(e, 'popup', { text: 'Deep breath...' }), f: bob },
+      { d: 1.8, st: 'puff2', f: (e, k, dt) => { bob(e, k, dt); fizz(dt, () => ev(e, 'bubbles', { n: 2 })); } },
+      { d: 0.7, st: 'puff1', on: () => ev(e, 'squash', { a: 0.3 }), f: bob },
+      { d: 2.4, st: 'puff2', on: () => ev(e, 'bubbles', { big: true, ms: 2400 }), f: bob },
+      { d: 0.7, st: 'surprised', on: () => { ev(e, 'popup', { text: 'Pop!' }); ev(e, 'squash', { a: 0.25 }); }, f: bob },
+      { d: 1.4, st: 'happy', on: () => ev(e, 'bubbles', { n: 6 }), f: bob },
+    ];
+  }, R));
+}
+
+// lap: a proper swim. A wide figure of eight through the open water, strokes and all.
+function octoLap(R = Math.random) {
+  return floating(spell('lap', 16000, (c) => {
+    const { e, S, D } = c, y0 = e.pos.y, room = c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, rx = Math.min(room / 2, S * (3 + c.R() * 1.5)), up = y0 - D.y0 - 4, down = D.y1 - S - 4 - y0, ry = Math.min(S * 1.3, Math.max(up, down)), sy = up >= down ? -1 : 1, bob = hover(c);
+    let px = c.x0; return [
+      { d: 0.6, st: 'happy', on: () => ev(e, 'popup', { text: 'Swim time!' }), f: bob },
+      { d: clamp(rx * 7 / (S * 2.2), 5, 10), st: 'fly', on: () => { ev(e, 'bubbles', { n: 5 }); ev(e, 'launch'); px = e.pos.x; }, f: (e, k) => { const a = ease(k) * Math.PI * 2, x = c.x0 + c.dir * rx * (1 - Math.cos(a)), y = clamp(y0 + sy * ry * Math.sin(a) ** 2 * (0.6 + 0.4 * Math.sin(a * 2)), D.y0 + 4, D.y1 - S - 4); if (Math.abs(x - px) > 0.4) e.facing = x > px ? 1 : -1; px = x; e.pos.x = x; e.pos.y = y; } },
+      { d: 1.4, st: 'happy', on: () => { ev(e, 'bubbles', { n: 6 }); ev(e, 'popup', { text: 'Personal best!' }); }, f: bob },
+    ];
+  }, R));
+}
+
 // juggle: three balls, three rounds, each one quicker. The last catch is a close call.
 function octoJuggle(R = Math.random) {
   return floating(spell('juggle', 13000, (c) => {
@@ -838,12 +865,12 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   dragon: { soar: dragonSoar, loop: dragonLoop, roar: dragonRoar, toast: dragonToast, hiccups: dragonHiccups },
   penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing },
   fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
-  octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask },
+  octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask, bubbles: octoBubbles, lap: octoLap },
   capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon },
   robot: { dance: cogDance, scan: cogScan, update: cogUpdate } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['soar', 'loop', 'roar', 'toast', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['soar', 'loop', 'roar', 'toast', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask', 'bubbles', 'lap'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { soar: 0.36, loop: 0.2, roar: 0.18, toast: 0.16, hiccups: 0.1 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { soar: 0.36, loop: 0.2, roar: 0.18, toast: 0.16, hiccups: 0.1 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.2, juggle: 0.2, multitask: 0.15, bubbles: 0.25, lap: 0.2 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

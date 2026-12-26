@@ -84,7 +84,7 @@ function createCompanions(d) {
   function create(id) {
     const c = d.characterById(id), e = mkEngine(), idx = sats.size;
     const s = { id, engine: e, win: null, ready: false, shown: null, interactive: false, topAt: 0, topChk: 0, localX: 0, localY: 0, want: null, fx: 0, fy: 0,
-      grabOff: null, dragPingAt: 0, dragStartAt: 0, calmSkip: 0, motion: { x: NaN, y: NaN, until: 0 }, vx: 0, lastPx: null, lastPt: 0, hcCur: null,
+      grabOff: null, dragPingAt: 0, dragStartAt: 0, calmSkip: 0, motion: { x: NaN, y: NaN, until: 0 }, vx: 0, vy: 0, lastPx: null, lastPy: null, lastPt: 0, hcCur: null,
       health: createInputHealth(), gov: backoff.createGovernor({ base: 1000, max: 30000, cap: 5 }), reviveAt: 0, dead: false };
     e.init({ state: () => {}, event: (type, data) => onEvent(s, type, data) }, now());
     e.setWorld(d.worldDisplays());
@@ -171,10 +171,10 @@ function createCompanions(d) {
   }
   function send(s, t) {
     const e = s.engine;
-    if (s.lastPx != null && t > s.lastPt) { const v = (e.pos.x - s.lastPx) / ((t - s.lastPt) / 1000); if (Number.isFinite(v)) s.vx += (v - s.vx) * 0.3; }
-    s.lastPx = e.pos.x; s.lastPt = t;
+    if (s.lastPx != null && t > s.lastPt) { const v = (e.pos.x - s.lastPx) / ((t - s.lastPt) / 1000); if (Number.isFinite(v)) s.vx += (v - s.vx) * 0.3; const w = (e.pos.y - s.lastPy) / ((t - s.lastPt) / 1000); if (Number.isFinite(w)) s.vy += (w - s.vy) * 0.3; }
+    s.lastPx = e.pos.x; s.lastPy = e.pos.y; s.lastPt = t;
     const mf = e.mischief;   // the wizard's self effects (shrink / rainbow / fade) ride the same fields as the lead
-    s.win.webContents.send('pet', { show: true, x: s.localX, y: s.localY, fx: s.fx || 0, fy: s.fy || 0, size: e.size, state: e.state, facing: e.facing, vx: Math.round(s.vx),
+    s.win.webContents.send('pet', { show: true, x: s.localX, y: s.localY, fx: s.fx || 0, fy: s.fy || 0, size: e.size, state: e.state, facing: e.facing, vx: Math.round(s.vx), vy: Math.round(s.vy),
       clip: null, rot: mf && mf.rot ? Math.round(mf.rot) : 0,
       sc: mf && Number.isFinite(mf.sc) ? clamp(mf.sc, 0.3, 1) : 1, hue: mf && Number.isFinite(mf.hue) ? Math.round(mf.hue) : 0, alpha: mf && Number.isFinite(mf.alpha) ? clamp(mf.alpha, 0, 1) : 1 });
   }

@@ -292,14 +292,15 @@ function positionPetWindow() {
     else if (b.x !== x || b.y !== y) petWin.setPosition(x, y);
   } catch (e) { /* transient bad value, skip this frame rather than crash */ }
 }
-let _lastPx = null, _lastPt = 0, _vx = 0;
+let _lastPx = null, _lastPt = 0, _vx = 0, _lastPy = null, _vy = 0;
 function sendPet() {
   // horizontal speed (DIP/s, smoothed) so the renderer can lock the walk cycle to distance
   const now = Date.now();
   if (_lastPx != null && now > _lastPt) { const v = (engine.pos.x - _lastPx) / ((now - _lastPt) / 1000); if (Number.isFinite(v)) _vx += (v - _vx) * 0.3; }
-  _lastPx = engine.pos.x; _lastPt = now;
+  if (_lastPy != null && now > _lastPt) { const v = (engine.pos.y - _lastPy) / ((now - _lastPt) / 1000); if (Number.isFinite(v)) _vy += (v - _vy) * 0.3; }   // the octopus leans into its strokes
+  _lastPx = engine.pos.x; _lastPy = engine.pos.y; _lastPt = now;
   const mf = engine.mischief;   // set only while a mischief script runs: clip line (peeking out of the taskbar) and tilt
-  petWin.webContents.send('pet', { show: true, x: petWin._localX, y: petWin._localY, fx: petWin._fx || 0, fy: petWin._fy || 0, size: engine.size, state: engine.state, facing: engine.facing, vx: Math.round(_vx),
+  petWin.webContents.send('pet', { show: true, x: petWin._localX, y: petWin._localY, fx: petWin._fx || 0, fy: petWin._fy || 0, size: engine.size, state: engine.state, facing: engine.facing, vx: Math.round(_vx), vy: Math.round(_vy),
     clip: mf && mf.clipY != null ? Math.round(mf.clipY - (engine.pos.y - petWin._localY)) : null, rot: mf && mf.rot ? Math.round(mf.rot) : 0,
     sc: mf && Number.isFinite(mf.sc) ? Math.max(0.3, Math.min(1, mf.sc)) : 1, hue: mf && Number.isFinite(mf.hue) ? Math.round(mf.hue) : 0, alpha: mf && Number.isFinite(mf.alpha) ? Math.max(0, Math.min(1, mf.alpha)) : 1 });
 }

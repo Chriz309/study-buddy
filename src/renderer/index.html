@@ -25,6 +25,10 @@ body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none
 /* arcade fx for Captain Cram: dust puff, sparkle, +1 INT! pop-up, cape/speed trail */
 .smoke { position: absolute; background: #3a3a40; pointer-events: none; image-rendering: pixelated; animation: smoke 1.1s ease-out forwards; }
 @keyframes smoke { 0% { opacity: .9; transform: translate(0,0) scale(.7);} 100% { opacity: 0; transform: translate(var(--dx),-52px) scale(1.7);} }
+.bubble { position: absolute; pointer-events: none; image-rendering: pixelated; background-size: 100% 100%; animation: bubble 1.6s ease-out forwards; }
+@keyframes bubble { 0% { opacity: 0; transform: translate(0,0) scale(.6);} 12% { opacity: 1;} 45% { transform: translate(calc(var(--dx,0px)*.6 + 4px),calc(var(--dy,-40px)*.45)) scale(1);} 85% { opacity: 1;} 100% { opacity: 0; transform: translate(var(--dx,0px),var(--dy,-40px)) scale(1);} }
+.bubble.big { animation-name: bigbubble; animation-timing-function: ease-in-out; }
+@keyframes bigbubble { 0% { transform: scale(.08);} 55% { transform: translate(0,0) scale(1);} 100% { transform: translate(0,var(--dy)) scale(1.05);} }
 .dust { position: absolute; background: #cbb89a; pointer-events: none; image-rendering: pixelated; animation: dust .6s ease-out forwards; }
 @keyframes dust { 0% { opacity: .95; transform: translate(0,0) scale(1);} 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(.4);} }
 .sparkle { position: absolute; pointer-events: none; image-rendering: pixelated; animation: sparkle .75s steps(6) forwards;
@@ -50,7 +54,7 @@ body { font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none
 @keyframes tflick { from { transform: scale(1); opacity: 1;} to { transform: scale(var(--ts,.7)); opacity: .75;} }
 /* Reduce motion: effects fade in place instead of flying, and the fire trail holds still (the engine calms the movement itself) */
 .rm .heart, .rm .zzz, .rm .pop { animation: rmfade 1.6s ease-out forwards; }
-.rm .smoke, .rm .dust, .rm .sparkle { display: none; }
+.rm .smoke, .rm .bubble, .rm .dust, .rm .sparkle { display: none; }
 .rm #trail i { animation: none; }
 @keyframes rmfade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes zfloat { 0% { opacity: 0; transform: translate(0,0) scale(.6);} 20% { opacity: 1;} 100% { opacity: 0; transform: translate(16px,-42px) scale(1.1);} }

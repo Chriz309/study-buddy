@@ -38,15 +38,28 @@ const pad = (x, y, n) => `<rect x="${x - 8}" y="${y - 6}" width="16" height="13"
 const busy = (k) => both(...IN.rest, true) + pad(19, 62, k ? 3 : 2) + pad(53, 62, k ? 2 : 3) + arm(k ? 'M26 44 C18 46 14 50 16 56' : 'M26 44 C20 46 18 50 21 56', [], true) + mir(arm(k ? 'M26 44 C20 46 18 50 21 56' : 'M26 44 C18 46 14 50 16 56', [], true)) + pencil(k ? 12 : 17, 57, 55) + pencil(k ? 50 : 55, 57, 55) +
   arm(...OUT.up) + mir(arm(...OUT.up)) + head({ half: true }, 'translate(0 2)') + mug(8, k ? 15 : 17) + pencil(64, k ? 17 : 15, -70);
 // swimming to the right: head first, arms trailing. k 0 = arms together, 1 = arms spread
-const swim = (k) => { const T = k ? [['M30 26 C20 20 12 16 4 17', [[12, 17.500], [20, 21]]], ['M28 34 C18 33 10 33 3 36', [[10, 34], [19, 34]]], ['M28 42 C19 45 11 50 5 57', [[11, 50.500], [19, 45.500]]], ['M31 48 C25 54 19 61 16 67', [[20, 59.500], [25, 54]]]]
-    : [['M30 32 C20 30 11 29 3 32', [[11, 30], [20, 31]]], ['M28 38 C18 38 10 39 3 43', [[10, 40], [19, 38.500]]], ['M29 44 C20 46 11 49 5 54', [[12, 49], [20, 46]]], ['M32 49 C24 53 17 58 12 64', [[17, 58.500], [24, 53]]]];
-  return g(T.map((t, i) => arm(t[0], t[1], i % 2 === 0)).join('') + g(head({ blank: true }) , 'translate(5 -1) rotate(38 36 28)') + eye(42, 36, {}) + eye(58, 30, {}) + ln('M50 40.500 q3.500 1.600 5.500 -1.600', C.pu, 1.500) + el(37, 43, 2.600, 1.600, C.pk) + el(63.500, 35.500, 1.600, 1.500, C.pk), 'translate(1 3)'); };
+// one tapering arm: walks from (x, y) for `len` px, turning as `ang(u)` says (degrees, 0 = right, 90 = down; u = 0 at the body, 1 at the tip). Suckers on the way.
+const tent = (x, y, len, ang, o = {}) => { const N = 16, P = [[x, y]]; for (let i = 1; i <= N; i++) { const a = ang((i - 0.5) / N) * Math.PI / 180; x += Math.cos(a) * len / N; y += Math.sin(a) * len / N; P.push([x, y]); }
+  const w0 = o.w0 || 7.200, w1 = o.w1 || 3.400, run = (c, add) => P.slice(1).map((q, i) => ln(`M${P[i][0].toFixed(2)} ${P[i][1].toFixed(2)} L${q[0].toFixed(2)} ${q[1].toFixed(2)}`, c, w0 + (w1 - w0) * (i / N) + add)).join('');
+  return run(C.line, 2.200) + run(o.far ? C.d : C.m, 0) + (o.far ? '' : [0.38, 0.58, 0.78].map((u) => { const q = P[Math.round(u * N)]; return el(q[0], q[1], 1.500 - u * .4, 1.400 - u * .4, C.su); }).join('')); };
+const TAU = Math.PI * 2, wave = (u, f, a) => a * u * Math.sin(TAU * (u * .85 - f));
+// resting in the water: four phases of a slow ripple that runs down every arm, one side a little behind the other
+const hover = (f, h = {}) => { const legs = (q) => tent(33, 46, 23.500, (u) => 106 - 26 * u + wave(u, q, 26), { far: true }) + tent(27, 45, 27, (u) => 142 - 38 * u - 165 * u ** 4 + wave(u, q + .15, 24)) + tent(22, 42, 33, (u) => 178 - 86 * u - 165 * u ** 3 + wave(u, q + .3, 22));
+  return legs(f) + mir(legs(f + .12)) + head(h); };
+// jet swimming, seven moments of one stroke: the arms open like an umbrella, snap shut (that is the push), and trail behind in a glide. S = how open at the root, L = how open at the tip (it lags)
+const STROKE = [[.16, .1, 1.05], [.4, .12, 1], [.82, .3, .95], [1.120, .9, .92], [.7, 1.250, .96], [.22, .75, 1.09], [.1, .22, 1.1]];
+const swim = (n) => { const [S, L, m] = STROKE[n], ax = 146, A = ax * Math.PI / 180, bx = 31, by = 41, f = n / STROKE.length;
+  const one = (k, far, len) => { const o = k * 11; return tent(bx + Math.sin(A) * -o * .9 * -1, by - Math.cos(A) * o * .9 * -1 * -1, len, (u) => ax - k * (66 * (S + (L - S) * u) + 6) + wave(u, f + k * .1, 13), { far, w0: 7, w1: 3 }); };
+  return [[-.55, 27], [.55, 27], [0, 29]].map(([k, l]) => one(k, true, l)).join('') + [[-1, 26], [1, 25], [-.3, 30], [.3, 30]].map(([k, l]) => one(k, false, l)).join('') +
+    g(head({ blank: true }), `translate(9 -1) rotate(56 36 28) translate(36 28) scale(${(2 - m).toFixed(3)} ${m}) translate(-36 -28)`) + eye(46, 36, {}) + eye(61, 29, {}) + ln('M54.500 40 q3.500 1.200 5 -2', C.pu, 1.500) + el(40.500, 42.500, 2.600, 1.600, C.pk) + el(66.500, 34, 1.600, 1.500, C.pk); };
+// cheeks full of air, lips round
+const puff = (k) => { const legs = (q) => tent(33, 46, 23.500, (u) => 106 - 26 * u + wave(u, q, 26), { far: true }) + tent(27, 45, 27, (u) => 142 - 38 * u - 165 * u ** 4 + wave(u, q + .15, 24)) + tent(22, 42, 28, (u) => 200 + 70 * u + wave(u, q + .3, 14)); return legs(k ? .2 : 0) + mir(legs(k ? .2 : 0)) + head({ blank: true }) + eye(25, 30, { shut: k ? 'happy' : null }) + eye(47, 30, { shut: k ? 'happy' : null }) + el(20, 38.500, 6, 5, C.l) + el(52, 38.500, 6, 5, C.l) + el(20, 39.500, 3.600, 2.400, C.pk) + el(52, 39.500, 3.600, 2.400, C.pk) + el(36, 40, k ? 3.600 : 2.200, k ? 3.600 : 2.400, C.line) + el(36, 40, k ? 2.200 : 1.100, k ? 2.200 : 1.200, C.mo); };
 const cloud = (list, c) => list.map(([x, y, r]) => el(x, y, r, r * .9, c)).join('');
 const INK1 = [[14, 58, 10], [58, 58, 10], [36, 62, 12], [24, 64, 9], [49, 64, 8]], INK2 = [[36, 36, 26], [16, 44, 15], [56, 44, 15], [20, 24, 13], [53, 24, 14], [36, 16, 13], [24, 60, 13], [49, 60, 13], [36, 62, 11]];
 
 const FRAMES = {
-  idle: () => front(), idle2: () => front({}, { arms: 'sway' }), blink: () => front({ shut: 'calm', blush: true }), happy: () => front({ shut: 'happy', open: true }, { arms: 'up' }), surprised: () => front({ wide: true, round: true }, { arms: 'wide', t: 'translate(0 -1)' }),
-  walk1: () => swim(0), walk2: () => swim(1),
+  idle: () => hover(0), idle2: () => hover(.25), idle3: () => hover(.5), idle4: () => hover(.75), blink: () => hover(0, { shut: 'calm', blush: true }), happy: () => front({ shut: 'happy', open: true }, { arms: 'up' }), surprised: () => front({ wide: true, round: true }, { arms: 'wide', t: 'translate(0 -1)' }),
+  walk1: () => swim(0), walk2: () => swim(1), walk3: () => swim(2), walk4: () => swim(3), walk5: () => swim(4), walk6: () => swim(5), walk7: () => swim(6), puff1: () => puff(0), puff2: () => puff(1),
   sleep: () => arm('M20 60 C10 58 5 62 8 66 C12 69 22 67 30 66', [[14, 66]]) + mir(arm('M20 60 C10 58 5 62 8 66 C12 69 22 67 30 66', [[14, 66]])) + g(head({ shut: 'calm' }), 'translate(0 17)') + arm('M18 63 C24 69 32 67 36 66', [[27, 67]]) + mir(arm('M18 63 C24 69 32 67 36 66', [[27, 67]])),
   read: () => front({ half: true }, { outer: false, behind: both('M22 42 C10 43 7 48 8 54', [], false), over: book + tipL + mir(tipL) }), sad: () => front({ half: true, round: true }, { arms: 'hug' }),
   jug1: () => juggle([[12, 22], [36, 6], [60, 22]]), jug2: () => juggle([[20, 11], [52, 11], [61, 27]]), jug3: () => juggle([[11, 27], [28, 6], [54, 13]]),

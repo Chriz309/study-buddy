@@ -28,7 +28,7 @@
             walk:['walk1','walk2']},
     // Squiggle the octopus: same recipe (scripts/draw_octopus.js), but floats like Boo. `sway` = the two resting frames it alternates between
     octopus:{poses:(window.OCTOPUS_ART||{}), float:true, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:7.5,squish:0.9},
-            walk:['walk1','walk2'], sway:['idle','idle2']},
+            walk:['walk1','walk2','walk3','walk4','walk5','walk6','walk7'], sway:['idle','idle2','idle3','idle4'], swayS:0.24, swim:true, bubbles:true},   // swim: drifting shows the walk frames, one jet stroke after the other
     // Biscuit the capybara: same recipe (scripts/draw_capybara.js)
     capybara:{poses:(window.CAPYBARA_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:8.5,squish:0.9},
             walk:['walk1','walk2']},
@@ -54,6 +54,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
   let studyFocus=false;   // a study focus block is running (main sends it via buddy.onStudy)
   let fxSc=1, fxHue=0, fxA=1;   // spell self effects from main (scale about the feet, hue shift, opacity)
+  let swimming=false, swimF=0, swimSlow=0, swimTilt=0, bubT=2;
   let lastRot=0, lastClip=null, tintOn=false, xrayT=0, smokeT=0;
   let dpr=Math.max(1,window.devicePixelRatio||1);
   let jelly, face, settings=null, ready=false, curChar='blob', floatMode=false, images={}, poseImgs={};
@@ -97,7 +98,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     glc.style.filter=f; faceSvg.style.filter=f; }
   // flip to face travel; the dive pose is the flying pose rotated head-down about the sprite's centre
   function applyFacing(){
-    const flip=(directional && pet.facing<0) ? 'scaleX(-1)' : '', lean=(pet.state==='pushing'&&directional)?9:0, spin=(pet.rot||0)+lean, rot=(curChar==='hero' && pet.state==='dive') ? ' rotate(90deg)' : (spin ? ' rotate('+spin+'deg)' : '');
+    const flip=(directional && pet.facing<0) ? 'scaleX(-1)' : '', lean=(pet.state==='pushing'&&directional)?9:0, spin=(pet.rot||0)+lean+(directional&&pet.facing<0?-swimTilt:swimTilt), rot=(curChar==='hero' && pet.state==='dive') ? ' rotate(90deg)' : (spin ? ' rotate('+spin+'deg)' : '');
     // sc shrinks the sprite about its feet: scale about the centre plus a shift down so the feet stay put
     const org=(pet.x+pet.size/2)+'px '+(pet.y+pet.size-heightScale*pet.size/2)+'px', scl=fxSc<1 ? ' scale('+fxSc+')' : '', shift=fxSc<1 ? 'translateY('+((1-fxSc)*heightScale*pet.size/2)+'px) ' : '';
     glc.style.transformOrigin=org; glc.style.transform=(shift+rot.trim()+scl+' '+flip).trim();
@@ -114,7 +115,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
           surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', teach:'teach', turn:'turn1', back:'turn2' },
     fox:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'leap', fly:'leap', dive:'leap', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', leap:'leap', listen:'listen', dig1:'dig1', dig2:'dig2', peek:'peek' },
-    octopus:{ sit:'idle', walk:'walk1', run:'walk1', climb:'walk1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'walk1', dive:'walk2', flex:'happy', happy:'happy', drag:'surprised', juggling:'jug1',
+    octopus:{ sit:'idle', walk:'walk1', run:'walk1', climb:'walk1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'walk1', dive:'walk1', flex:'happy', happy:'happy', drag:'surprised', juggling:'jug1', puff1:'puff1', puff2:'puff2',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', jug1:'jug1', jug2:'jug2', jug3:'jug3', busy1:'busy1', busy2:'busy2', ink1:'ink1', ink2:'ink2' },
     capybara:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'orange2',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', orange1:'orange1', orange2:'orange2', orange3:'orange3', wobble:'wobble', tub1:'tub1', tub2:'tub2', melon1:'melon1', melon2:'melon2' },
@@ -148,10 +149,18 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   function setPose(key){ const cfg=CHARS[curChar]; if(!cfg||!cfg.poses) return;
     const im=texFor(key); if(!im || curPose===key) return; texHue=userHue();
     curPose=key; heightScale=PIX_H[curChar]||(POSE_H[key]||1); jelly.aspect=im.width/im.height; jelly.load(im); jelly.wave=false; applySize(); applyColor(); applyFacing(); ready=true; }
+  // Squiggle in the water: while it drifts, the arms open, snap shut (a little surge and a few bubbles) and trail; it leans the way it goes. Standing still it ripples.
+  function swimStep(dt){ const free=['idle','walk','run','fly'].includes(pet.state)&&!studyFocus, v=Math.hypot(pet.vx||0,pet.vy||0)/(pet.size||100);   // body sizes per second
+    swimSlow=v<0.16?swimSlow+dt:0; const on=free&&(swimming?swimSlow<0.35:v>0.3);
+    if(!on){ if(swimming){ swimming=false; if(free) swapTex('idle'); swayIdx=0; swayT=0; } if(swimTilt){ swimTilt=Math.abs(swimTilt)<1?0:swimTilt*Math.exp(-dt*7); applyFacing(); }
+      bubT-=dt; if(bubT<=0){ bubT=pet.state==='sleep'?1.6:2.5+Math.random()*4; if(pet.show&&!pet.sleep) bubbles(1+Math.floor(Math.random()*2)); } return; }
+    if(!swimming){ swimming=true; swimF=0; } const was=Math.floor(swimF); swimF=(swimF+dt*(5+Math.min(6,v*2.2)))%WALK.length; const i=Math.floor(swimF); swapTex(WALK[i]);
+    if(i!==was&&i===5){ jelly.stretch(.16); bubbles(3,true); }
+    const up=Math.atan2(-(pet.vy||0),Math.abs(pet.vx||0)+20)*57.3, want=Math.max(-40,Math.min(50,(30-up)*0.6)); swimTilt+=(want-swimTilt)*Math.min(1,dt*4); applyFacing(); }
   // lightweight texture swap (same-size walk frames), keeps the soft-body jiggle
   function swapTex(key){ const im=texFor(key); if(!im||curPose===key) return; curPose=key; texHue=userHue(); jelly.aspect=im.width/im.height; jelly.load(im); }
   // quick eye-blink: flick to the closed-eye variant of the current pose, then back
-  const blinkKey=(base)=>(curChar==='wizard'||SPRITE_POSE[curChar]) ? ((base==='idle'||base==='idle2')?'blink':null) : base+'_blink';   // the wizard has one shared closed-eye frame
+  const blinkKey=(base)=>(curChar==='wizard'||SPRITE_POSE[curChar]) ? (/^idle\d?$/.test(base)?'blink':null) : base+'_blink';   // the wizard has one shared closed-eye frame
   function doBlink(){ const base=curPose, bk=blinkKey(base); if(!bk||!poseImgs[curChar+'/'+bk]) return;
     blinking=true; swapTex(bk); setTimeout(()=>{ blinking=false; if(curPose===bk) swapTex(base); }, 140); }
   // multi-pet satellite window: index.html?char=<id> pins this window to one buddy (ignores the lead) and tags its input messages
@@ -161,7 +170,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     floatMode=!!cfg.float; directional=!!cfg.directional; vectorFace=cfg.vectorFace!==false; curChar=id; curPose=null;
     WALK=cfg.walk||WALK; jelly.nearest=!!cfg.nearest; jellyScale=cfg.jelly?cfg.jelly.squish:1;
     jelly.k=cfg.jelly?cfg.jelly.k:135; jelly.damp=cfg.jelly?cfg.jelly.damp:5.3; jelly.squish=jiggle()*jellyScale;
-    trail.style.display='none'; swayIdx=0; swayT=0;
+    trail.style.display='none'; swayIdx=0; swayT=0; swimming=false; swimTilt=0;
     faceSvg.style.display = (vectorFace && pet.show) ? '' : 'none';
     if(cfg.poses){ const keys=Object.keys(cfg.poses); let n=0;           // multi-pose character (cat): preload all, show default
       keys.forEach(k=>{ const key=id+'/'+k; const done=()=>{ if(++n===keys.length) setPose(poseFor(pet.state)); };
@@ -246,7 +255,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       case 'fed': foodOn=true; foodT=0; food.style.display='block'; food.style.opacity='1'; transient('surprised',750); break;
       case 'grab': jelly.stretch(.35); face.setExpr('happy'); break;
       case 'dizzy': transient('dizzy',1700); break;
-      case 'phase': phaseFx(); break;
+      case 'phase': if(CHARS[curChar]&&CHARS[curChar].bubbles) bubbles(7); else phaseFx(); break;   // walking through walls is for ghosts
       case 'look': face.glance(e.dir); break;
       case 'say': speak(e.kind||'idle', !!e.force, e.vars); break;
       case 'resetInput': resetInput(); break;
@@ -260,6 +269,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       case 'chime': if(window.Chime) window.Chime.play(e.kind); break;
       case 'burst': stars(e.n||14); break;
       case 'popup': popup(e.text||'+1 INT!'); break;
+      case 'bubbles': if(e.big) bigBubble(e.ms||1400); else bubbles(e.n||4); break;
       case 'xray': xray(e.ms||500); break;
       case 'smoke': smoke(e.ms||2000); break;
     } });
@@ -280,6 +290,14 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   function smoke(ms){ clearInterval(smokeT); const end=performance.now()+ms; smokeT=setInterval(()=>{ if(performance.now()>end||!pet.show){ clearInterval(smokeT); return; }
     const el=document.createElement('div'); el.className='smoke'; const u=Math.max(4,Math.round(pet.size*0.1)); el.style.width=el.style.height=u*(1+Math.floor(Math.random()*2))+'px';
     el.style.left=(pet.x+pet.size*(0.3+Math.random()*0.4))+'px'; el.style.top=(pet.y+pet.size-heightScale*pet.size*0.85)+'px'; el.style.setProperty('--dx',((Math.random()-.5)*pet.size*0.5)+'px'); fx.appendChild(el); setTimeout(()=>el.remove(),1100); },110); }
+  // ---- bubbles (Squiggle): little pixel rings that rise and wobble; `jet` = pushed out behind, and left behind in the water while the buddy moves on ----
+  const BUB=['..ooo..','.o...o.','o.ww..o','o.w...o','o.....o','.o...o.','..ooo..'], bubUrl=(()=>{ let r=''; BUB.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c!=='.') r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+(c==='w'?'#ffffff':'#8fdcff')+'"/>'; else if(y>0&&y<6&&x>0&&x<6&&!(x===1&&(y===1||y===5))&&!(x===5&&(y===1||y===5))) r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#bfeeff" opacity=".35"/>'; })); return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" shape-rendering="crispEdges">'+r+'</svg>')+'")'; })();
+  function bubbleEl(x,y,sz){ const el=document.createElement('div'); el.className='bubble'; el.style.backgroundImage=bubUrl; el.style.width=el.style.height=sz+'px'; el.style.left=(x-sz/2)+'px'; el.style.top=(y-sz/2)+'px'; fx.appendChild(el); return el; }
+  function bubbles(n,jet){ const S=pet.size, f=pet.facing<0?-1:1, u=Math.max(1,Math.round(S/90)); for(let i=0;i<n;i++) setTimeout(()=>{ if(!pet.show) return; const el=bubbleEl(pet.x+S*(jet?0.5-f*(0.3+Math.random()*0.15):0.5+(Math.random()-.5)*0.3), pet.y+S*(jet?0.65+Math.random()*0.2:0.3), 7*u*(Math.random()<0.4?2:1));
+      el.style.setProperty('--dx',Math.max(-S*0.6,Math.min(S*0.6,-(pet.vx||0)*(jet?0.5:0.3)+(Math.random()-.5)*S*0.25)).toFixed(0)+'px'); el.style.setProperty('--dy',(-(S*(jet?0.35:0.7)+Math.random()*S*0.3)).toFixed(0)+'px'); setTimeout(()=>el.remove(),1600); },i*110); }
+  // one big bubble: blown up at the mouth, floats off, pops
+  function bigBubble(ms){ const S=pet.size, el=bubbleEl(pet.x+S/2,pet.y+S*0.36,Math.round(S*0.62/7)*7); el.classList.add('big'); el.style.setProperty('--dy',(-S*0.85).toFixed(0)+'px'); el.style.animationDuration=ms+'ms';
+    setTimeout(()=>{ el.remove(); const x=pet.x+S/2, y=pet.y-S*0.49; for(let i=0;i<7;i++){ const a=i/7*6.283, d=bubbleEl(x+Math.cos(a)*S*0.22,y+Math.sin(a)*S*0.22,7*Math.max(1,Math.round(S/90))); d.style.setProperty('--dx',(Math.cos(a)*S*0.3).toFixed(0)+'px'); d.style.setProperty('--dy',(Math.sin(a)*S*0.25-S*0.05).toFixed(0)+'px'); d.style.animationDuration='.7s'; setTimeout(()=>d.remove(),700); } },ms); }
   // ---- arcade fx (Captain Cram) ----
   function dust(n,k){ const cx=pet.x+pet.size/2, gy=pet.y+pet.size-2, u=Math.max(3,Math.round(pet.size*0.07));
     for(let i=0;i<n;i++){ const el=document.createElement('div'); el.className='dust'; const sz=u*(1+Math.floor(Math.random()*2));
@@ -358,6 +376,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
         const step=pet.size*0.17;
         if(walkDist>=step){ walkDist%=step; walkFrame=(walkFrame+1)%WALK.length; swapTex(WALK[walkFrame]); }
       } else { walkDist=0; walkFrame=0; }
+      if(CHARS[curChar].swim) swimStep(dt);
       // wings: down on the beat, up a little slower; Reduce motion glides on open wings
       const cfgA=CHARS[curChar], flick=cfgA.flick&&cfgA.flick.includes(curPose), flap=flick?cfgA.flick:cfgA.flap;
       if(flap && flap.includes(curPose) && !(settings&&settings.reduceMotion)){ flapT+=dt; if(flap[flapI%flap.length]!==curPose) flapI=flap.indexOf(curPose);
@@ -367,7 +386,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
         if(breatheT>2.1){ breatheT=0; jelly.squash(Math.random()<0.25?0.07:0.035); } }
       // blink now and then while facing us / sitting (not mid-walk)
       // hero: gentle cape sway while standing (two idle frames)
-      if((curChar==='hero'||curChar==='wizard'||(CHARS[curChar]&&CHARS[curChar].sway)) && !blinking && (curPose==='idle'||curPose==='idle2') && pet.state!=='sleep'){ swayT+=dt; if(swayT>0.55){ swayT=0; swayIdx^=1; swapTex(swayIdx?'idle2':'idle'); } }
+      if((curChar==='hero'||curChar==='wizard'||(CHARS[curChar]&&CHARS[curChar].sway)) && !blinking && /^idle\d?$/.test(curPose) && pet.state!=='sleep'){ const sw=cfgA.sway||['idle','idle2']; swayT+=dt; if(swayT>(cfgA.swayS||0.55)){ swayT=0; swayIdx=(swayIdx+1)%sw.length; swapTex(sw[swayIdx]); } }
       if(!blinking && pet.state!=='sleep' && blinkKey(curPose) && poseImgs[curChar+'/'+blinkKey(curPose)]){ blinkT+=dt;
         if(blinkT>blinkWait){ blinkT=0; blinkWait=2.4+Math.random()*3.6; doBlink(); if(Math.random()<0.3) setTimeout(doBlink,230); } }
     }

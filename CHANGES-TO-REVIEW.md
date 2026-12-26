@@ -66,7 +66,7 @@ Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1
 | 26 | **Study stats show focus time**: today, the last 7 days and your best day. Same picture. | `a1367df` |
 | 28 | **To-do list** on the Study tab, up to 12 tasks. The first open task is shown under the timer while you focus; finished ones stay until the end of the day. [Picture](docs/review/todo-list.png) | `64325dc` |
 | 32 | **Badges.** Twelve milestones on the Study tab (first block, streaks, a two-hour day, daily goals, collecting buddies). Each pays once, 1,000 to 50,000 Sparks; what people already did counts at the first start. The day counts in section 3 leave these rewards out. [Picture](docs/review/badges.png) | `2b14f94` |
-| 38 | **Every buddy reads while you focus.** Blob, Boo, Pib and Captain Cram only sat there; now they hold a book, their eyes follow the lines and a page turns now and then. [Picture](docs/review/reading.png) | `225b5fb` |
+| 38 | **Every buddy reads while you focus.** Blob, Boo, Pib and Captain Cram only sat there; now they hold a book, their eyes follow the lines and a page turns now and then. Extra buddies on the desktop read along too (`1a43f44`): before, only the main one did. [Picture](docs/review/reading.png), [together](docs/review/study-group.png) | `225b5fb` |
 
 Before and after: [Study](docs/review/before-after-study.png). The code these four build on is `3d46522`.
 
@@ -102,11 +102,11 @@ Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version num
 
 ## Before you publish
 
-This test build is called **0.10.0-beta.8**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
+This test build is called **0.10.0-beta.9**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Trying the test build, and going back
 
-1. Open the build page Claude gave you, sign in to GitHub, and download **study-buddy-win** at the bottom. It is a zip with `StudyBuddy-Setup-0.10.0-beta.8.exe` in it.
+1. Open the build page Claude gave you, sign in to GitHub, and download **study-buddy-win** at the bottom. It is a zip with `StudyBuddy-Setup-0.10.0-beta.9.exe` in it.
 2. Quit Study Buddy, then run the installer. Windows may warn about an unknown publisher: More info, Run anyway.
 3. It replaces your 0.9.1 and uses your own Sparks and buddies. When 0.10.0 is published later, it updates itself.
 

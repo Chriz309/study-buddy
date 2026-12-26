@@ -290,7 +290,7 @@ function createCompanions(d) {
     return out;
   }
   const dispOf = (e) => { const x = geo.displayForSprite(e.pos, e.size, e.displays); return x ? x.id : null; };
-  const quiet = (st, g) => g.focus || g.userHidden || g.mischiefRunning || (g.fsDisplays && g.fsDisplays.size) || st.stayPut || st.reduceMotion || !st.antics;
+  const quiet = (st, g) => g.focus || g.userHidden || g.mischiefRunning || (g.fsDisplays && g.fsDisplays.size) || st.stayPut || st.reduceMotion || st.paused || !st.antics;
   function startPair(kind, A, B, t) {
     const sess = pairs.createSession(kind, A, B, { rand }), [sa, sb] = sess.scripts;
     if (!A.engine.startScript(sa, t)) return false;

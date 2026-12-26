@@ -176,6 +176,13 @@ test('antics never start while the lead runs a script or a prank, nor under the 
   t.state.settings.antics = false; for (let i = 0; i < 60 * 120; i++) { T += 16; t.c.frame(T); } assert.equal(scriptsRunning(), 0, 'antics off');
 });
 
+test('no scene for two either while paused, calm or told to stay put', () => {
+  const run = (key) => { const t = setup({ state: { owned: ['wizard', 'cat', 'blob'] }, rand: () => 0.01 }); t.c.sync(); ready(t.c); t.c.frame(T); if (key) t.state.settings[key] = true; let n = 0;
+    for (let i = 0; i < 60 * 240; i++) { T += 16; t.c.forEach((s) => { const e = s.engine; if (!e.script) { e.pos.x = s.id === 'cat' ? 500 : 700; e.pos.y = e.floorAt(e.pos.x); e.onFloor = true; e.vel.x = e.vel.y = 0; e.target = null; if (e.state !== 'idle') e.setState('idle', 0); } }); t.c.frame(T); t.c.forEach((s) => { if (s.engine.script && s.engine.script.name !== undefined) n++; }); }
+    return n; };
+  assert.ok(run(null) > 0, 'side by side they do play'); for (const k of ['paused', 'reduceMotion', 'stayPut']) assert.equal(run(k), 0, k);
+});
+
 test('an antic is cancelled when its satellite is hidden, and the slot frees up', () => {
   const t = setup({ state: { owned: ['blob', 'wizard'] }, rand: () => 0.01 }); t.c.sync(); ready(t.c); t.c.frame(T);
   const s = t.c.get('wizard'); let started = false;
@@ -191,7 +198,8 @@ test('the cat has no satellite antic (its chase needs the lead-only toy window)'
 
 // ---- speech -----------------------------------------------------------------------------------------------------------
 test('satellite speech: one global budget, never over the lead, muted during focus', () => {
-  const t = setup(); t.c.sync(); ready(t.c); T = 100000; t.c.frame(T);
+  const t = setup(); t.c.sync(); ready(t.c); T = 100000; t.c.forEach(s => { s.engine.nextDecision = 1e12; s.engine.decide = () => {}; });   // nobody speaks up by chance: that would use the budget
+  t.c.frame(T);
   const a = t.c.get('cat'), b = t.c.get('wizard'), say = (s) => s.engine.hooks.event('say', { kind: 'idle' });
   const said = (s) => s.win.sent.filter(([c, p]) => c === 'petEvent' && p.type === 'say').length;
   t.g.leadSpeaking = true; T += 16; t.c.frame(T); say(a); assert.equal(said(a), 0);

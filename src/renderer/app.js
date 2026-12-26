@@ -172,7 +172,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     let chatter=(settings&&typeof settings.chatter==='number')?settings.chatter:0.6;
     if(!force&&(kind==='idle'||kind==='study')&&Math.random()>chatter) return;
     speechEl.textContent=SBLines.fill(linePicker.pick(curChar, kind, new Date().getHours()), vars);   // textContent: an exam name is the user's own text
-    speechEl.classList.add('show'); face.talk(Math.min(1.6,0.5+speechEl.textContent.length*0.045));
+    speechEl.classList.add('show'); requestAnimationFrame(()=>requestAnimationFrame(()=>fx.querySelectorAll('.pop').forEach(aboveSpeech)));   // once the line has its place
+    face.talk(Math.min(1.6,0.5+speechEl.textContent.length*0.045));
     const showMs=2400+Math.random()*1200;
     clearTimeout(speechTimer); speechTimer=setTimeout(()=>speechEl.classList.remove('show'),showMs);
     try{ window.buddy.petSpeaking(Math.round(showMs+250),satArg); }catch{} }   // tell main: stand still until the line is gone (the text stays readable)
@@ -280,8 +281,17 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       el.style.background=cols[i%cols.length]; el.style.left=(cx-sz/2)+'px'; el.style.top=(cy-sz/2)+'px';
       const a=(i/n)*6.283+Math.random()*0.4, r=pet.size*(.35+Math.random()*.4); el.style.setProperty('--dx',Math.cos(a)*r+'px'); el.style.setProperty('--dy',Math.sin(a)*r+'px');
       fx.appendChild(el); setTimeout(()=>el.remove(),1000); } }
-  function popup(text){ const el=document.createElement('div'); el.className='pop'; el.textContent=text; el.style.fontSize=Math.max(12,Math.round(pet.size*.26))+'px';
-    el.style.left=(pet.x+pet.size/2)+'px'; el.style.top=(pet.y+pet.size-heightScale*pet.size-pet.size*.12)+'px'; fx.appendChild(el); setTimeout(()=>el.remove(),1800); }
+  // Pop-ups take turns: each is on screen for POP_MS at least, then the next one takes its place (Sparks, goal, badge and an antic's own calls used to cover each other).
+  const POP_MS=850, POP_WAIT=3; let popFree=0, popWaiting=0;
+  function popup(text){ const t=Date.now(), wait=Math.max(0,popFree-t); if(wait && popWaiting>=POP_WAIT) return; popFree=t+wait+POP_MS;
+    if(!wait) return showPop(text); popWaiting++; setTimeout(()=>{ popWaiting--; showPop(text); },wait); }
+  function showPop(text){ fx.querySelectorAll('.pop').forEach(o=>o.remove()); const el=document.createElement('div'); el.className='pop'; el.textContent=String(text).replace(' ⚡','\u00a0⚡'); el.style.fontSize=Math.max(12,Math.round(pet.size*.26))+'px';
+    el.style.left=(pet.x+pet.size/2)+'px'; el.style.top=(pet.y+pet.size-heightScale*pet.size-pet.size*.12)+'px'; fx.appendChild(el); setTimeout(()=>el.remove(),1800);
+    // longer than this small window is wide: a little smaller, on more lines, growing upwards from the head
+    const room=innerWidth-8; if(el.offsetWidth>room){ const one=el.offsetHeight; el.style.fontSize=Math.max(12,Math.round(pet.size*.21))+'px'; el.style.whiteSpace='normal'; el.style.textAlign='center'; el.style.lineHeight='1.1';
+      el.style.width=room+'px'; el.style.left=innerWidth/2+'px'; el.style.top=(parseFloat(el.style.top)-(el.offsetHeight-one))+'px'; }
+    el.style.top=Math.max(34,parseFloat(el.style.top))+'px'; aboveSpeech(el); }   // it rises 34 px: stay inside the window
+  function aboveSpeech(el){ if(speechEl.classList.contains('show')) el.style.top=Math.max(34,Math.min(parseFloat(el.style.top), speechEl.getBoundingClientRect().top-el.offsetHeight))+'px'; }
   // cape / speed trail behind the hero while flying (rebuilt only when the state or facing changes)
   function placeTrail(){
     const st=pet.state; if(curChar!=='hero' || !(st==='fly'||st==='dive') || !pet.show){ trail.style.display='none'; return; }

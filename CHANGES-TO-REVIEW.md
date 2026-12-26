@@ -27,10 +27,11 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 | 22 | **Dune** the fennec fox, unique | leaps at tiny noises and lands nose first, digs for treasure, gets the zoomies | [frames](docs/review/dune-frames.png), [costumes](docs/review/dune-costumes.png), [antics](docs/review/dune-antics.png) | `81de6c2` |
 | 27 | **Squiggle** the octopus, unique. Floats like Boo | juggles three balls, does four jobs at once, hides in a puff of ink and comes out somewhere else | [frames](docs/review/squiggle-frames.png), [costumes](docs/review/squiggle-costumes.png), [antics](docs/review/squiggle-antics.png) | `e5ec1e0` |
 | 31 | **Biscuit** the capybara, uncommon | takes a hot bath, balances three oranges, eats watermelon very slowly | [frames](docs/review/capybara.png), [costumes](docs/review/capybara-costumes.png) | `1332934` |
+| 34 | **Cog** the little robot, rare. A screen for a face | dances with an equaliser for a face, scans you, installs an update that goes slightly wrong | [frames](docs/review/cog.png), [costumes](docs/review/cog-costumes.png) | `f15bda3` |
 
 | # | Change | Commit |
 |---|---|---|
-| 30 | **Buddies play together.** With both on the desktop, Ember roasts marshmallows for Maple, Pebble gives Dune the perfect pebble, and Hoot teaches Squiggle, who takes notes with every arm. Captain Cram shows off while Biscuit goes on eating (`1332934`). Boo and Blob, and Merlo and Pib, already had theirs. [Picture, put together from the frames](docs/review/scenes.png) | `ce98a5c` |
+| 30 | **Buddies play together.** With both on the desktop, Ember roasts marshmallows for Maple, Pebble gives Dune the perfect pebble, and Hoot teaches Squiggle, who takes notes with every arm. Captain Cram shows off while Biscuit goes on eating (`1332934`), and Cog measures Biscuit's stress: 0% (`f15bda3`). Boo and Blob, and Merlo and Pib, already had theirs. [Picture, put together from the frames](docs/review/scenes.png) | `ce98a5c` |
 
 ## 3. Prices and Sparks
 
@@ -43,12 +44,12 @@ Drawn from scratch, each with its own walk, sleep, reading pose, costumes that f
 
 Calculated for the app being open 5 hours a day. "Feeds a lot" buys every level that pays itself back within a day.
 
-| | First new buddy | All 11 other buddies |
+| | First new buddy | All 12 other buddies |
 |---|---|---|
-| 0.9.1 prices (if it had as many buddies), 2 hours of study a day | day 12 (feeds a lot: 4) | day 1064 (feeds a lot: 138) |
-| 0.9.1 prices, no study | day 17 (4) | day 1177 (141) |
-| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 54 (feeds a lot: 16)** |
-| **New, no study** | **day 6 (2)** | **day 145 (20)** |
+| 0.9.1 prices (if it had as many buddies), 2 hours of study a day | day 12 (feeds a lot: 4) | day 1570 (feeds a lot: 198) |
+| 0.9.1 prices, no study | day 17 (4) | day 1720 (201) |
+| **New, 2 hours of study a day** | **day 2 (feeds a lot: 1)** | **day 57 (feeds a lot: 17)** |
+| **New, no study** | **day 6 (2)** | **day 155 (21)** |
 
 Before and after: [Buddies](docs/review/before-after-buddies.png). Left is 0.9.1.
 
@@ -96,7 +97,7 @@ Tests only, nothing you can notice: `502ec1c`, `2288e32`, `21e7872`. Version num
 
 ## Before you publish
 
-This test build is called **0.10.0-beta.4**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
+This test build is called **0.10.0-beta.5**. A version with "beta" in it must never go to `main`: installed apps would look for an update file that is not there. The release workflow now refuses it. Set the version to `0.10.0` first, or ask Claude to publish.
 
 ## Please try these on your own PC
 

@@ -12,7 +12,7 @@
 const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { DEFAULTS, GUMBALL_COST } = require('../shared/catalog');
+const { DEFAULTS, GUMBALL_COST, RETIRED_IDS, gumballPrice } = require('../shared/catalog');
 const { cleanSettings } = require('../shared/settings');
 const { normalizeCosmetics } = require('../shared/wardrobe');
 const { NEWS } = require('../shared/whatsnew');
@@ -74,6 +74,8 @@ function load() {
   if (!saved) state.newsSeen = NEWS.id;   // a new user: everything is new, nothing is news
   if (!Array.isArray(state.owned)) state.owned = ['blob'];
   state.cosmetics = normalizeCosmetics(state.cosmetics);   // Wardrobe: the old empty `{}` becomes { owned: [], equipped: {} }; junk and stale ids are dropped
+  // a buddy that left the app: its owner gets the price of one crank back, which is exactly what drawing another one costs now
+  for (const id of RETIRED_IDS) if (state.owned.includes(id)) { state.owned = state.owned.filter(x => x !== id); state.sparks = (Number.isFinite(state.sparks) ? state.sparks : 0) + gumballPrice(state.owned); save(); }
   // guarantee the default character is always owned
   if (!state.owned.includes('blob')) state.owned.unshift('blob');
 

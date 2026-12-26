@@ -182,7 +182,7 @@ test('slot exclusivity: a pair never overlaps a satellite antic or a second pair
 });
 
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(require('fs').readFileSync(require('path').join(__dirname, '../src/renderer/app.js'), 'utf8'))[1])();
-for (const [kind, want] of [['picnic', ['roast', 'munch', 'tea']], ['gift', ['gift', 'surprised', 'listen']], ['lesson', ['teach', 'busy1', 'busy2']], ['show', ['flex', 'melon1', 'melon2']], ['measure', ['scan1', 'scan2', 'happy']], ['band', ['dance1', 'dance2', 'puff1', 'puff2', 'happy']]]) {
+for (const [kind, want] of [['picnic', ['roast', 'munch', 'tea']], ['gift', ['gift', 'surprised', 'listen']], ['lesson', ['teach', 'busy1', 'busy2']], ['show', ['flex', 'melon1', 'melon2']], ['measure', ['scan1', 'scan2', 'happy']]]) {
   test(`${kind}: plays to the end from either side and at the screen edges, side by side, only with frames both buddies have`, () => {
     const [a, b] = pairs.CAST[kind];
     for (const [xa, xb] of [[300, 800], [800, 300], [5, 40], [1815, 1780], [1815, 1300], [5, 500], [600, 600]]) {

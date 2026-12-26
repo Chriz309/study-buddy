@@ -31,7 +31,6 @@ const CHARACTERS = [
   { id: 'owl',   name: 'Hoot', tier: 2, move: 'walk', gait: 'step', rarity: 'unique', cost: 1800, personality: 'wise', blurb: 'A teal owl who never skipped a class. Flaps across the desktop, gives tiny lectures and can turn its head all the way round.', implemented: true },
   { id: 'fox', name: 'Dune', tier: 2, move: 'walk', gait: 'step', rarity: 'unique', cost: 1600, personality: 'curious', blurb: 'A fennec fox with enormous ears. Pounces on tiny noises, digs for treasure and gets the zoomies.', implemented: true },
   { id: 'capybara', name: 'Biscuit', tier: 1, move: 'walk', gait: 'step', rarity: 'uncommon', cost: 800, personality: 'calm', blurb: 'A capybara that nothing can upset. Takes hot baths, balances oranges and eats watermelon very slowly.', implemented: true },
-  { id: 'frog', name: 'Moss', tier: 1, move: 'walk', gait: 'hop', rarity: 'uncommon', cost: 600, personality: 'cheerful', blurb: 'A small frog with a big voice. Hops everywhere, climbs walls, snaps flies and loves the rain.', implemented: true },
   { id: 'robot', name: 'Cog', tier: 2, move: 'walk', gait: 'step', rarity: 'rare', cost: 1000, personality: 'precise', blurb: 'A little robot with a screen for a face. Dances, scans everything and installs updates at the worst moment.', implemented: true },
   { id: 'penguin', name: 'Pebble', tier: 2, move: 'walk', gait: 'step', rarity: 'rare', cost: 900, personality: 'cheerful', blurb: 'A round little penguin. Slides on its belly, goes fishing and brings you the very best pebbles.', implemented: true },
   { id: 'octopus', name: 'Squiggle', tier: 2, move: 'float', rarity: 'unique', cost: 1900, personality: 'helpful', blurb: 'An octopus that floats about your desktop. Juggles, does four jobs at once and hides in a puff of ink.', implemented: true },
@@ -39,6 +38,9 @@ const CHARACTERS = [
   // Tier 3: legendary. Sprite-only spell antics (levitate, potions, blink, study, star show) plus the big desktop spells.
   { id: 'wizard', name: 'Merlo', tier: 3, move: 'walk', gait: 'step', rarity: 'legendary', cost: 3000, personality: 'wise', blurb: 'A tiny 16-bit wizard who opens portals, brews potions and hurls fireballs across your desktop, between bouts of serious spellbook revision.', implemented: true },
 ];
+
+// Buddies that left the app (Moss the frog, after 0.10.0). store.js takes them out of a save and pays the crank back; never reuse one of these ids.
+const RETIRED_IDS = ['frog'];
 
 // Which buddies the gumball machine can hand out: every implemented buddy you don't own yet.
 // Tiers no longer gate the machine (since 0.8): any buddy can come out of any crank, weighted by rarity.
@@ -152,4 +154,4 @@ function gumballPrice(owned) {
   return Math.round(Math.min(GUMBALL_MAX, GUMBALL_COST * Math.pow(GUMBALL_STEP, Math.max(0, n - 1))) / 1000) * 1000;
 }
 
-module.exports = { gumballPrice, GUMBALL_STEP, GUMBALL_MAX, sizeFor, tierUnlocked, rollPool, lockedIds, pickWeighted, CURRENCY, DEV_TOOLS, GUMBALL_COST, CHARACTERS, RARITIES, PERSONALITIES, DEFAULTS, characterById, IMPLEMENTED_IDS, COSMETICS, COSMETIC_SLOTS, cosmeticById, canWear };
+module.exports = { RETIRED_IDS, gumballPrice, GUMBALL_STEP, GUMBALL_MAX, sizeFor, tierUnlocked, rollPool, lockedIds, pickWeighted, CURRENCY, DEV_TOOLS, GUMBALL_COST, CHARACTERS, RARITIES, PERSONALITIES, DEFAULTS, characterById, IMPLEMENTED_IDS, COSMETICS, COSMETIC_SLOTS, cosmeticById, canWear };

@@ -1,5 +1,5 @@
 'use strict';
-// Table-driven buddies (Maple the red panda, Hoot the owl, Ember the dragon, Pebble the penguin, Dune the fox, Squiggle the octopus, Biscuit the capybara, Cog the robot, Moss the frog): antics finish cleanly, every state they use has a frame, and the art contract holds.
+// Table-driven buddies (Maple the red panda, Hoot the owl, Ember the dragon, Pebble the penguin, Dune the fox, Squiggle the octopus, Biscuit the capybara, Cog the robot): antics finish cleanly, every state they use has a frame, and the art contract holds.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -12,7 +12,7 @@ const { ROOT, LAYOUTS, freshEngine, run, rng, decodeArt } = require('./helpers')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app = read('src/renderer/app.js');
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(app)[1])();
-const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true }, capybara: { file: 'art-capybara.js', art: 'CAPYBARA_ART', size: 72 }, robot: { file: 'art-robot.js', art: 'ROBOT_ART', size: 72 }, frog: { file: 'art-frog.js', art: 'FROG_ART', size: 72 } };
+const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 72 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true }, capybara: { file: 'art-capybara.js', art: 'CAPYBARA_ART', size: 72 }, robot: { file: 'art-robot.js', art: 'ROBOT_ART', size: 72 } };
 const S = 100;
 function setup(layout, pos, float) {
   const E = freshEngine(), log = { events: [], states: new Set() };
@@ -105,7 +105,3 @@ test('Cog updates facing right, so the progress bar fills from left to right', (
   const src = require('fs').readFileSync(require('path').join(__dirname, '../src/main/scripts.js'), 'utf8'); assert.ok(/'Update found\.', \(\) => \{ e\.facing = 1; \}/.test(src));
 });
 
-test('Moss hops: crouched on the ground, stretched out while in the air, and lands again', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/renderer/app.js'), 'utf8');
-  assert.ok(/case 'hop': hopUp=true;/.test(src) && /case 'land': hopUp=false;/.test(src) && /WALK\[hopUp\?1:0\]/.test(src)); assert.ok(/walk:\['walk1','walk2'\], hopper:true/.test(src));
-});

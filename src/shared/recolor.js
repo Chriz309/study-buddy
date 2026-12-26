@@ -12,16 +12,15 @@
                     penguin: [[42, 53, 102], [63, 81, 160], [107, 130, 214]],   // Pebble's coat (scripts/draw_penguin.js: d, m, l)
                     octopus: [[207, 85, 96], [242, 125, 114], [255, 173, 152]],   // Squiggle's skin (scripts/draw_octopus.js: d, m, l)
                     capybara: [[143, 95, 56], [185, 130, 79], [220, 174, 120]],   // Biscuit's fur (scripts/draw_capybara.js: d, m, l)
-                    frog: [[58, 145, 66], [95, 191, 82], [155, 224, 119]],   // Moss's skin (scripts/draw_frog.js: d, m, l)
                     robot: [[201, 127, 30], [242, 169, 59], [255, 217, 138]],   // Cog's shell (scripts/draw_robot.js: d, m, l)
                     fox: [[201, 133, 63], [240, 180, 92], [255, 217, 143]] };   // Dune's fur (scripts/draw_fox.js: d, m, l)
-  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68], owl: [44, 138, 138], dragon: [221, 84, 144], penguin: [63, 81, 160], fox: [240, 180, 92], octopus: [242, 125, 114], capybara: [185, 130, 79], robot: [242, 169, 59], frog: [95, 191, 82] };
+  const MAIN_RGB = { wizard: [84, 58, 164], hero: [47, 107, 216], panda: [100, 156, 68], owl: [44, 138, 138], dragon: [221, 84, 144], penguin: [63, 81, 160], fox: [240, 180, 92], octopus: [242, 125, 114], capybara: [185, 130, 79], robot: [242, 169, 59] };
   const SW_HUE = 205, SWBASE = '#2fa8ff';   // the swatch base colour and its hue
   const PALETTE = [0, 45, 90, 140, 190, 250, 300];
   // Merlo's own robe is purple (hue ~255). The 45 swatch (hue 250) was purple again, so he had two purples and no blue, and the
   // "original" swatch was drawn blue. His second swatch is 360 instead: a full turn of the swatch (blue) that is not the value 0 (original).
   // Maple's scarf is green (hue ~98), so the 250 swatch (hue 95) would be the same green again: she gets that blue instead too.
-  const PALETTE_BY = { frog: [0, 360, 45, 90, 140, 190, 300], robot: [0, 360, 45, 90, 140, 250, 300], capybara: [0, 360, 45, 90, 140, 250, 300], octopus: [0, 360, 45, 90, 140, 250, 300], fox: [0, 360, 45, 90, 140, 250, 300], wizard: [0, 360, 90, 140, 190, 250, 300], panda: [0, 360, 45, 90, 140, 190, 300], dragon: [0, 360, 45, 90, 190, 250, 300] };   // (Ember is pink already: no 140)
+  const PALETTE_BY = { robot: [0, 360, 45, 90, 140, 250, 300], capybara: [0, 360, 45, 90, 140, 250, 300], octopus: [0, 360, 45, 90, 140, 250, 300], fox: [0, 360, 45, 90, 140, 250, 300], wizard: [0, 360, 90, 140, 190, 250, 300], panda: [0, 360, 45, 90, 140, 190, 300], dragon: [0, 360, 45, 90, 190, 250, 300] };   // (Ember is pink already: no 140)
 
   function hueOf(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0;
     const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4); return h * 60; }

@@ -134,15 +134,7 @@
     dance1: cog(0, -4, -7), dance2: cog(0, 4, 7), scan1: cog(0), scan2: cog(0), error: cog(0, 3, 5), boot1: cog(3), boot2: cog(2),
   } };
 
-  // ---- Moss: hats sit between the two big eyes, glasses in front of them. Up a wall everything turns with the frog. ----
-  const moss = (dy, tie = true) => P([36, 18 + dy, 1.2, 0], [36, 17.5 + dy, 4.4, 0], tie ? [36, 50 + dy, 1.7, 0] : null);
-  const FROG = { w: 72, h: 72, poses: {
-    idle: moss(0), happy: moss(0), sad: moss(2), surprised: moss(-2), read: moss(0, false), sleep: moss(20, false), hunt1: moss(0), hunt2: moss(0), lash: moss(0), puff1: moss(0, false), puff2: moss(0, false),
-    walk1: P([48, 23, 1.2, 0], [52, 29, 2.4, 0, 0.6], [48, 52, 1.5, 0]), walk2: P([50, 14, 1.2, -12], [54, 20, 2.4, -8, 0.6], [44, 45, 1.5, -20]), climb: P([49, 31, 1.2, 90], null, null),
-    rain1: P([36, 30, 1, 0], [36, 29.5, 3.4, 0], [36, 55, 1.3, 0]), rain2: P([36, 30, 1, 0], [36, 29.5, 3.4, 0], [36, 55, 1.3, 0]),
-  } };
-
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, capybara: CAPYBARA, robot: ROBOT, frog: FROG };
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, capybara: CAPYBARA, robot: ROBOT };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

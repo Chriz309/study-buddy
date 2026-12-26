@@ -20,3 +20,9 @@ test('only the newest three are kept, a new user gets none, and an odd version n
   const s = JSON.parse(fs.readFileSync(file)); s.savedBy = '../../x'; fs.writeFileSync(file, JSON.stringify(s)); start('1.5.0'); assert.ok(olds().includes('buddy-save.from-....x.json')); assert.ok(!fs.existsSync(path.join(dir, '../../x.json')));
 }));
 test('a save that cannot be read is no reason to fail, and nothing is copied', () => withStore(({ start, olds, file }) => { fs.writeFileSync(file, '{broken'); assert.equal(start('1.0.0').get().active, 'blob'); assert.deepEqual(olds(), []); }));
+test('Moss the frog left the app: his owner gets one crank back, once, and a frog in front becomes Blob', () => withStore(({ start, file }) => {
+  const { gumballPrice } = require('../src/shared/catalog');
+  fs.writeFileSync(file, JSON.stringify({ version: 6, sparks: 500, owned: ['blob', 'frog', 'cat'], active: 'frog', levels: { frog: 3 }, settings: { showAll: true, hideBuddies: ['frog'] } }));
+  const a = start('1.0.0').get(); assert.deepEqual(a.owned, ['blob', 'cat']); assert.equal(a.active, 'blob'); assert.equal(a.sparks, 500 + gumballPrice(['blob', 'cat']));
+  const b = start('1.0.0').get(); assert.equal(b.sparks, a.sparks, 'paid once'); assert.deepEqual(b.owned, ['blob', 'cat']);
+}));

@@ -2,14 +2,14 @@
 // "What's new": a card at the top of the window after an update, until it is dismissed, and one spoken hint. New users never get it.
 // Next time: change `id` and the texts. The same news in more words, for the public release page: docs/releases/<version>.md
 const NEWS = {
-  id: '0.10', title: 'What’s new',
+  id: '0.11', title: 'What’s new',
   items: [
-    ['Nine new buddies', 'Maple, Hoot, Ember, Pebble, Dune, Squiggle, Biscuit, Cog and Moss are waiting in the gumball machine.'],
-    ['Studying pays more', 'A finished focus minute earns 4 times what your buddies earn on their own, and new buddies cost less.'],
-    ['A fuller Study tab', 'Your own timer length, a daily goal, a to-do list and a countdown to your exams. Every buddy reads along.'],
-    ['Badges', 'Twelve milestones with a Spark reward. What you already did counts.'],
-    ['Eight new costumes', 'From bunny ears to a pirate hat, in Customise.'],
-    ['Quiet start', 'This window stays closed when your PC starts. Double-click your buddy to open it.'],
+    ['A legendary Ember', 'The dragon is redrawn, flies, breathes fire along your taskbar, sleeps on gold and has a true form.'],
+    ['Bobbin the spider', 'Spins a web across a top corner of your screen. Your cursor snips the threads.'],
+    ['Hoot has a branch', 'It grows out of the edge of the screen, and the owl flies up to sit on it.'],
+    ['Squiggle swims', 'Real strokes with all those arms, and bubbles.'],
+    ['No more walking on the spot', 'Buddies that reached the side of the screen kept walking. They turn round now.'],
+    ['Moss has moved out', 'The frog is gone. If you had it, you got a free crank for the gumball machine.'],
   ],
 };
 const unread = (s) => !!s && s.newsSeen !== NEWS.id;                                                          // the card

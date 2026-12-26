@@ -5,7 +5,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('the news: short, plain, and the buddies it names exist', () => {
   assert.ok(W.NEWS.items.length <= 6); for (const [t, d] of W.NEWS.items) assert.ok(t.length <= 30 && d.length <= 130 && !/[\u2013\u2014]/.test(t + d), t);
-  const names = /^(.*) are waiting/.exec(W.NEWS.items[0][1])[1].split(/, | and /); assert.equal(names.length, 9); for (const n of names) assert.ok(cat.CHARACTERS.some(c => c.name === n), n);
+  const all = W.NEWS.items.flat().join(' '); for (const n of ['Ember', 'Bobbin', 'Hoot', 'Squiggle']) assert.ok(all.includes(n) && cat.CHARACTERS.some(c => c.name === n), n);
 });
 test('the card stays until it is dismissed, the hint comes once and not with speech off', () => {
   assert.equal(W.unread({}), true); assert.equal(W.unread({ newsSeen: '0.9' }), true); assert.equal(W.unread({ newsSeen: W.NEWS.id }), false); assert.equal(W.unread(null), false);

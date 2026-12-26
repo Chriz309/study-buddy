@@ -12,7 +12,7 @@ const { ROOT, LAYOUTS, freshEngine, run, rng, decodeArt } = require('./helpers')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app = read('src/renderer/app.js');
 const POSE = new Function('return ' + /const SPRITE_POSE=(\{[\s\S]*?\n  \});?/.exec(app)[1])();
-const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 96, h: 80 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true }, capybara: { file: 'art-capybara.js', art: 'CAPYBARA_ART', size: 72 }, robot: { file: 'art-robot.js', art: 'ROBOT_ART', size: 72 } };
+const BUDDIES = { panda: { file: 'art-panda.js', art: 'PANDA_ART', size: 72 }, owl: { file: 'art-owl.js', art: 'OWL_ART', size: 72 }, dragon: { file: 'art-dragon.js', art: 'DRAGON_ART', size: 96, h: 80 }, penguin: { file: 'art-penguin.js', art: 'PENGUIN_ART', size: 72 }, fox: { file: 'art-fox.js', art: 'FOX_ART', size: 72 }, octopus: { file: 'art-octopus.js', art: 'OCTOPUS_ART', size: 72, float: true }, spider: { file: 'art-spider.js', art: 'SPIDER_ART', size: 72, float: true }, capybara: { file: 'art-capybara.js', art: 'CAPYBARA_ART', size: 72 }, robot: { file: 'art-robot.js', art: 'ROBOT_ART', size: 72 } };
 const S = 100;
 function setup(layout, pos, float) {
   const E = freshEngine(), log = { events: [], states: new Set() };

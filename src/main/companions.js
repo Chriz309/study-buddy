@@ -73,6 +73,7 @@ function createCompanions(d) {
     sats.delete(s.id); queue = queue.filter(id => id !== s.id);
     if (slot === s.id) slot = null;
     try { s.engine.cancelScript('removed'); } catch {}
+    if (s.rig) { s.rig.destroy(); s.rig = null; }
     const w = s.win; s.win = null; s.dead = true;
     try { if (w && !w.isDestroyed()) w.destroy(); } catch {}
   }
@@ -195,7 +196,7 @@ function createCompanions(d) {
     if (t - s.topChk < 500 && s.topAt !== 0) return; s.topChk = t;
     try {
       if (!s.win.isAlwaysOnTop()) s.win.setAlwaysOnTop(true, 'screen-saver');
-      if (t - s.topAt >= 6000) { s.topAt = t; s.win.setAlwaysOnTop(true, 'screen-saver'); if (s.win.moveTop) s.win.moveTop(); }
+      if (t - s.topAt >= 6000) { s.topAt = t; if (s.rig) s.rig.onTop(); s.win.setAlwaysOnTop(true, 'screen-saver'); if (s.win.moveTop) s.win.moveTop(); }
     } catch {}
   }
 
@@ -223,7 +224,7 @@ function createCompanions(d) {
   }
   // soft spacing: buddies standing on top of each other drift apart slowly (never while dragged, scripted or climbing)
   function spread(s, dt) {
-    const e = s.engine; if (e.dragging || e.script || e.state === 'climb' || e.state === 'drag' || !e.onFloor && e.moveType !== 'float') return;
+    const e = s.engine; if (e.dragging || e.script || e.gait === 'web' || e.state === 'climb' || e.state === 'drag' || !e.onFloor && e.moveType !== 'float') return;
     if (e.state === 'walk' || e.target != null) return;   // a buddy on its way somewhere walks straight past the others (pushing it back made it look stuck)
     const me = e.pos.x + e.size / 2, L = d.lead(), others = [L.pos.x + L.size / 2];
     for (const o of sats.values()) if (o !== s && o.shown) others.push(o.engine.pos.x + o.engine.size / 2);
@@ -236,6 +237,8 @@ function createCompanions(d) {
     if (G.fsDisplays.size && touchesFs(s, G)) moveOffFullscreen(s, G);
     const vis = !G.userHidden && !touchesFs(s, G);
     setVisible(s, vis, t);
+    if (!s.rig && d.createRig) s.rig = d.createRig({ BrowserWindow: d.BrowserWindow, engine: e, logError });
+    if (s.rig && s.rig.frame(vis, G.mischiefRunning)) s.topAt = 0;   // its branch or web came up: the buddy goes back in front
     if (!vis) { s._veiled = false; return; }
     // While the lead plays a desktop prank the extras stay VISIBLE (hiding them looked like a glitch): they are excluded from the
     // prank's screen capture (same trick as the lead) and hold still so they don't wander into the gag.

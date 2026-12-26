@@ -6,6 +6,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sign=(v)=>v<0?-1:1;
 const geo=require('../shared/geometry');
+const WEB=require('./web');
 // "nothing changed for this long" = stuck, pick something new. A walk across a wide desktop or a parachute drop legitimately takes longer than
 // a rest, so moving states get more time (7 s used to cut every walk over ~900 px short and re-decide in the middle of a long fall).
 const STUCK_MS=7000, STUCK_MOVING_MS=30000, NO_PROGRESS_MS=900;   // NO_PROGRESS_MS: a walk that gets no closer for this long is over (never walk on the spot against an edge)
@@ -38,12 +39,12 @@ const Engine = {
     this.pos.y=clamp(this.pos.y,this.world.y0,this.world.y1-this.size);
   },
   setSize(px){ this.size=px; },
-  setGait(g){ this.gait=g||'hop'; },   // 'hop' = slimes bounce; 'step' = cats walk smoothly
+  setGait(g){ this.gait=g||'hop'; if(this.gait!=='web') this.web=this.line=this._homing=this._hang=this._webJob=this._webSpot=null; },   // 'hop' = slimes bounce; 'step' = cats walk smoothly
   // a random point on an ACTUAL monitor (upper area), for floating pets
   _floatPoint(){ const S=(this.screens&&this.screens.length)?this.screens[(Math.random()*this.screens.length)|0]
       :{x0:this.world.x0,y0:this.world.y0,x1:this.world.x1,y1:this.world.y1};
     return { x:rnd(S.x0+40,S.x1-40), y:rnd(S.y0+40, S.y0+(S.y1-S.y0)*0.62) }; },
-  setMoveType(t){ if(t&&t!==this.moveType){ this.cancelScript('char'); this.moveType=t; this.target=null; this._wantClimb=this._peeking=false; this._climbStopY=null; this._wrapping=false; this.onFloor=(t!=='float'); this.setState('idle',300); } },
+  setMoveType(t){ if(t&&t!==this.moveType){ this.cancelScript('char'); this.web=this.line=this._homing=this._hang=this._webJob=this._webSpot=null; this.moveType=t; this.target=null; this._wantClimb=this._peeking=false; this._climbStopY=null; this._wrapping=false; this.onFloor=(t!=='float'); this.setState('idle',300); } },
   setSettings(s){ Object.assign(this.settings,s);
     if(s&&(s.stayPut||s.reduceMotion)) this.cancelScript('settings');
     if(s&&s.stayPut){ this.target=null; this._wantClimb=this._peeking=false; this._wrapping=false; }  // settle where it is
@@ -137,8 +138,8 @@ const Engine = {
     this.setState('walk',1e9); this._peeking=true; },
 
   tick(now){ const dt=Math.min(0.05,(now-this.lastTick)/1000); this.lastTick=now; this._now=now;
-    if(!this.dragging){ if(this.script) this._runScript(dt,now); else this.step(dt,now); }
-    if(!this.dragging&&!this.script&&this.state!=='sleep'&&this.state!=='drag'&&this.state!=='climb'&&now-this.lastChange>((this.state==='walk'||this.state==='fall')?STUCK_MOVING_MS:STUCK_MS)&&!this.isSpeaking(now)){ this._wantClimb=this._peeking=false; this.target=null; this.decide(); }
+    if(!this.dragging){ if(this.script){ this._cut=this.gait==='web'?this.webSnip(now):null; this._runScript(dt,now); } else this.step(dt,now); }
+    if(!this.dragging&&!this.script&&this.gait!=='web'&&this.state!=='sleep'&&this.state!=='drag'&&this.state!=='climb'&&now-this.lastChange>((this.state==='walk'||this.state==='fall')?STUCK_MOVING_MS:STUCK_MS)&&!this.isSpeaking(now)){ this._wantClimb=this._peeking=false; this.target=null; this.decide(); }
     if(!this.dragging&&!this.script&&this.moveType!=='float'&&!this._wrapping) this._pullOntoScreens();
     // never let a non-finite position escape the tick (belt-and-braces; e.g. a
     // stray NaN from the floating/cursor-avoid math would crash the window move)
@@ -196,7 +197,55 @@ const Engine = {
     if(now>this.nextDecision&&!talking&&this.onFloor&&!this._wantClimb&&['idle','sit','walk'].includes(this.state)&&(this.state!=='walk'||this.target==null)) this.decide();
     if(this.state==='sleep'&&now>this.stateUntil) this.setState('idle',300); },
   // --- floating creatures (ghost): drift freely, no gravity/hops/climb ---
-  stepFloat(dt,now){ const W0=this.world.x0,W1=this.world.x1,H0=this.world.y0,H1=this.world.y1;
+  // ---- Bobbin the spider (gait 'web', a floater as far as the rest of the app cares): lives in a top corner, spins a web across it, and hangs from a thread everywhere else ----
+  // the web of the nearest top corner; a finished one stays finished when only the size or the screen changed
+  ensureWeb(){ const D=this.currentDisplay(), mid=this.pos.x+this.size/2, near=mid-D.x0<=D.x1-mid?1:-1, w=this.web, keep=w&&['x0','x1','y0','y1'].every(k=>w.D[k]===D[k]);
+    const side=keep&&(!this._homing||Math.abs(mid-(D.x0+D.x1)/2)<this.size)?w.side:near;
+    if(!WEB.same(w,D,side,this.size)){ const full=w&&w.side===side&&WEB.done(w); this.web=WEB.make(D,side,this.size); if(full) for(const t of this.web.threads) t.k=1; this._webJob=null; }
+    return this.web; },
+  webAt(q){ const w=this.web, p=WEB.toWorld(w,q), S=this.size; return { x:clamp(p.x-S/2,w.D.x0,w.D.x1-S), y:clamp(p.y-S/2,w.D.y0,w.D.y1-S) }; },   // sprite position for a point on the web
+  _goTo(p,v,dt){ const dx=p.x-this.pos.x, dy=p.y-this.pos.y, d=Math.hypot(dx,dy), m=v*dt; if(Math.abs(dx)>2) this.facing=sign(dx);
+    if(d<=m||d<0.5){ this.pos.x=p.x; this.pos.y=p.y; return true; } this.pos.x+=dx/d*m; this.pos.y+=dy/d*m; return false; },
+  // the cursor is a pair of scissors: snips what it crosses, the web and the thread the spider hangs from. -> { web: n, line: bool }
+  webSnip(now){ const c=this.cursor, p=this._snipFrom, r={web:0,line:false}; this._snipFrom=c&&isFinite(c.x)?{x:c.x,y:c.y}:null;
+    if(!p||!this._snipFrom||this.dragging||Math.hypot(c.x-p.x,c.y-p.y)>4000) return r;
+    if(this.web) r.web=WEB.snip(this.web,WEB.toLocal(this.web,p),WEB.toLocal(this.web,c),now);
+    const L=this.line; if(L&&!L.cut&&(p.x-L.x)*(c.x-L.x)<=0&&p.x!==c.x){ const y=p.y+(c.y-p.y)*(L.x-p.x)/(c.x-p.x); if(y>L.y0&&y<this.pos.y-2){ L.cut=y; r.line=true; } }
+    return r; },
+  stepWeb(dt,now){ if(this.state==='drag'){ this.line=null; this._homing=true; this._hang=null; this._webJob=null; this._snipFrom=null; return; }
+    const say=(type,d)=>this.hooks.event&&this.hooks.event(type,d), S=this.size, w=this.ensureWeb(), quiet=this.settings.stayPut||this.settings.focus, cut=this.webSnip(now), v=S*2*Math.min(1.6,Math.max(0.6,this.settings.speed||1));
+    if(this._homing==null) this._homing=!WEB.inside(w,{x:this.pos.x+S/2,y:this.pos.y+S/2});
+    if(!this._homing&&!WEB.inside(w,{x:this.pos.x+S/2,y:this.pos.y+S/2})) this._homing=true;
+    // ---- off the web: drops a little, the thread catches, climbs it to the top edge and walks along the edge to its corner
+    if(this._homing){ const h=this._hang||(this._hang={ph:'drop',t:0,v:0,fell:0}); h.t+=dt;
+      if(h.ph==='drop'){ h.v+=1500*dt; const y=Math.min(this.pos.y+h.v*dt,w.D.y1-S); h.fell+=y-this.pos.y; this.pos.y=y; if(this.state!=='fall') this.setState('fall',1e9);
+        if(h.t>0.28||y>=w.D.y1-S){ h.ph='catch'; h.t=0; h.y=this.pos.y; this.line={x:this.pos.x+S/2,y0:w.D.y0}; this.setState('hang1',1e9); say('squash',{a:0.25}); } }
+      else if(h.ph==='catch'){ this.pos.y=clamp(h.y+Math.sin(h.t*9)*Math.exp(-h.t*4)*S*0.22,w.D.y0,w.D.y1-S); if(h.t>0.9&&(!this.settings.stayPut||this.settings.focus)&&!this.isSpeaking(now)) h.ph='climb'; }
+      else if(h.ph==='climb'){ if(this.isSpeaking(now)) return; const p=(now/170|0)%2?'hang2':'hang1'; if(this.state!==p) this.setState(p,1e9); if(this._goTo({x:this.pos.x,y:w.D.y0},v*1.3,dt)){ h.ph='edge'; this.line=null; this.setState('walk',1e9); } }
+      else { if(this.isSpeaking(now)) return; if(this._goTo({x:this.webAt([w.R*0.7,0]).x,y:w.D.y0},v*1.2,dt)){ this._homing=false; this._hang=null; this.setState('idle',0); this.nextDecision=now+1500; } }
+      if(cut.line){ h.ph='drop'; h.t=0; h.v=0; this.line=null; say('popup',{text:'Snip?!'}); }
+      return; }
+    this.line=null;
+    if(cut.web&&!quiet&&this.state!=='sleep'&&now-(this._snipSaid||-1e9)>5000){ this._snipSaid=now; this._webJob=null; this.setState('surprised',1100); say('squash',{a:0.2}); say('popup',{text:w.snips>25?'My poor web!':w.snips>8?'Again?!':'Hey! My web!'}); this.nextDecision=now+3000; return; }
+    if(this.state==='surprised'){ if(now<this.stateUntil) return; this.setState('idle',0); }
+    if(this.state==='sleep'){ if(now>this.stateUntil) this.setState('idle',200); return; }
+    if(this.isSpeaking(now)) return;
+    if(quiet){ if(this.state!=='idle') this.setState('idle',0); if(this._goTo(this.webAt(w.home),this.settings.stayPut&&!this.settings.focus?0:v*0.6,dt)) this._webJob=null; return; }
+    // ---- spinning: to the start of the next thread, then along it with the silk running out behind
+    const j=this._webJob;
+    if(j){ const t=j.t; if(!j.on){ if(this._goTo(this.webAt(t.a),v*1.25,dt)) j.on=true; }
+      else if(j.on&&t.k<1){ t.k=Math.min(1,t.k+v*dt/Math.max(20,WEB.lengthOf(t))); const q=this.webAt(WEB.point(t,t.k)); if(Math.abs(q.x-this.pos.x)>0.3) this.facing=sign(q.x-this.pos.x); this.pos.x=q.x; this.pos.y=q.y; w.fx.push({t:'k',id:t.id,k:t.k}); }
+      if(t.k>=1){ this._webJob=null; if(WEB.done(w)){ this._homeWalk=true; say('popup',{text:w.snips?'All mended!':'Ta-da!'}); w.fx.push({t:'shine'}); } }
+      return; }
+    const c=this.cursor, busy=c&&isFinite(c.x)&&now-w.snipAt<20000&&WEB.inside(w,c), t=busy?null:WEB.next(w,now);   // the scissors are still there: no point in mending yet
+    if(t){ this._webJob={t,on:false}; this.setState('walk',1e9); return; }
+    if(!this._goTo(this.webAt(this._webSpot||w.home),v,dt)){ if(this.state!=='walk') this.setState('walk',1e9); return; }
+    if(this.state==='walk'){ this.setState('idle',0); this.nextDecision=now+rnd(2500,6000); }
+    if(now>this.nextDecision){ const r=Math.random(); this._webSpot=null;
+      if(r<0.08) this.nap(); else if(r<0.18) say('say',{kind:'idle'});
+      else if(r<0.5&&!this.settings.reduceMotion){ const q=WEB.point(w.threads[(Math.random()*w.threads.length)|0],0.5); this._webSpot=q[1]>S*0.9?q:null; }   // a stroll over the web (not so high that a speech line would leave the screen)
+      if(this.state!=='sleep') this.setState('idle',0); this.nextDecision=now+rnd(4000,9000); } },
+  stepFloat(dt,now){ if(this.gait==='web') return this.stepWeb(dt,now); const W0=this.world.x0,W1=this.world.x1,H0=this.world.y0,H1=this.world.y1;
     if(this.state==='drag'){ return; }
     if(this.isSpeaking(now)&&!this._wrapping) return;                // hover still while a line shows (a wall-dash in flight is not interrupted)
     if(this.state!=='sleep'){
@@ -271,7 +320,7 @@ const Engine = {
     else if(st==='climb'){ this.target=null; this.onFloor=false; this.vel.y=0; this.setState('fall',1e9); }   // let go of the wall
     this.nextDecision=Math.max(this.nextDecision||0,(this._now||0)+2500);                    // hold the random brain while the caller waits for the landing
     return true; },
-  canStartScript(air){ return !this.script && !this.dragging && (this.onFloor || (air === true && this.moveType === 'float')) && !this.settings.stayPut && !this.parachute
+  canStartScript(air){ return !(this.gait==='web'&&(this._homing||this._webJob)) && !this.script && !this.dragging && (this.onFloor || (air === true && this.moveType === 'float')) && !this.settings.stayPut && !this.parachute
     && (this.state==='idle'||this.state==='sit') && !this.isSpeaking() && !this.onLedge() && this.displays.length>0; },
   currentDisplay(){ const d=geo.displayForSprite(this.pos,this.size,this.displays)||this.displays[0]; return d?{x0:d.workArea.x,x1:d.workArea.x+d.workArea.width,y0:d.workArea.y,y1:d.workArea.y+d.workArea.height}:{x0:this.world.x0,x1:this.world.x1,y0:this.world.y0,y1:this.world.y1}; },
   startScript(s,now){ if(!this.canStartScript(s.allowAir === true)) return false;
@@ -285,6 +334,7 @@ const Engine = {
     try{ done=!!s.update(this,dt,now); if(now-this._scriptAt>(s.maxMs||20000)+1500) done=true; }catch(err){ done=true; }
     if(done&&this.script===s){ this.script=null; try{ s.cancel&&s.cancel(this,'done'); }catch(err){} this._scriptCleanup(); } },
   _scriptCleanup(){ this.hooks.toy&&this.hooks.toy({type:'end'});
+    this.prop=null; this._snipFrom=null;   // the owl's branch goes back into the edge
     this.target=null; this.vel.x=0; this.vel.y=0; this.onFloor=false; this.lastChange=this._now||0;
     const c=geo.clampSpriteToDisplays(this.pos,this.size,this.displays); if(this.displays.length){ this.pos.x=c.x; this.pos.y=c.y; }
     if(this.state!=='sleep') this.setState('idle',700); },
@@ -304,6 +354,7 @@ Engine.create = function create() {
     speakingUntil: 0, _talkWalk: false,
     world: { x0: 0, y0: 0, x1: 1280, y1: 720, floors: [] }, displays: [], screens: undefined, script: null, ledge: null, lastTick: 0, _wantClimb: false, _peeking: false, _climbStopY: null,
     _now: 0, _nextHop: 0, _zoom: false, climbEdge: undefined, mischief: null,
+    web: null, line: null, prop: null, _homing: null, _hang: null, _webJob: null, _webSpot: null, _snipFrom: null, _snipSaid: null, _cut: null,
   });
   return e;
 };

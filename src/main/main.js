@@ -18,6 +18,7 @@ const economy_ = require('./economy');           // idle-points maths (pure): ra
 const inputHealth = require('./inputhealth').createInputHealth();   // notices a pet that should take the mouse but does not
 const scripts = require('./scripts');
 const toy = require('./toy');
+const { createRig } = require('./props');
 const devrun = require('./devrun');
 const study = require('./study');                 // pomodoro state machine (pure): see "study timer" below
 const studyView_ = require('../shared/studyview');   // Study tab helpers (pure): command validation, labels, explainer copy
@@ -254,7 +255,7 @@ function startEngine() {
   function loopOnce() {
     if (!petWin || petWin.isDestroyed()) return;
     try { companions.frame(Date.now()); } catch (e) { logError('companions', e); }   // no-op unless multi-pet mode created satellites
-    if (fsDisplays.size && allDisplaysFullscreen()) { applyVisibility(); return; }   // every display is covered: hidden and idle, nothing moves
+    if (fsDisplays.size && allDisplaysFullscreen()) { applyVisibility(); if (propRig) propRig.frame(false, false); return; }   // every display is covered: hidden and idle, nothing moves
     // CPU saver: when the pet is resting (sitting / idle / asleep, not being dragged
     // or carried along) run this loop at 20fps instead of 60. Anything that moves
     //, walking, falling, jumping, climbing, dragging, still gets the full 60fps.
@@ -271,10 +272,13 @@ function startEngine() {
     motion = pacing.trackMotion(motion, engine.pos, now);
     if (fsDisplays.size && spriteTouchesFullscreen()) moveOffFullscreen();   // it wandered or was dropped onto a covered display
     applyVisibility();
+    if (!propRig) propRig = createRig({ BrowserWindow, engine, logError });
+    if (propRig.frame(petWin._shown, !!(mischief && mischief.isRunning()))) petWin._topAt = 0;     // the branch, the web: a new one came up, so the buddy goes back in front of it
     if (!engine.script && toy.isActive()) toy.destroy();     // never leave the toy window behind
     if (petWin._shown) { positionPetWindow(); sendPet(); setPetInteractive(cur); keepOnTop(); }
   }
 }
+let propRig = null;
 function positionPetWindow() {
   try {
     if (!petWin || petWin.isDestroyed()) return;
@@ -326,7 +330,7 @@ function keepOnTop() {
   petWin._topChk = now;
   try {
     if (!petWin.isAlwaysOnTop()) petWin.setAlwaysOnTop(true, 'screen-saver');
-    if (now - (petWin._topAt || 0) >= 6000) { petWin._topAt = now; petWin.setAlwaysOnTop(true, 'screen-saver'); if (petWin.moveTop) petWin.moveTop(); }
+    if (now - (petWin._topAt || 0) >= 6000) { petWin._topAt = now; if (propRig) propRig.onTop(); petWin.setAlwaysOnTop(true, 'screen-saver'); if (petWin.moveTop) petWin.moveTop(); }
   } catch {}
 }
 // Self-heal for "the buddy is there but cannot be clicked": the window is interactive and the cursor is moving over it, yet the
@@ -361,7 +365,7 @@ function rebuildPetWindow() {
 }
 // Multi-pet mode (settings.showAll && more than one buddy owned): one satellite window per other owned buddy. Nothing exists otherwise.
 const companions = createCompanions({
-  BrowserWindow, screen, store, characterById, petBox, fullState: () => fullState(), worldDisplays: () => worldDisplays(), cursor: () => screen.getCursorScreenPoint(),
+  BrowserWindow, createRig, screen, store, characterById, petBox, fullState: () => fullState(), worldDisplays: () => worldDisplays(), cursor: () => screen.getCursorScreenPoint(),
   lead: () => ({ pos: engine.pos, size: engine.size }), leadActor: () => ({ id: store.get().active, engine, shown: !!(petWin && !petWin.isDestroyed() && petWin._shown) }), indexPath: INDEX, preloadPath: path.join(__dirname, 'preload.js'), softwareGL: useSoftwareGL,
   gates: () => { const mr = !!(mischief && mischief.isRunning()); return { userHidden, fsDisplays, leadBusy: !!engine.script || mr, leadSpeaking: engine.isSpeaking(Date.now()), focus: studyFocusing(), mischiefRunning: mr }; },
   log: (...a) => devLog(...a), logError,
@@ -560,6 +564,7 @@ function refreshTrayMenu() {
       { label: 'DEV: unlock Merlo (wizard)', click: () => devUnlock('wizard') }, ...['levitate', 'potion', 'blink', 'study', 'starshow'].map(n => ({ label: 'DEV: wizard ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Maple (red panda)', click: () => devUnlock('panda') }, ...scripts.ANTIC_NAMES.panda.map(n => ({ label: 'DEV: red panda ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Hoot (owl)', click: () => devUnlock('owl') }, ...scripts.ANTIC_NAMES.owl.map(n => ({ label: 'DEV: owl ' + n, click: () => devTrigger(n) })),
+      { label: 'DEV: unlock Bobbin (spider)', click: () => devUnlock('spider') }, ...scripts.ANTIC_NAMES.spider.map(n => ({ label: 'DEV: spider ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Squiggle (octopus)', click: () => devUnlock('octopus') }, ...scripts.ANTIC_NAMES.octopus.map(n => ({ label: 'DEV: octopus ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Biscuit (capybara)', click: () => devUnlock('capybara') }, ...scripts.ANTIC_NAMES.capybara.map(n => ({ label: 'DEV: capybara ' + n, click: () => devTrigger(n) })),
       { label: 'DEV: unlock Cog (robot)', click: () => devUnlock('robot') }, ...scripts.ANTIC_NAMES.robot.map(n => ({ label: 'DEV: robot ' + n, click: () => devTrigger(n) })),
@@ -916,7 +921,7 @@ const studyFocusing = () => study.isFocusing(studyStatus());
 const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
 const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), perMin: study.perMinute(unfedRate()), goalBonus: study.goalBonusFor(studyGoal()), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
   ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
-const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'soar', penguin: 'slide', fox: 'zoomies', octopus: 'juggle', capybara: 'oranges', robot: 'dance' };   // each character's best antic; others get sparkles + a happy squish
+const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'soar', penguin: 'slide', fox: 'zoomies', octopus: 'juggle', spider: 'harp', capybara: 'oranges', robot: 'dance' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
 // daily goal + the last 7 days
 const studyGoal = () => studyView_.goalOf(store.get().settings);
@@ -1245,4 +1250,4 @@ app.on('ready', () => {
 });
 app.on('window-all-closed', () => { /* keep running in tray */ });
 app.on('activate', () => { if (launch.activateOpensWindow(uptime())) openSettings(); });   // macOS: clicking the Dock icon opens Shop & Settings; the launch itself does not
-app.on('before-quit', () => { app.isQuiting = true; clearTimeout(anticTimer); try { companions.destroyAll(); } catch {} try { if (mischief) mischief.stop('quit'); if (mischiefHost) mischiefHost.close(); killProbes(); } catch {} try { toy.destroy(); } catch {} try { fgProbe.stop(); } catch {} store.saveNow(); });
+app.on('before-quit', () => { app.isQuiting = true; clearTimeout(anticTimer); try { companions.destroyAll(); } catch {} try { if (mischief) mischief.stop('quit'); if (mischiefHost) mischiefHost.close(); killProbes(); } catch {} try { toy.destroy(); } catch {} try { if (propRig) propRig.destroy(); } catch {} try { fgProbe.stop(); } catch {} store.saveNow(); });

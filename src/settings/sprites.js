@@ -13,6 +13,7 @@
     wizard: { file: 'art-wizard.js', pose: 'idle',  get: () => (window.WIZARD_ART || {}).idle, px: true },
     panda:  { file: 'art-panda.js',  pose: 'idle',  get: () => (window.PANDA_ART || {}).idle, px: true },
     owl:    { file: 'art-owl.js',    pose: 'idle',  get: () => (window.OWL_ART || {}).idle, px: true },
+    spider: { file: 'art-spider.js', pose: 'idle', get: () => (window.SPIDER_ART || {}).idle, px: true },
     octopus: { file: 'art-octopus.js', pose: 'idle', get: () => (window.OCTOPUS_ART || {}).idle, px: true },
     capybara: { file: 'art-capybara.js', pose: 'idle', get: () => (window.CAPYBARA_ART || {}).idle, px: true },
     robot: { file: 'art-robot.js', pose: 'idle', get: () => (window.ROBOT_ART || {}).idle, px: true },

@@ -29,6 +29,8 @@
     // Squiggle the octopus: same recipe (scripts/draw_octopus.js), but floats like Boo. `sway` = the two resting frames it alternates between
     octopus:{poses:(window.OCTOPUS_ART||{}), float:true, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:7.5,squish:0.9},
             walk:['walk1','walk2','walk3','walk4','walk5','walk6','walk7'], sway:['idle','idle2','idle3','idle4'], swayS:0.24, swim:true, bubbles:true},   // swim: drifting shows the walk frames, one jet stroke after the other
+    // Bobbin the spider (scripts/draw_spider.js): lives in its web, so it neither bobs nor falls; the engine moves it (stepWeb)
+    spider:{poses:(window.SPIDER_ART||{}), swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:260,damp:9,squish:0.8}, walk:['walk1','walk2','walk3','walk4'], sway:['idle','idle2'], swayS:0.9},
     // Biscuit the capybara: same recipe (scripts/draw_capybara.js)
     capybara:{poses:(window.CAPYBARA_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:8.5,squish:0.9},
             walk:['walk1','walk2']},
@@ -48,7 +50,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:4/3, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2, robot:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:4/3, penguin:1.2, fox:1.2, octopus:1.2, spider:1.2, capybara:1.2, robot:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -115,6 +117,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
           surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', teach:'teach', turn:'turn1', back:'turn2' },
     fox:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'leap', fly:'leap', dive:'leap', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', leap:'leap', listen:'listen', dig1:'dig1', dig2:'dig2', peek:'peek' },
+    spider:{ sit:'idle', walk:'walk1', run:'walk1', climb:'hang1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'hang1', dive:'hang1', flex:'happy', happy:'happy', drag:'surprised', surprised:'surprised', shocked:'surprised', frazzled:'angry', sad:'angry', angry:'angry', juggling:'spin1', spin1:'spin1', spin2:'spin2', hang1:'hang1', hang2:'hang2', sleep:'sleep', read:'read' },
     octopus:{ sit:'idle', walk:'walk1', run:'walk1', climb:'walk1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'walk1', dive:'walk1', flex:'happy', happy:'happy', drag:'surprised', juggling:'jug1', puff1:'puff1', puff2:'puff2',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', jug1:'jug1', jug2:'jug2', jug3:'jug3', busy1:'busy1', busy2:'busy2', ink1:'ink1', ink2:'ink2' },
     capybara:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'orange2',
@@ -371,7 +374,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       // walk cycle locked to the distance actually travelled, so the paws plant
       // instead of sliding: one frame per ~17% of body size moved.
       if(pet.state==='walk'||pet.state==='run'){
-        const v=Math.abs(pet.vx||0);
+        const v=curChar==='spider'?Math.hypot(pet.vx||0,pet.vy||0):Math.abs(pet.vx||0);   // (it also crawls straight up)
         walkDist += v>1 ? v*dt : pet.size*dt*1.1;            // fallback cadence if speed unknown
         const step=pet.size*0.17;
         if(walkDist>=step){ walkDist%=step; walkFrame=(walkFrame+1)%WALK.length; swapTex(WALK[walkFrame]); }

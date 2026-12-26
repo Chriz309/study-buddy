@@ -106,6 +106,7 @@ function createManager(d) {
   // opts.only = a gag id (dev), opts.force = skip the idle/busy gates (dev)
   async function start(opts = {}) {
     if (running) return { status: 'skipped', reason: 'running' };
+    if (d.engine.gait === 'web') return { status: 'skipped', reason: 'lives-in-its-web' };   // Bobbin stays in the corner: the web is the prank
     if (d.platform !== 'win32') return { status: 'skipped', reason: 'not-windows' };
     if (!opts.force) { const why = blocked(); if (why) { d.log('prank skipped: ' + why); return { status: 'skipped', reason: why }; } }
     else if (!d.engine.canStartScript(true)) return { status: 'skipped', reason: 'sprite-busy' };

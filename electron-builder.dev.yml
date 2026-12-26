@@ -16,3 +16,5 @@ win:
   target:
     - target: nsis
   artifactName: "StudyBuddy-Dev-Setup-${version}.${ext}"
+nsis:
+  shortcutName: Study Buddy Dev      # the public app's shortcut is called "Study Buddy": without this the dev installer would overwrite it

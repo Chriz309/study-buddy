@@ -135,7 +135,9 @@
     dance1: cog(0, -4, -7), dance2: cog(0, 4, 7), scan1: cog(0), scan2: cog(0), error: cog(0, 3, 5), boot1: cog(3), boot2: cog(2),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, capybara: CAPYBARA, robot: ROBOT };
+  const spi = (dy, tie = true, dx = 0) => P([36, 25 + dy, 1.7, 0], [36.5 + dx, 45 + dy, 2.7, 0], tie ? [36, 62 + dy, 1.7, 0] : null);
+  const SPIDER = { w: 72, h: 72, poses: { idle: spi(0), idle2: spi(0), happy: spi(0), surprised: spi(-1), angry: spi(0), walk1: spi(0, true, 2), walk2: spi(-1, true, 2), walk3: spi(0, true, 2), walk4: spi(-1, true, 2), hang1: spi(1), hang2: spi(1), spin1: spi(0, false), spin2: spi(0, false), sleep: spi(6, false), read: spi(0, false) } };
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, spider: SPIDER, capybara: CAPYBARA, robot: ROBOT };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

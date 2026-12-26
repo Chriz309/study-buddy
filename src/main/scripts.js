@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25), robot: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25), spider: anticRange(25), robot: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -525,6 +525,28 @@ function owlFlyby(R = Math.random) {
   }, R);
 }
 
+// branch: a branch grows out of the nearest screen edge; it flies up, sits there for a while, and the branch goes back in.
+function owlBranch(R = Math.random) {
+  return spell('branch', 18500, (c) => {
+    const { e, S, D } = c, side = c.x0 + S / 2 - D.x0 < D.x1 - c.x0 - S / 2 ? 1 : -1, len = Math.min(S * 2.3, (D.x1 - D.x0) * 0.5), hi = D.y0 + S * 1.25, lo = Math.max(hi, D.y1 - S * 1.9);
+    const top = hi + (lo - hi) * (0.2 + c.R() * 0.4), px = clamp((side > 0 ? D.x0 + len * 0.6 : D.x1 - len * 0.6) - S / 2, D.x0, D.x1 - S), py = Math.max(D.y0, top - S * 0.985);
+    const b = { side, x: side > 0 ? D.x0 : D.x1, y: top, len, S, k: 0, dip: 0, shake: 0, seed: 1 + ((c.R() * 1e6) | 0) }, dist = Math.hypot(px - c.x0, py - c.y0), secs = clamp(dist / (S * 3), 1.3, 2.4);
+    let x1 = c.x0, t = 0; const sit = (e, k, dt) => { t += dt || 0; b.dip = S * 0.05 + Math.sin(t * 10) * Math.exp(-t * 2.6) * S * 0.09; e.pos.x = px; e.pos.y = Math.max(D.y0, py + b.dip * 0.5); };
+    return [
+      { d: 1.5, st: 'teach', on: () => { e.facing = -side; e.prop = b; ev(e, 'popup', { text: 'Grow, little branch!' }); }, f: (e, k) => { gnd(e); b.k = ease(k); } },
+      { d: secs, st: 'fly', on: () => { ev(e, 'launch'); ev(e, 'dust'); e.facing = px < c.x0 ? -1 : 1; }, f: (e, k) => { const u = ease(k); e.pos.x = c.x0 + (px - c.x0) * u; e.pos.y = Math.max(D.y0, c.y0 + (py - c.y0) * Math.min(1, u * 1.15) - Math.sin(u * Math.PI) * S * 0.3 * (1 - u) + Math.max(0, u * 1.15 - 1) * 0); } },
+      { d: 1.5, st: 'idle', on: () => { t = 0; b.shake = 1; e.facing = side; ev(e, 'squash', { a: 0.2 }); }, f: sit },
+      { d: 1.5, st: 'happy', on: () => ev(e, 'popup', { text: 'Best seat here!' }), f: sit },
+      { d: 0.5, st: 'turn', f: sit }, { d: 0.9, st: 'back', f: sit }, { d: 0.5, st: 'turn', on: () => { e.facing = -side; }, f: sit },
+      { d: 1.2, st: 'idle', f: sit }, { d: 2.4, st: 'sleep', f: sit },
+      { d: 0.8, st: 'surprised', on: () => { t = 0; b.shake = 2; ev(e, 'popup', { text: 'Hoo! Awake!' }); }, f: sit },
+      { d: 1.2, st: 'idle', f: sit },
+      { d: secs * 0.9, st: 'fly', on: () => { b.shake = 3; ev(e, 'launch'); x1 = clamp(px + side * S * 2.2, D.x0, D.x1 - S); e.facing = side; }, f: (e, k) => { b.dip = 0; b.k = 1 - ease(clamp(k * 1.6 - 0.6, 0, 1)); const u = ease(k), y1 = e.floorAt(x1); e.pos.x = px + (x1 - px) * u; e.pos.y = Math.max(D.y0, py + (y1 - py) * u - Math.sin(k * Math.PI) * S * 0.2); } },
+      { d: 0.8, st: 'happy', on: () => { e.prop = null; gnd(e); ev(e, 'land', { vy: 180 }); ev(e, 'dust'); }, f: gnd },
+    ];
+  }, R);
+}
+
 // headspin: the head goes all the way round, twice, while the body stands still.
 function owlHeadspin(R = Math.random) {
   return spell('headspin', 9000, (c) => {
@@ -556,6 +578,51 @@ function owlLecture(R = Math.random) {
 // ---------------------------------------------------------------- Squiggle (octopus). Floats, so every antic plays where it hovers.
 const floating = (s) => Object.assign(s, { allowAir: true });
 const hover = (c, amp = 0.05) => { const y = c.e.pos.y; let t = 0; return (e, k, dt) => { t += dt || 0; e.pos.y = clamp(y + Math.sin(t * 2.4) * c.S * amp, c.D.y0, c.D.y1 - c.S); }; };
+
+// ---------------------------------------------------------------- Bobbin (spider)
+// bobbin's own frame: hangs from a thread (engine.line, drawn by props.js). The cursor can snip it: it drops, a new thread catches it.
+function webDangle(R = Math.random) {
+  let D, S, x0, y0, low, t, ph, from, fell, sway;
+  const hang = (e) => { const s = (t * 5 | 0) % 2 ? 'hang2' : 'hang1'; if (e.state !== s) e.setState(s, 1e9); };
+  const go = (p, e) => { ph = p; t = 0; from = e.pos.y; };
+  return floating({ name: 'dangle', maxMs: 18000,
+    init(e) { D = e.currentDisplay(); S = e.size; x0 = e.pos.x; y0 = e.pos.y; low = clamp(y0 + (D.y1 - S - y0) * (0.45 + R() * 0.25), y0, D.y1 - S - 4); fell = 0; sway = R() < 0.5 ? -1 : 1; e.setState('happy', 1e9); ev(e, 'popup', { text: 'Going down!' }); go('look', e); },
+    update(e, dt) { t += dt; const cut = e._cut && e._cut.line || e.line && e.line.cut;
+      if (cut && ph !== 'fall') { e.line = null; fell++; wclear(e); e.setState('surprised', 1e9); ev(e, 'popup', { text: fell > 1 ? 'Not again!' : 'Snip?!' }); go('fall', e); }
+      const top = () => { if (!e.line) e.line = { x: e.pos.x + S / 2, y0: D.y0 }; };
+      if (ph === 'look') { if (t > 0.7) go('down', e); }
+      else if (ph === 'down') { top(); const k = Math.min(1, t / 2.6), b = k < 1 ? 0 : Math.sin((t - 2.6) * 9) * Math.exp(-(t - 2.6) * 4) * S * 0.12; e.pos.y = clamp(from + (low - from) * ease(k) + b, D.y0, D.y1 - S); hang(e); if (t > 3.5) { go('swing', e); ev(e, 'say', { kind: 'idle' }); } }
+      else if (ph === 'swing') { top(); const a = Math.sin(t * 2.2) * Math.min(1, t * 1.5) * Math.min(1, Math.max(0, 3.4 - t) * 2) * sway; e.setState('hang1', 1e9); wfx(e, { rot: a * 13 }); if (t > 3.4) { wclear(e); go('up', e); } }
+      else if (ph === 'fall') { e.pos.y = Math.min(D.y1 - S, from + 700 * t * t); if (t > 0.32 || e.pos.y >= D.y1 - S) { top(); e.setState('hang1', 1e9); ev(e, 'squash', { a: 0.3 }); go('catch', e); } }
+      else if (ph === 'catch') { top(); e.pos.y = clamp(from + Math.sin(t * 9) * Math.exp(-t * 4) * S * 0.2, D.y0, D.y1 - S); if (t > 1) { ev(e, 'popup', { text: 'Phew!' }); go('up', e); } }
+      else if (ph === 'up') { top(); const k = Math.min(1, t / 2.2); e.pos.y = from + (y0 - from) * ease(k); hang(e); if (k >= 1) { e.line = null; e.setState('happy', 1e9); go('end', e); } }
+      else if (t > 0.8) return true;
+      return false; },
+    cancel(e) { wclear(e); e.line = null; } });
+}
+// back to the middle of the web first, if it is somewhere else
+const toWeb = (c, q) => { const { e } = c; let a, b; return { d: 1.1, st: 'walk', on: () => { a = { ...e.pos }; b = e.webAt(q || e.ensureWeb().home); e.facing = b.x < a.x ? -1 : 1; }, f: (e, k) => { const u = ease(k); e.pos.x = a.x + (b.x - a.x) * u; e.pos.y = a.y + (b.y - a.y) * u; } }; };
+// harp: plays its own web, thread by thread
+function webHarp(R = Math.random) {
+  return floating(spell('harp', 12000, (c) => { const { e } = c; e.ensureWeb(); const beat = pace(0.26); let n = 0;
+    const play = (st) => ({ d: 0.78, st, f: (e, k, dt) => beat(dt, () => { const w = e.ensureWeb(), on = w.threads.filter(t => t.k >= 1); if (on.length) w.fx.push({ t: 'pluck', id: on[(c.R() * on.length) | 0].id }); if (n++ % 3 === 0) ev(e, 'popup', { text: ['La la', 'Pling', 'Plonk', 'Twang'][(c.R() * 4) | 0] }); ev(e, 'squash', { a: 0.06 }); }) });
+    return [toWeb(c), { d: 0.5, st: 'happy' }, play('spin1'), play('spin2'), play('spin1'), play('spin2'), play('spin1'), play('spin2'), { d: 1.2, st: 'happy', on: () => { ev(e, 'sparkle', { n: 7 }); ev(e, 'popup', { text: 'Encore?' }); e.ensureWeb().fx.push({ t: 'shine' }); } }];
+  }, R));
+}
+// bug: something small flies into the web. It is wrapped up with a bow, and then let go.
+function webBug(R = Math.random) {
+  const s = floating(spell('bug', 16000, (c) => { const { e } = c, w = e.ensureWeb(), at = [w.R * (0.62 + c.R() * 0.1), w.R * (0.16 + c.R() * 0.12)], put = (b) => { const W = e.ensureWeb(); W.bug = b && { ...b, rev: (W.bug ? W.bug.rev : 0) + 1 }; };
+    return [toWeb(c),
+      { d: 1.5, st: 'idle', f: (e, k) => put({ x: w.R * 1.0 + (at[0] - w.R) * k, y: w.R * 0.55 + (at[1] - w.R * 0.55) * k + Math.sin(k * 14) * 10 * (1 - k), st: 'fly' }) },
+      { d: 0.8, st: 'surprised', on: () => { put({ x: at[0], y: at[1], st: 'stuck' }); w.fx.push({ t: 'pluck', id: 0 }); ev(e, 'popup', { text: 'A bug!' }); } },
+      toWeb(c, [at[0] - c.S * 0.62, at[1] + c.S * 0.45]),
+      { d: 0.7, st: 'spin1' }, { d: 0.7, st: 'spin2' }, { d: 0.6, st: 'spin1' },
+      { d: 1.5, st: 'happy', on: () => { put({ x: at[0], y: at[1], st: 'wrapped' }); ev(e, 'sparkle', { n: 5 }); ev(e, 'popup', { text: 'Debugged!' }); } },
+      { d: 1.3, st: 'happy', on: () => ev(e, 'popup', { text: 'Off you go!' }), f: (e, k) => put({ x: at[0] + w.R * 0.32 * k, y: at[1] + w.R * 0.3 * k + Math.sin(k * 16) * 8, st: 'fly' }) },
+      { ...toWeb(c), st: 'walk' }];
+  }, R)), cancel = s.cancel;
+  return Object.assign(s, { cancel(e) { cancel(e); if (e.web) e.web.bug = null; } });
+}
 
 // ink: startled by nothing at all, vanishes in a cloud and jets off to come out somewhere else.
 function octoInk(R = Math.random) {
@@ -861,16 +928,17 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   blob: { wallscale: blobWallScale, spree: blobSpree }, ghost: { wallphase: ghostWallPhase, swoop: ghostSwoop },
   wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow },
   panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook },
-  owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture },
+  owl: { branch: owlBranch, flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture },
   dragon: { soar: dragonSoar, loop: dragonLoop, roar: dragonRoar, toast: dragonToast, hiccups: dragonHiccups },
   penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing },
   fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
+  spider: { dangle: webDangle, harp: webHarp, bug: webBug },
   octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask, bubbles: octoBubbles, lap: octoLap },
   capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon },
   robot: { dance: cogDance, scan: cogScan, update: cogUpdate } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['soar', 'loop', 'roar', 'toast', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask', 'bubbles', 'lap'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], spider: ['dangle', 'harp', 'bug'], owl: ['branch', 'flyby', 'headspin', 'lecture'], dragon: ['soar', 'loop', 'roar', 'toast', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask', 'bubbles', 'lap'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { soar: 0.36, loop: 0.2, roar: 0.18, toast: 0.16, hiccups: 0.1 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.2, juggle: 0.2, multitask: 0.15, bubbles: 0.25, lap: 0.2 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, spider: { dangle: 0.4, harp: 0.3, bug: 0.3 }, owl: { branch: 0.4, flyby: 0.25, headspin: 0.2, lecture: 0.15 }, dragon: { soar: 0.36, loop: 0.2, roar: 0.18, toast: 0.16, hiccups: 0.1 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.2, juggle: 0.2, multitask: 0.15, bubbles: 0.25, lap: 0.2 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

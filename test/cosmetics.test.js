@@ -47,7 +47,7 @@ test('art: every catalog item has a pixel-art image whose size and attach point 
 
 test('anchors: every buddy and every frame it can show has a row; frame sizes match the real art', () => {
   assert.deepEqual(Object.keys(C.ANCHORS).sort(), cat.CHARACTERS.map(c => c.id).sort());
-  const real = { hero: frames('src/renderer/art-hero.js'), wizard: frames('src/renderer/art-wizard.js'), panda: frames('src/renderer/art-panda.js'), owl: frames('src/renderer/art-owl.js'), dragon: frames('src/renderer/art-dragon.js'), penguin: frames('src/renderer/art-penguin.js'), fox: frames('src/renderer/art-fox.js'), octopus: frames('src/renderer/art-octopus.js'), capybara: frames('src/renderer/art-capybara.js'), cat: { ...frames('src/renderer/art-cat.js'), ...frames('src/renderer/art-cat-mischief.js') } };
+  const real = { hero: frames('src/renderer/art-hero.js'), wizard: frames('src/renderer/art-wizard.js'), panda: frames('src/renderer/art-panda.js'), owl: frames('src/renderer/art-owl.js'), dragon: frames('src/renderer/art-dragon.js'), penguin: frames('src/renderer/art-penguin.js'), fox: frames('src/renderer/art-fox.js'), octopus: frames('src/renderer/art-octopus.js'), capybara: frames('src/renderer/art-capybara.js'), robot: frames('src/renderer/art-robot.js'), cat: { ...frames('src/renderer/art-cat.js'), ...frames('src/renderer/art-cat-mischief.js') } };
   for (const [char, fr] of Object.entries(real)) for (const [key, [w, h]] of Object.entries(fr)) {
     const A = C.anchorsFor(char, key); assert.ok(A, `${char}/${key} has anchors`);
     assert.deepEqual([A.fw, A.fh], [w, h], `${char}/${key} frame size`);
@@ -57,7 +57,7 @@ test('anchors: every buddy and every frame it can show has a row; frame sizes ma
     for (const key of ['front', 'back']) { const A = C.anchorsFor(char, key); assert.ok(A, char + '/' + key); assert.deepEqual([A.fw, A.fh], pngSize(s), char + ' body size'); }
   }
   // no stale rows: every row in the table is a frame that exists (the *_blink and Merlo's 'blink' frames reuse their base row)
-  for (const char of ['hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus', 'capybara', 'cat']) for (const key of Object.keys(C.ANCHORS[char].poses)) assert.ok(real[char][key], `${char}/${key} is not a real frame`);
+  for (const char of ['hero', 'wizard', 'panda', 'owl', 'dragon', 'penguin', 'fox', 'octopus', 'capybara', 'robot', 'cat']) for (const key of Object.keys(C.ANCHORS[char].poses)) assert.ok(real[char][key], `${char}/${key} is not a real frame`);
   assert.equal(C.poseKey('wizard', 'blink'), 'idle'); assert.equal(C.poseKey('hero', 'idle2_blink'), 'idle2'); assert.equal(C.poseKey('cat', 'sit_blink'), 'sit');
   assert.equal(C.anchorsFor('cat', 'nope'), null); assert.equal(C.anchorsFor('unicorn', 'front'), null);
 });

@@ -126,7 +126,15 @@
     tub1: P(null, [36, 29, 3, 0], null), tub2: P(null, [36, 29, 3, 0], null),
   } };
 
-  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, capybara: CAPYBARA };
+  // ---- Cog: 72x72 frames, items at 2x; glasses go on the screen, hats over the foot of the antenna. ----
+  const cog = (dy, dx = 0, rot = 0, tie = true) => P([36 + dx, 15 + dy, 2, rot], [36 + dx * 0.5, 28 + dy, 2.6, rot], tie ? [36, 49, 1.7, 0] : null);
+  const cogSide = (dy) => P([35, 15 + dy, 2, 0], [48, 28 + dy, 2.4, 0, 0.6], [36, 49 + dy, 1.7, 0]);
+  const ROBOT = { w: 72, h: 72, poses: {
+    idle: cog(0), idle2: cog(0), happy: cog(0), sad: cog(2), surprised: cog(-2), read: cog(0, 0, 0, false), sleep: cog(13, 0, 0, false), walk1: cogSide(0), walk2: cogSide(-1),
+    dance1: cog(0, -4, -7), dance2: cog(0, 4, 7), scan1: cog(0), scan2: cog(0), error: cog(0, 3, 5), boot1: cog(3), boot2: cog(2),
+  } };
+
+  const ANCHORS = { blob: BLOB, ghost: GHOST, cat: CAT, hero: HERO, wizard: WIZARD, panda: PANDA, owl: OWL, dragon: DRAGON, penguin: PENGUIN, fox: FOX, octopus: OCTOPUS, capybara: CAPYBARA, robot: ROBOT };
 
   // the art switches to *_blink frames (Merlo and Maple to one shared 'blink') for a moment: same head, same anchors
   function poseKey(char, pose) {

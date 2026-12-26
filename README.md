@@ -50,9 +50,9 @@ Your Sparks and buddies are kept.
   countdown to your exams, a to-do list, and badges to earn. Your buddy reads along quietly while you focus.
 - **Sparks**: your buddies earn them on their own, and a finished focus minute pays
   4 times as much. Feeding a buddy raises what it earns on its own.
-- **12 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
+- **13 buddies**: you start with **Blob**. The gumball machine hands out the others: Pib the
   cat, Boo the ghost, Captain Cram the hero, Merlo the wizard, Maple the red panda, Hoot the owl,
-  Pebble the penguin, Biscuit the capybara, Dune the fennec fox, Squiggle the octopus and Ember the baby dragon. Each has its own voice lines and special antics.
+  Pebble the penguin, Biscuit the capybara, Cog the robot, Dune the fennec fox, Squiggle the octopus and Ember the baby dragon. Each has its own voice lines and special antics.
 - **Several buddies at once**, plus names, colours, hats, glasses and scarves.
 - **Personality & mischief**, from chill to naughty, with harmless desktop pranks (Windows).
 - **Fits in**: size, speed, speech bubbles, reduce motion, start on login, pause.
@@ -92,7 +92,7 @@ src/
     scripts.js   the special antics of each buddy
     launch.js    what may happen at startup (never opens the window)
     study.js, exams.js, tasks.js   study timer, daily goal, exam countdown, to-do list
-    badges.js            one-time milestones and their rewards
+    badges.js    one-time milestones and their rewards
     store.js     the save file
   renderer/    the buddy overlay (WebGL soft body, voice lines, costumes, art-<buddy>.js)
   settings/    the Shop & Settings window, hatching and the update popup

@@ -16,7 +16,7 @@ const RESCUE_MIN_DROP = 150, RESCUE_COOLDOWN_MS = 20000;
 const FROG = { sc: 0.6, hue: 100 };
 
 // who plays which part: [the one that starts it, the partner]
-const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'], show: ['hero', 'capybara'] };
+const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'], show: ['hero', 'capybara'], measure: ['robot', 'capybara'] };
 const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 const centre = (p) => ({ x: p.x + p.size / 2, y: p.y + p.size / 2 });
 const dist = (a, b) => { const p = centre(a), q = centre(b); return Math.hypot(p.x - q.x, p.y - q.y); };
@@ -233,6 +233,15 @@ function createSession(kind, A, B, o) {
         if (sh.pt >= 4.4) go('friends');
       },
       friends() { still(ea, 'happy'); still(eb, 'happy'); once('hearts', () => { ev(ea, 'happy'); ev(eb, 'happy'); }); if (sh.pt >= 1.5) finish(); },
+    },
+    // measure: the robot scans the capybara. There is nothing to report.
+    measure: {
+      approach(dt) { faceTo(eb, ea); setSt(eb, 'idle'); if (come(ea, eb, 1.2, dt)) go('beam'); },
+      beam() {
+        still(ea, sh.pt < 2.4 ? (Math.floor(sh.pt / 0.4) % 2 ? 'scan2' : 'scan1') : sh.pt < 3.8 ? 'surprised' : 'happy'); still(eb, sh.pt < 3.8 ? 'idle' : 'happy');
+        once('scan', () => ev(ea, 'popup', { text: 'Scanning...' })); if (sh.pt > 2.4) once('result', () => ev(ea, 'popup', { text: 'Stress: 0%' })); if (sh.pt > 3.8) once('yes', () => { ev(eb, 'popup', { text: 'Yes.' }); ev(ea, 'sparkle', { n: 8 }); });
+        if (sh.pt >= 5) finish();
+      },
     },
     // rescue: the hero dashes under the falling buddy, catches it (no parachute), sets it down, hearts + a line
     rescue: {

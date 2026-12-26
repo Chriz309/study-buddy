@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25), robot: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -631,6 +631,41 @@ function capyMelon(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Cog (robot)
+// dance: the face becomes an equaliser.
+function cogDance(R = Math.random) {
+  return spell('dance', 11000, (c) => {
+    const { e } = c, beat = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.34, st: i % 2 ? 'dance2' : 'dance1', on: () => ev(e, 'squash', { a: 0.16 }), f: gnd }));
+    return [
+      { d: 0.7, st: 'boot2', on: () => ev(e, 'popup', { text: 'Party mode: on.' }), f: gnd }, ...beat(8), { d: 0.34, st: 'dance1', on: () => ev(e, 'popup', { text: 'Beep boop beep!' }), f: gnd }, ...beat(9),
+      { d: 1.5, st: 'happy', on: () => { ev(e, 'sparkle', { n: 12 }); ev(e, 'popup', { text: 'Dance complete.' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// scan: a green line runs over the screen. The verdict is always kind.
+function cogScan(R = Math.random) {
+  const verdict = ['1 human. Great.', 'Snacks: needed.', '99% clever.'][Math.floor(R() * 3) % 3];
+  return spell('scan', 10000, (c) => {
+    const { e } = c, sweep = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.45, st: i % 2 ? 'scan2' : 'scan1', f: gnd }));
+    return [
+      { d: 0.45, st: 'scan1', on: () => ev(e, 'popup', { text: 'Scanning...' }), f: gnd }, ...sweep(8).slice(1), { d: 0.9, st: 'surprised', on: () => { ev(e, 'squash', { a: 0.2 }); ev(e, 'popup', { text: 'Found!' }); }, f: gnd },
+      { d: 1.8, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: verdict }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// update: 12%, 99%, oops. Then all is well.
+function cogUpdate(R = Math.random) {
+  return spell('update', 13000, (c) => {
+    const { e } = c, say = (d, st, text, more) => ({ d, st, on: () => { ev(e, 'popup', { text }); if (more) more(); }, f: gnd });
+    return [
+      say(1.2, 'idle', 'Update found.', () => { e.facing = 1; }), say(1.4, 'boot1', '12%'), say(1.6, 'boot2', '99%'), { d: 1.0, st: 'boot2', f: gnd }, say(1.6, 'error', 'Oops.', () => { ev(e, 'shake', { ms: 400, amp: 4 }); ev(e, 'dust'); }),
+      { d: 0.8, st: 'boot1', f: gnd }, { d: 0.8, st: 'boot2', f: gnd }, say(1.6, 'happy', 'Now 2% cuter!', () => ev(e, 'sparkle', { n: 12 })),
+    ];
+  }, R);
+}
+
 // ---------------------------------------------------------------- Dune (fennec fox)
 // pounce: hears something under the taskbar, leaps in a high arc and lands nose first.
 function foxPounce(R = Math.random) {
@@ -773,10 +808,11 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing },
   fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
   octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask },
-  capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'] };
+  capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon },
+  robot: { dance: cogDance, scan: cogScan, update: cogUpdate } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

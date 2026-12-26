@@ -32,6 +32,9 @@
     // Biscuit the capybara: same recipe (scripts/draw_capybara.js)
     capybara:{poses:(window.CAPYBARA_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:8.5,squish:0.9},
             walk:['walk1','walk2']},
+    // Cog the robot: same recipe (scripts/draw_robot.js); stiffer than the animals, and the lamp on its head blinks
+    robot:{poses:(window.ROBOT_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:300,damp:10,squish:0.5},
+            walk:['walk1','walk2'], sway:['idle','idle2']},
     // Pebble the penguin: same recipe (scripts/draw_penguin.js)
     penguin:{poses:(window.PENGUIN_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:240,damp:8.5,squish:0.8},
             walk:['walk1','walk2']},
@@ -45,7 +48,7 @@
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2, robot:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -115,6 +118,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', jug1:'jug1', jug2:'jug2', jug3:'jug3', busy1:'busy1', busy2:'busy2', ink1:'ink1', ink2:'ink2' },
     capybara:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'orange2',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', orange1:'orange1', orange2:'orange2', orange3:'orange3', wobble:'wobble', tub1:'tub1', tub2:'tub2', melon1:'melon1', melon2:'melon2' },
+    robot:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
+             surprised:'surprised', shocked:'error', frazzled:'error', sleep:'sleep', read:'read', dance1:'dance1', dance2:'dance2', scan1:'scan1', scan2:'scan2', error:'error', boot1:'boot1', boot2:'boot2' },
     penguin:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'slide1', dive:'slide2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', slide:'slide1', slideb:'slide2', gift:'gift', fish:'fish', snack:'snack', waddlel:'waddle1', waddler:'waddle2' },
     dragon:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly1', fly:'fly1', dive:'fly2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',

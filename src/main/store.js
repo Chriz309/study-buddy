@@ -4,6 +4,7 @@
 //  • Writes go to buddy-save.json.tmp, are flushed to disk, then swapped in with a
 //    rename, so a crash / power cut mid-write can never leave a half-written save.
 //  • buddy-save.json.bak keeps a recent known-good copy (refreshed every few minutes).
+//  • The first start of another version keeps a copy of the save as the old one left it.
 //  • If the save is ever unreadable, it's kept aside as buddy-save.corrupt-<time>.json
 //    and the backup is loaded instead of silently resetting the student to zero.
 //  • saveNow() writes immediately, used on quit, shutdown, sleep and before updates
@@ -47,9 +48,23 @@ function readSave(file) {
   return parsed;
 }
 
+// The first start of another version keeps the save as that version left it (buddy-save.from-<version>.json, the newest three):
+// going back to it loses nothing, not even things it does not know, like new costumes.
+const KEEP_OLD = 3, OLD_SAVE = /^buddy-save\.from-.+\.json$/;
+const version = () => (typeof app.getVersion === 'function' ? app.getVersion() : '');
+function keepOldSave(saved) {
+  const v = version(); if (!v || saved.savedBy === v) return;
+  try {
+    const dir = path.dirname(FILE()), from = typeof saved.savedBy === 'string' ? saved.savedBy.replace(/[^\w.-]/g, '').slice(0, 40) : '';
+    fs.copyFileSync(FILE(), path.join(dir, `buddy-save.from-${from || '0.9'}.json`));
+    const old = fs.readdirSync(dir).filter(f => OLD_SAVE.test(f)).map(f => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t);
+    for (const o of old.slice(KEEP_OLD)) fs.unlinkSync(path.join(dir, o.f));
+  } catch {}   // never stand in the way of starting
+}
+
 function load() {
   let saved = null;
-  try { saved = readSave(FILE()); }
+  try { saved = readSave(FILE()); if (saved) keepOldSave(saved); }
   catch {
     // unreadable main save: keep it for inspection, fall back to the backup
     try { fs.copyFileSync(FILE(), path.join(path.dirname(FILE()), `buddy-save.corrupt-${Date.now()}.json`)); } catch {}
@@ -90,6 +105,7 @@ function load() {
     state.version = 6;
     save();
   }
+  if (version()) state.savedBy = version();
   state.settings = cleanSettings(state.settings);   // after the migrations: they look at values as they were saved
   // an unknown active character (e.g. a save from a newer build) falls back to Blob
   if (!state.owned.includes(state.active)) state.active = 'blob';

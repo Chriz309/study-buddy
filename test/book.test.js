@@ -25,3 +25,6 @@ test('the eyes follow the lines while reading and look up again afterwards, also
   f.setReading(true, true); f.idle(0.05); assert.equal(f.lookTarget.x, 0); f.setReading(false); f.idle(0.05); assert.deepEqual({ ...f.lookTarget }, { x: 0, y: 0 });
   assert.ok(read('src/renderer/app.js').includes("bookOf=null; face.setReading(false); if(!cleared)"));
 });
+test('the extra buddies read along too, but only the main one shows the clock', () => {
+  assert.ok(read('src/main/main.js').includes("companions.broadcast('study', st)")); assert.ok(read('src/renderer/app.js').includes("studyShown=on&&pet.show!==false&&!forcedChar;"));
+});

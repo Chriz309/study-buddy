@@ -926,7 +926,7 @@ function studyNotify(title, body, onClick) {
     n.show(); } catch (e) { logError('notify', e); }
 }
 const studyChime = (kind) => { if (store.get().settings.sound) petEventOut('chime', { kind }); };
-function sendStudy() { const st = studyStatus(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('study', st); }
+function sendStudy() { const st = studyStatus(); for (const w of [petWin, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('study', st); companions.broadcast('study', st); }   // the extra buddies read along
 // Pop-ups first, one after the other (Sparks, daily goal, badge), then the spoken line: all at once they covered each other.
 function studyCelebrate(bonus, goalBonus, badge) {
   petEventOut('popup', { text: '+' + bonus + ' ⚡' });

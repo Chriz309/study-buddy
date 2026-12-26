@@ -272,7 +272,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   // ---- study timer ring: remaining focus time next to the head; shown only while a focus block is running or paused ----
   const studyEl=$('#study'), studyArc=studyEl.querySelector('.arc'), studyTxt=studyEl.querySelector('span'); let studyShown=false;
   function placeStudy(){ if(!studyShown) return; studyEl.style.left=Math.round(pet.x+pet.size*0.5)+'px'; studyEl.style.top=Math.round(pet.y+pet.size-heightScale*pet.size-4)+'px'; }
-  window.buddy.onStudy((s)=>{ const on=s.phase==='focus'; studyShown=on&&pet.show!==false;
+  window.buddy.onStudy((s)=>{ const on=s.phase==='focus'; studyShown=on&&pet.show!==false&&!forcedChar;   // one clock is enough: the main buddy's
     const calm=on&&!s.paused; if(calm!==studyFocus){ studyFocus=calm; if(CHARS[curChar]&&CHARS[curChar].poses) setPose(poseFor(lastState)); }
     studyEl.style.display=studyShown?'flex':'none'; studyEl.classList.toggle('paused',!!s.paused); if(!on) return;
     const sec=Math.max(0,Math.ceil(s.remainingMs/1000)); studyTxt.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');

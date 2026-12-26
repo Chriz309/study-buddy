@@ -4,7 +4,7 @@
 const NEWS = {
   id: '0.10', title: 'What’s new',
   items: [
-    ['Eight new buddies', 'Maple, Hoot, Ember, Pebble, Dune, Squiggle, Biscuit and Cog are waiting in the gumball machine.'],
+    ['Nine new buddies', 'Maple, Hoot, Ember, Pebble, Dune, Squiggle, Biscuit, Cog and Moss are waiting in the gumball machine.'],
     ['Studying pays more', 'A finished focus minute earns 4 times what your buddies earn on their own, and new buddies cost less.'],
     ['A fuller Study tab', 'Your own timer length, a daily goal, a to-do list and a countdown to your exams.'],
     ['Badges', 'Twelve milestones with a Spark reward. What you already did counts.'],

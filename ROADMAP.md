@@ -4,7 +4,7 @@ Handoff between build sessions. What's done, what's next, how to add content.
 
 ## Where it stands (0.10.0, December 2026): read this first
 
-- **13 buddies**, 1 free and 12 in the gumball machine. The newer ones are pixel art drawn by scripts (`scripts/draw_<id>.js`), so a frame can be changed without an image tool.
+- **14 buddies**, 1 free and 13 in the gumball machine. The newer ones are pixel art drawn by scripts (`scripts/draw_<id>.js`), so a frame can be changed without an image tool.
 - **Releasing:** a push to `main` publishes a public release and every installed copy updates itself. Any other branch only gives a private test installer (Actions, "Run workflow"). A version with `beta` in it is refused on `main`.
 - **For each release:** set the version in `package.json`, write `docs/releases/<version>.md` (the release page), and change `id` and texts in `src/shared/whatsnew.js` (the card in the app).
 - **Everything changed for 0.10.0**, with pictures and commits: `CHANGES-TO-REVIEW.md`.

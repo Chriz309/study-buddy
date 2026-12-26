@@ -32,6 +32,9 @@
     // Biscuit the capybara: same recipe (scripts/draw_capybara.js)
     capybara:{poses:(window.CAPYBARA_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:8.5,squish:0.9},
             walk:['walk1','walk2']},
+    // Moss the frog: hops like Blob (hopper: crouched on the ground, stretched out in the air)
+    frog:{poses:(window.FROG_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:200,damp:7,squish:0.8},
+            walk:['walk1','walk2'], hopper:true},
     // Cog the robot: same recipe (scripts/draw_robot.js); stiffer than the animals, and the lamp on its head blinks
     robot:{poses:(window.ROBOT_ART||{}), float:false, swirl:false, vectorFace:false, directional:true, nearest:true, jelly:{k:300,damp:10,squish:0.5},
             walk:['walk1','walk2'], sway:['idle','idle2']},
@@ -47,8 +50,9 @@
   const POSE_H={ side:1, side2:1, side3:1, side4:1, front:1.052, sit:1.067, lay:0.718, shock:1.052, frazzled:1.052, pull:1.06, juggle:1.12, peek:1.0 };
   // 4-frame walk cycle: stride → passing → (other) stride → passing
 Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated desktop-mischief cat frames
+  let hopUp=false, hopAt=-1e9;   // a hopper's last take-off, and whether it is still in the air
   let WALK=['side','side2','side3','side4'];
-  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2, robot:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
+  const PIX_H={ hero:1.25, wizard:1.25, panda:1.2, owl:1.2, dragon:1.2, penguin:1.2, fox:1.2, octopus:1.2, capybara:1.2, robot:1.2, frog:1.2 };   // pixel-art canvases have margins: draw them 1.25x so the figure is as tall as the size setting (hero: 40px canvas, wizard: 48px)
   const HERO_H=1.25;   // the 40px canvas has margins: draw it 1.25x so the figure is as tall as the size setting
   // cat coat colours (the orange art recoloured via filters), hue-rotate looked broken on it
   const CAT_COLORS={ ginger:'', grey:'grayscale(1) brightness(1.02)', black:'grayscale(1) brightness(.42) contrast(1.15)', white:'grayscale(1) brightness(1.72) contrast(.82)' };
@@ -118,6 +122,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', jug1:'jug1', jug2:'jug2', jug3:'jug3', busy1:'busy1', busy2:'busy2', ink1:'ink1', ink2:'ink2' },
     capybara:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'orange2',
              surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', orange1:'orange1', orange2:'orange2', orange3:'orange3', wobble:'wobble', tub1:'tub1', tub2:'tub2', melon1:'melon1', melon2:'melon2' },
+    frog:{ sit:'idle', walk:'walk1', run:'walk1', climb:'climb', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'walk2', dive:'walk2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
+             surprised:'surprised', shocked:'surprised', frazzled:'sad', sleep:'sleep', read:'read', leap:'walk2', blink:'blink', hunt1:'hunt1', hunt2:'hunt2', lash:'lash', puff1:'puff1', puff2:'puff2', rain1:'rain1', rain2:'rain2' },
     robot:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'happy', dive:'surprised', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'error', frazzled:'error', sleep:'sleep', read:'read', dance1:'dance1', dance2:'dance2', scan1:'scan1', scan2:'scan2', error:'error', boot1:'boot1', boot2:'boot2' },
     penguin:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'slide1', dive:'slide2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
@@ -226,8 +232,8 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
   let exprT=0; function transient(e,ms){ face.setExpr(e); clearTimeout(exprT); exprT=setTimeout(()=>{ if(lastState!=='climb') face.setExpr(baseExpr()); }, ms); }
   window.buddy.onPetEvent((e)=>{ boostUntil=performance.now()+1800; if(!ready) return;
     switch(e.type){
-      case 'land': jelly.squash(Math.max(.3,Math.min(.9,(e.vy||400)/900))); transient('surprised',260); break;
-      case 'hop': jelly.stretch(.30); break;
+      case 'land': hopUp=false; jelly.squash(Math.max(.3,Math.min(.9,(e.vy||400)/900))); transient('surprised',260); break;
+      case 'hop': hopUp=true; hopAt=performance.now(); jelly.stretch(.30); break;
       case 'parachuteOpen': chuteOn=true; chute.style.display='block'; jelly.stretch(.2); break;
       case 'parachuteClose': chuteOn=false; chute.style.display='none'; break;
       case 'jump': jelly.stretch(.55); transient('surprised',500); break;
@@ -342,11 +348,14 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
       // walk cycle locked to the distance actually travelled, so the paws plant
       // instead of sliding: one frame per ~17% of body size moved.
       if(pet.state==='walk'||pet.state==='run'){
+        if(CHARS[curChar].hopper && performance.now()-hopAt<1500){ if(!blinking) swapTex(WALK[hopUp?1:0]); walkDist=0; }
+        else {
         const v=Math.abs(pet.vx||0);
         walkDist += v>1 ? v*dt : pet.size*dt*1.1;            // fallback cadence if speed unknown
-        const step=pet.size*0.17;
+        const step=pet.size*(CHARS[curChar].hopper?0.4:0.17);
         if(walkDist>=step){ walkDist%=step; walkFrame=(walkFrame+1)%WALK.length; swapTex(WALK[walkFrame]); }
-      } else { walkDist=0; walkFrame=0; }
+        }
+      } else { walkDist=0; walkFrame=0; hopUp=false; }
       // wings: down on the beat, up a little slower; Reduce motion glides on open wings
       const flap=CHARS[curChar].flap;
       if(flap && flap.includes(curPose) && !(settings&&settings.reduceMotion)){ flapT+=dt; if(flapT>(curPose===flap[0]?0.13:0.17)){ flapT=0; swapTex(curPose===flap[0]?flap[1]:flap[0]); } }

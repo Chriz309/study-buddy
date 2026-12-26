@@ -22,7 +22,7 @@ function anticRange(mis) {
   }
   return [ANCHORS[3][1], ANCHORS[3][2]];
 }
-const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25), robot: anticRange(25) };   // kept for callers that only want the default range
+const INTERVALS = { cat: anticRange(25), hero: anticRange(25), wizard: anticRange(25), panda: anticRange(25), owl: anticRange(25), dragon: anticRange(25), penguin: anticRange(25), fox: anticRange(25), octopus: anticRange(25), capybara: anticRange(25), robot: anticRange(25), frog: anticRange(25) };   // kept for callers that only want the default range
 function nextAnticDelay(charId, R = Math.random, mis = 25) {
   const [a, b] = anticRange(mis);
   return Math.round((a + R() * (b - a)) * 60000);
@@ -631,6 +631,34 @@ function capyMelon(R = Math.random) {
   }, R);
 }
 
+// ---------------------------------------------------------------- Moss (frog)
+// flysnap: the first try misses.
+function mossFly(R = Math.random) {
+  return spell('flysnap', 12000, (c) => {
+    const { e } = c, buzz = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.22, st: i % 2 ? 'hunt2' : 'hunt1', f: gnd })), snap = { d: 0.34, st: 'lash', on: () => ev(e, 'squash', { a: 0.2 }), f: gnd };
+    return [
+      { d: 0.22, st: 'hunt1', on: () => ev(e, 'popup', { text: 'Bzzz...' }), f: gnd }, ...buzz(8), snap, { d: 0.22, st: 'hunt2', on: () => ev(e, 'popup', { text: 'Missed.' }), f: gnd }, ...buzz(7), snap,
+      { d: 0.9, st: 'blink', on: () => ev(e, 'popup', { text: 'Gulp.' }), f: gnd }, { d: 1.5, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'Crunchy!' }); }, f: gnd },
+    ];
+  }, R);
+}
+
+// song: a very small concert.
+function mossSong(R = Math.random) {
+  return spell('song', 12000, (c) => {
+    const { e } = c, bar = (text) => [{ d: 0.55, st: 'puff1', f: gnd }, { d: 0.85, st: 'puff2', on: () => { ev(e, 'squash', { a: 0.14 }); ev(e, 'popup', { text }); }, f: gnd }];
+    return [{ d: 0.8, st: 'idle', on: () => ev(e, 'popup', { text: 'Ahem.' }), f: gnd }, ...bar('Ribbit!'), ...bar('Ribbit!'), ...bar('RIBBIT!'), { d: 1.0, st: 'surprised', on: () => ev(e, 'popup', { text: 'Too loud?' }), f: gnd }, { d: 1.4, st: 'happy', on: () => ev(e, 'sparkle', { n: 10 }), f: gnd }];
+  }, R);
+}
+
+// rain: a private shower and a leaf to stand under.
+function mossRain(R = Math.random) {
+  return spell('rain', 13000, (c) => {
+    const { e } = c, fall = (n) => Array.from({ length: n }, (_, i) => ({ d: 0.5, st: i % 4 < 2 ? 'rain1' : 'rain2', f: gnd }));
+    return [{ d: 0.5, st: 'rain1', on: () => ev(e, 'popup', { text: 'Plip. Plop.' }), f: gnd }, ...fall(7), { d: 0.5, st: 'rain2', on: () => ev(e, 'popup', { text: 'Lovely weather!' }), f: gnd }, ...fall(6), { d: 1.3, st: 'happy', on: () => ev(e, 'popup', { text: 'All wet. Perfect.' }), f: gnd }];
+  }, R);
+}
+
 // ---------------------------------------------------------------- Cog (robot)
 // dance: the face becomes an equaliser.
 function cogDance(R = Math.random) {
@@ -809,10 +837,11 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
   octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask },
   capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon },
-  robot: { dance: cogDance, scan: cogScan, update: cogUpdate } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
+  robot: { dance: cogDance, scan: cogScan, update: cogUpdate },
+  frog: { flysnap: mossFly, song: mossSong, rain: mossRain } };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'], frog: ['flysnap', 'song', 'rain'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 }, frog: { flysnap: 0.4, song: 0.35, rain: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

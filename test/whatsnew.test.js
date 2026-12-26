@@ -5,7 +5,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('the news: short, plain, and the buddies it names exist', () => {
   assert.ok(W.NEWS.items.length <= 6); for (const [t, d] of W.NEWS.items) assert.ok(t.length <= 30 && d.length <= 130 && !/[\u2013\u2014]/.test(t + d), t);
-  const names = /^(.*) are waiting/.exec(W.NEWS.items[0][1])[1].split(/, | and /); assert.equal(names.length, 8); for (const n of names) assert.ok(cat.CHARACTERS.some(c => c.name === n), n);
+  const names = /^(.*) are waiting/.exec(W.NEWS.items[0][1])[1].split(/, | and /); assert.equal(names.length, 9); for (const n of names) assert.ok(cat.CHARACTERS.some(c => c.name === n), n);
 });
 test('the card stays until it is dismissed, the hint comes once and not with speech off', () => {
   assert.equal(W.unread({}), true); assert.equal(W.unread({ newsSeen: '0.9' }), true); assert.equal(W.unread({ newsSeen: W.NEWS.id }), false); assert.equal(W.unread(null), false);
@@ -25,6 +25,6 @@ test('wiring: the hint replaces the shop tip, the card can be dismissed', () => 
   assert.ok(/paintNews\(\);/.test(page) && page.includes('window.buddy.newsSeen()'));
 });
 test('the release page has the same news in words, without dashes', () => {
-  const md = read('docs/releases/0.10.0.md'); assert.ok(!/[\u2013\u2014]/.test(md)); for (const n of ['Maple', 'Hoot', 'Ember', 'Pebble', 'Dune', 'Squiggle', 'Biscuit', 'Cog']) assert.ok(md.includes(n), n);
+  const md = read('docs/releases/0.10.0.md'); assert.ok(!/[\u2013\u2014]/.test(md)); for (const n of ['Maple', 'Hoot', 'Ember', 'Pebble', 'Dune', 'Squiggle', 'Biscuit', 'Cog', 'Moss']) assert.ok(md.includes(n), n);
   assert.ok(read('.github/workflows/build.yml').includes('docs/releases/${V#v}.md'));
 });

@@ -16,7 +16,7 @@ const RESCUE_MIN_DROP = 150, RESCUE_COOLDOWN_MS = 20000;
 const FROG = { sc: 0.6, hue: 100 };
 
 // who plays which part: [the one that starts it, the partner]
-const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'], show: ['hero', 'capybara'], measure: ['robot', 'capybara'] };
+const CAST = { spook: ['ghost', 'blob'], zap: ['wizard', 'cat'], picnic: ['dragon', 'panda'], gift: ['penguin', 'fox'], lesson: ['owl', 'octopus'], show: ['hero', 'capybara'], measure: ['robot', 'capybara'], band: ['robot', 'frog'] };
 const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 const centre = (p) => ({ x: p.x + p.size / 2, y: p.y + p.size / 2 });
 const dist = (a, b) => { const p = centre(a), q = centre(b); return Math.hypot(p.x - q.x, p.y - q.y); };
@@ -233,6 +233,15 @@ function createSession(kind, A, B, o) {
         if (sh.pt >= 4.4) go('friends');
       },
       friends() { still(ea, 'happy'); still(eb, 'happy'); once('hearts', () => { ev(ea, 'happy'); ev(eb, 'happy'); }); if (sh.pt >= 1.5) finish(); },
+    },
+    // band: the frog sings, the robot dances. Both think it went very well.
+    band: {
+      approach(dt) { faceTo(eb, ea); setSt(eb, 'idle'); if (come(ea, eb, 1.2, dt)) go('gig'); },
+      gig() {
+        const beat = Math.floor(sh.pt / 0.36), end = sh.pt >= 5.2; still(eb, end ? 'happy' : Math.floor(sh.pt / 0.72) % 2 ? 'puff2' : 'puff1'); still(ea, end ? 'happy' : beat % 2 ? 'dance2' : 'dance1');
+        once('count', () => ev(ea, 'popup', { text: 'One, two...' })); if (sh.pt > 1.5) once('sing', () => ev(eb, 'popup', { text: 'Ribbit!' })); if (sh.pt > 3.4) once('more', () => ev(eb, 'popup', { text: 'Ribbit!' }));
+        if (end) once('bow', () => { ev(ea, 'popup', { text: 'A hit!' }); ev(ea, 'sparkle', { n: 10 }); ev(eb, 'sparkle', { n: 10 }); }); if (sh.pt >= 6.8) finish();
+      },
     },
     // measure: the robot scans the capybara. There is nothing to report.
     measure: {

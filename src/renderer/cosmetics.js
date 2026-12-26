@@ -115,7 +115,7 @@
   const jug = P([36, 20, 1.6, 0], [36, 40, 2.4, 0], [36, 51, 1.6, 0]);
   const OCTOPUS = { w: 72, h: 72, poses: {
     idle: oct(0), idle2: oct(0), idle3: oct(0), idle4: oct(0), happy: oct(0), sad: oct(0), surprised: oct(-1), read: oct(0, false), busy1: oct(2), busy2: oct(2), ink1: oct(0), sleep: oct(17, false),
-    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => ['walk' + i, P([56, 12, 2, 44], [54, 34, 3, -22], null)])), puff1: oct(0, false), puff2: oct(0, false), jug1: jug, jug2: jug, jug3: jug, ink2: P(null, null, null),
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => ['walk' + i, P([61, 14.5, 2, 56], [41.7, 29.2, 3, 56], null)])), puff1: oct(0, false), puff2: oct(0, false), jug1: jug, jug2: jug, jug3: jug, ink2: P(null, null, null),
   } };
 
   // ---- Biscuit: 72x72 frames, items at 2x; a flat head made for hats. In the tub and under the oranges the head is taken. ----

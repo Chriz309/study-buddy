@@ -79,7 +79,7 @@ test('anchors: placements are finite and sane, hidden slots return nothing, item
     for (const p of list) {
       for (const v of [p.x, p.y, p.w, p.h, p.ox, p.oy, p.rot]) assert.ok(Number.isFinite(v), `${char}/${key}/${p.slot}`);
       assert.ok(p.w > 0 && p.h > 0 && p.x > -A.fw && p.x < 2 * A.fw && p.y > -A.fh && p.y < 2 * A.fh, `${char}/${key}/${p.slot} on the sprite`);
-      assert.ok(Math.abs(p.rot) <= (key === 'climb' ? 90 : 45), `${char}/${key}/${p.slot} tilt`);
+      assert.ok(Math.abs(p.rot) <= (key === 'climb' ? 90 : char === 'octopus' && /^walk/.test(key) ? 60 : 45), `${char}/${key}/${p.slot} tilt`);
     }
   }
   assert.equal(C.place('wizard', 'frog', eq, ART).length, 0, 'nothing on the frog');

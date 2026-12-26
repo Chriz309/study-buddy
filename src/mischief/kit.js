@@ -83,6 +83,25 @@
     g.fillStyle = c; rows.forEach((r, i) => { g.fillRect(r[0] * u / 2 * 1, i * u - 2 * u, (r[1] - r[0]) * u / 2, u); });
     g.fillRect(-13 * u / 2, -3 * u, u, u); g.fillRect(12 * u / 2 - u, -3 * u, u, u); g.fillStyle = '#4a2f1d'; g.fillRect(-4 * u / 2, -2 * u, 8 * u / 2, u / 2); g.restore();
   };
+  // Fire as one body: every [x, y, radius, heat] is a soft blob, blobs add up, and the summed heat picks the colour (cols: outside to inside). Worked out at a third of the
+  // size and blown up without smoothing, so it comes out as chunky pixels and stays cheap. `key` names the scratch canvas, kept between frames. Without a page (tests): plain discs.
+  // A tile of soft noise that streams upwards is taken off the sum: that gives the licking edge and the dark and bright patches inside.
+  const HEAT = {}, STEPS = [52, 96, 150, 222], NS = 64; let noise = null, blob = null, lut = null, lutFor = null;
+  K.heat = (g, key, r, list, cols, t) => {
+    if (!list.length) return;
+    if (typeof document === 'undefined') { g.save(); for (const [x, y, rr] of list) { g.fillStyle = cols[0]; g.beginPath(); g.arc(x, y, Math.max(0.5, rr), 0, Math.PI * 2); g.fill(); } g.restore(); return; }
+    if (!blob) { blob = document.createElement('canvas'); blob.width = blob.height = 32; const q = blob.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.62)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); }
+    if (!noise) { const rnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, oct = (n, s) => (x, y) => { const f = n / NS, u = x * f, v = y * f, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, c = (p, q) => rnd(s + (p % n) + (q % n) * n), k = a * a * (3 - 2 * a), m = b * b * (3 - 2 * b); return (c(i, j) * (1 - k) + c(i + 1, j) * k) * (1 - m) + (c(i, j + 1) * (1 - k) + c(i + 1, j + 1) * k) * m; }, o1 = oct(8, 1), o2 = oct(16, 900);
+      noise = new Uint8Array(NS * NS); for (let y = 0; y < NS; y++) for (let x = 0; x < NS; x++) noise[y * NS + x] = Math.max(0, Math.min(1, (o1(x, y) * 0.65 + o2(x, y) * 0.35 - 0.2) * 1.6)) * 132; }
+    if (lutFor !== cols) { lutFor = cols; lut = new Uint32Array(256); const px = new Uint8Array(lut.buffer); for (let i = STEPS[0]; i < 256; i++) { let c = 0; while (c < 3 && i >= STEPS[c + 1]) c++; const n = parseInt(cols[c].slice(1), 16); px.set([n >> 16, (n >> 8) & 255, n & 255, 255], i * 4); } }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y, rr] of list) { const R = rr * 1.5; x0 = Math.min(x0, x - R); y0 = Math.min(y0, y - R); x1 = Math.max(x1, x + R); y1 = Math.max(y1, y + R); }   // only the part that burns
+    x0 = snap(Math.max(x0, r.x)); y0 = snap(Math.max(y0, r.y)); const w = Math.ceil((Math.min(x1, r.x + r.w) - x0) / U), h = Math.ceil((Math.min(y1, r.y + r.h) - y0) / U); if (w < 1 || h < 1) return;
+    let c = HEAT[key]; if (!c) { c = HEAT[key] = document.createElement('canvas'); c.width = c.height = 1; } if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+    const q = c.getContext('2d', { willReadFrequently: true }); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.globalCompositeOperation = 'lighter';
+    for (const [x, y, rr, heat] of list) { const R = rr * 1.5 / U; q.globalAlpha = Math.max(0, Math.min(1, heat * 0.72)); q.drawImage(blob, (x - x0) / U - R, (y - y0) / U - R, R * 2, R * 2); } q.globalAlpha = 1;
+    const d = q.getImageData(0, 0, w, h), px = new Uint32Array(d.data.buffer); const up = Math.floor((t || 0) * 0.075), ox = Math.round(x0 / U), oy = Math.round(y0 / U) + up; for (let y = 0, i = 0; y < h; y++) { const row = ((y + oy) & (NS - 1)) * NS; for (let x = 0; x < w; x++, i++) { const v = px[i] >>> 24; if (v) { const k = v - noise[row + ((x + ox) & (NS - 1))]; px[i] = k > 0 ? lut[k] : 0; } } } q.putImageData(d, 0, 0);
+    g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, w, h, x0, y0, w * U, h * U); g.restore();
+  };
   K.clipRect = (g, x, y, w, h, fn) => { g.save(); g.beginPath(); g.rect(x, y, Math.max(0, w), h); g.clip(); fn(); g.restore(); };
   return K;
 });

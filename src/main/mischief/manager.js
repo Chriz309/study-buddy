@@ -5,8 +5,9 @@
 const logic = require('./logic');
 const GAGS = require('../../mischief/gags');
 const SPELLS = require('../../mischief/spells');
+const DRAGON = require('../../mischief/dragon');
 const { spriteOf } = GAGS;
-const G = Object.assign({}, GAGS.G, SPELLS.G);   // the ordinary gags plus the wizard's spells (spells find nothing for any other buddy)
+const G = Object.assign({}, GAGS.G, SPELLS.G, DRAGON.G);   // the ordinary gags plus the big moves of the legendary buddies: the wizard's spells and the dragon's fire (they find nothing for any other buddy)
 
 const TICK_MS = 50;            // abort monitor period (cheap checks only: cursor, flags)
 const PROBE_MS = 110;          // how often the probe is asked for foreground / caret while a prank runs
@@ -145,7 +146,7 @@ function createManager(d) {
   function makeEnv(displays) {
     const e = d.engine, S = e.size, c = { x: e.pos.x + S / 2, y: e.pos.y + S / 2 }, disp = logic.displayAt(displays, c); if (!disp) return null;
     const wa = disp.workArea, b = disp.bounds;
-    return { char: d.char(), float: e.moveType === 'float', rand: d.rand, S, fy: wa.y + wa.height - S, sx: e.pos.x, sy: e.pos.y, wa: { x0: wa.x, x1: wa.x + wa.width, y0: wa.y, y1: wa.y + wa.height }, db: { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height }, display: disp };
+    return { char: d.char(), tint: d.tint ? d.tint() : 0, float: e.moveType === 'float', rand: d.rand, S, fy: wa.y + wa.height - S, sx: e.pos.x, sy: e.pos.y, wa: { x0: wa.x, x1: wa.x + wa.width, y0: wa.y, y1: wa.y + wa.height }, db: { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height }, display: disp };
   }
   async function loadText(probe, model, env, fast) {   // fast: the spells that only need a short line give up after ~2 s (a silent probe means a soft skip, never an 8 s wait)
     const w = model.win; if (!w || !w.allowed) return false;
@@ -284,9 +285,10 @@ function createManager(d) {
     });
   }
   const sigOf = (t) => ({ c: logic.fromArr(t.c), s: logic.fromArr(t.s), v: logic.fromArr(t.v) });
+  // plan.air: [from, to] stretches where the sprite flies over the whole desktop; it cannot be in anyone's way for long, so the cursor may be anywhere then
   // sprite boxes sampled along the choreography + every target, as the "prank area" the cursor must stay out of
   function zonesOf(plan, S) {
-    const z = []; for (let t = 0; t <= plan.dur; t += 200) { const s = spriteOf(t, plan); z.push(logic.R(s.x, s.y, S, S)); }
+    const z = [], air = plan.air || []; for (let t = 0; t <= plan.dur; t += 200) { if (air.some(a => t >= a[0] && t <= a[1])) continue; const s = spriteOf(t, plan); z.push(logic.R(s.x, s.y, S, S)); }
     for (const r of Object.values(plan.tg)) z.push(r);
     for (const r of plan.pr || []) z.push(r);   // props of the targetless spells (portals, cloud and rain, rune circle)
     return z;
@@ -296,4 +298,4 @@ function createManager(d) {
   function stop(why) { if (cur) { cur.abort(why || 'stopped'); return true; } if (running) { prepAbort = why || 'stopped'; return true; } return false; }
   return { start, stop, schedule, refresh, setChaos, nextInMs: () => (timerAt ? Math.max(0, timerAt - d.now()) : null), chaosOn: isChaos, isRunning: () => running, blocked, targets: () => (cur ? cur.near : null), hidePetForVerify: (on) => d.hidePet(on), _zonesOf: zonesOf };
 }
-module.exports = { createManager, TICK_MS, PROBE_MS };
+module.exports = { G, createManager, TICK_MS, PROBE_MS };

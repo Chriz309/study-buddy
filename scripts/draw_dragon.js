@@ -94,7 +94,7 @@ const FRAMES = {
   walk1: () => side({ st: [22, 37, 60, 50], w: 'rest' }), walk2: () => side({ st: [28, 31, 55, 55], w: 'low', by: -1 }), walk3: () => side({ st: [37, 22, 49, 61], w: 'rest' }), walk4: () => side({ st: [31, 28, 55, 55], w: 'low', by: -1 }),
   fly1: () => air('up', { x: 3, y: 1 }), fly2: () => air('mid', { x: 3 }), fly3: () => air('down', { x: 3, y: -1 }),
   sleep: () => curl(), read: () => front({ half: true }, { hy: 2, arms: 'none', wings: 'hug', over: book + el(28.500, 66, 3.700, 5, C.l) + el(67.500, 66, 3.700, 5, C.m) }),
-  inhale: () => spit({ hd: [-33, -3], hot: 2, w: 1, h: { shut: 'calm' } }), fire1: () => spit({ hot: 2, h: { open: true }, f: 1 }), fire2: () => spit({ hot: 2, w: 1, h: { open: true }, f: 2 }), fire3: () => spit({ hot: 2, w: 1, h: { open: true }, f: 3 }),
+  inhale: () => spit({ hd: [-33, -3], hot: 2, w: 1, h: { shut: 'calm' } }), blow: () => spit({ hot: 2, w: 1, h: { open: true } }), fire1: () => spit({ hot: 2, h: { open: true }, f: 1 }), fire2: () => spit({ hot: 2, w: 1, h: { open: true }, f: 2 }), fire3: () => spit({ hot: 2, w: 1, h: { open: true }, f: 3 }),
   roast: () => front({}, { over: mallow(false) + paw }), munch: () => front({ shut: 'happy', blush: true }, { over: mallow(true) + paw }),
 };
 module.exports = { FRAMES, C };

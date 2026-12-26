@@ -2,13 +2,24 @@
    covers each target with a patch sampled from around it, then animates the crop as a prop. Closing this window IS the restore. */
 (function () {
   'use strict';
-  const cv = document.getElementById('c'), g = cv.getContext('2d'), K = window.MKIT, G = Object.assign({}, window.GAGS.G, (window.SPELLS && window.SPELLS.G) || {});
+  const cv = document.getElementById('c'), g = cv.getContext('2d'), K = window.MKIT, G = Object.assign({}, window.GAGS.G, (window.SPELLS && window.SPELLS.G) || {}, (window.DRAGON && window.DRAGON.G) || {});
   let scene = null, T = {}, raf = 0, startAt = 0, running = false;
   const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
   // spell art (art-spells.js defines SPELL_ART as data URIs); a missing or broken image just leaves its fallback shape in place
   let artP = null;
   const loadArt = () => artP || (artP = Promise.all(Object.keys(window.SPELL_ART || {}).map(async (k) => { try { return [k, await load(window.SPELL_ART[k])]; } catch { return null; } })).then((l) => { window.SPELL_IMG = Object.fromEntries(l.filter(Boolean)); }));
+
+  // Ember's own frames, for the moves that draw it bigger than its window (true form) or as a shadow: DRAGON_IMG[key] in the colour the user picked, DRAGON_IMG['shadow_' + key] in black
+  async function loadDragon(tint) {
+    const out = {};
+    await Promise.all(Object.entries(window.DRAGON_ART || {}).map(async ([k, src]) => { try {
+      const im = await load(src), mk = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return [c, x]; }, [a, ax] = mk(), [b, bx] = mk();
+      if (tint && window.Recolor) { const d = ax.getImageData(0, 0, a.width, a.height); window.Recolor.recolorPixels(d.data, 'dragon', tint); ax.putImageData(d, 0, 0); }
+      bx.globalCompositeOperation = 'source-in'; bx.fillStyle = '#12060c'; bx.fillRect(0, 0, b.width, b.height); out[k] = a; out['shadow_' + k] = b;
+    } catch {} }));
+    window.DRAGON_IMG = out;
+  }
 
   // patch: blend of the four edge strips just outside the target (inverse-distance weights): reads as "what was behind it"
   function makePatch(img, c) {
@@ -46,7 +57,7 @@
   }
   window.mischief.onScene(async (s) => {
     try {
-      scene = s; await loadArt(); const dpr = Math.max(1, window.devicePixelRatio || 1);
+      scene = s; await loadArt(); if (G[s.plan.id].dragonArt) await loadDragon(s.plan.tint); const dpr = Math.max(1, window.devicePixelRatio || 1);
       cv.width = Math.round(s.w * dpr); cv.height = Math.round(s.h * dpr); g.setTransform(dpr, 0, 0, dpr, -s.ox * dpr, -s.oy * dpr); g.imageSmoothingEnabled = true;
       for (const k of Object.keys(s.crops)) { const c = s.crops[k], img = await load(c.png), m = makePatch(img, c); T[k] = { rect: c.rect, img: m.img, patch: m.patch, lum: m.lum }; c.png = null; }
       paint(0); window.mischief.ready();

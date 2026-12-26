@@ -313,5 +313,5 @@
   };
 
   const IDS = Object.keys(G);
-  return { G, IDS, art, pickTarget };
+  return { G, IDS, art, pickTarget, kit: { mk, stand, pulse, disc, oval, puff, smokeUp, sideRoom, pick, rnd } };
 });

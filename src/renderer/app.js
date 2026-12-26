@@ -123,7 +123,7 @@ Object.assign(POSE_H, window.CAT_ART_EXTRA_H||{});   // heights of the generated
     penguin:{ sit:'idle', walk:'walk1', run:'walk1', climb:'surprised', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'surprised', fly:'slide1', dive:'slide2', flex:'happy', happy:'happy', drag:'surprised', juggling:'happy',
              surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', slide:'slide1', slideb:'slide2', gift:'gift', fish:'fish', snack:'snack', waddlel:'waddle1', waddler:'waddle2' },
     dragon:{ sit:'idle', walk:'walk1', run:'walk1', climb:'fly1', pull:'walk1', pulling:'walk1', pushing:'walk1', fall:'fly2', fly:'fly1', dive:'fly3', flex:'proud', happy:'happy', drag:'surprised', juggling:'happy',
-             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', inhale:'inhale', spark:'fire1', fire:'fire2', roast:'roast', munch:'munch', proud:'proud', roar:'roar' },
+             surprised:'surprised', shocked:'surprised', frazzled:'surprised', sleep:'sleep', read:'read', inhale:'inhale', spark:'fire1', fire:'fire2', roast:'roast', munch:'munch', proud:'proud', roar:'roar', blow:'blow' },   // blow: the mouth is open, the overlay draws the fire
   };
   const RESTING=new Set(['idle','sit','sleep','land','crouch']);
   const reads=()=>!!poseImgs[curChar+'/read'];   // has a reading frame: reads while you focus

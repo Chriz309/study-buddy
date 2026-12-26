@@ -162,7 +162,7 @@ function sameSig(a, b) {
 
 // ------------------------------------------------------------------ picking
 // gags: { id: { weight, find(model, env) -> targets|null, needsText, spell } }. Returns [{id, targets}] shuffled by weight, recent ones last.
-// The wizard's spells (spell: true) take SPELL_SHARE of the weight whenever both spells and ordinary gags are possible (about 80% of the picks), the ordinary ones keep the rest.
+// The big moves of the legendary buddies (spell: true, only ever found for the buddy they belong to) take SPELL_SHARE of the weight whenever both spells and ordinary gags are possible (about 80% of the picks), the ordinary ones keep the rest.
 const SPELL_SHARE = 0.8;
 function candidates(gags, model, env, recent, R_ = Math.random, only) {
   const out = [];
@@ -175,7 +175,7 @@ function candidates(gags, model, env, recent, R_ = Math.random, only) {
     const w = (g.weight || 1) * boost * (recent && recent.includes(id) ? 0.15 : 1);
     out.push({ id, targets: t, w, u: R_(), spell: !!g.spell });
   }
-  if (env && env.char === 'wizard' && !only) {
+  if (!only) {
     const sw = out.filter(c => c.spell).reduce((a, c) => a + c.w, 0), ow = out.filter(c => !c.spell).reduce((a, c) => a + c.w, 0);
     if (sw > 0 && ow > 0) { const f = SPELL_SHARE / (1 - SPELL_SHARE) * ow / sw; for (const c of out) if (c.spell) c.w *= f; }
   }

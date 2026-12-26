@@ -29,7 +29,7 @@ const mlogic = require('./mischief/logic');       // desktop mischief (Windows o
 const { createManager } = require('./mischief/manager');
 const { createHost } = require('./mischief/host');
 const { createProbe, killAll: killProbes } = require('./mischief/probe');
-const MGAGS = require('../mischief/gags');
+const MGAGS = { G: require('./mischief/manager').G };   // every prank and big move, for the DEV menu
 const { createCompanions, hideForLimit, MAX_SATS } = require('./companions');   // multi-pet mode: the other owned buddies roam in their own small windows (settings.showAll)
 
 // --- dev mode (STUDYBUDDY_DEV=1): tray test items, a scripted command run and a log file. Off in
@@ -915,7 +915,7 @@ const studyFocusing = () => study.isFocusing(studyStatus());
 const studyParts = {}, studyDo = {};   // each study feature below adds its part of the Study tab's data (name -> () => data) and its commands (action -> (command) => true, or a short reason why not)
 const studyView = () => ({ ...studyStatus(), stats: { ...study.viewStats(store.get().study, study.dayKey(Date.now())), perMin: study.perMinute(unfedRate()), goalBonus: study.goalBonusFor(studyGoal()), sparks: Math.floor(Number((store.get().study || {}).sparks) || 0) },
   ...Object.fromEntries(Object.entries(studyParts).map(([k, f]) => [k, f()])) });
-const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'loop', penguin: 'slide', fox: 'zoomies', octopus: 'juggle', capybara: 'oranges', robot: 'dance' };   // each character's best antic; others get sparkles + a happy squish
+const STUDY_CELEBRATE = { wizard: 'starshow', hero: 'powerup', cat: 'chase', panda: 'tumble', owl: 'headspin', dragon: 'soar', penguin: 'slide', fox: 'zoomies', octopus: 'juggle', capybara: 'oranges', robot: 'dance' };   // each character's best antic; others get sparkles + a happy squish
 function studySay(kind) { petEventOut('say', { kind, force: true }); }
 // daily goal + the last 7 days
 const studyGoal = () => studyView_.goalOf(store.get().settings);
@@ -1073,7 +1073,7 @@ function initMischief() {
     platform: process.platform, now: Date.now, rand: Math.random, log: (...a) => devLog(...a), engine, host: mischiefHost, activity: mischiefActivity,
     settings: () => ({ enabled: mischiefEnabled() && !studyFocusing(), freq: store.get().settings.deskMischiefFreq || 'normal' }),
     flags: () => { const s = store.get().settings; return { userHidden, petShown: !!(petWin && !petWin.isDestroyed() && petWin._shown), paused: !!s.paused, stayPut: !!s.stayPut, reduceMotion: !!s.reduceMotion, othersBusy: companions.anyBusy(), fullscreen: fsDisplays.size > 0, locked: mfFlags.locked, suspended: mfFlags.suspended }; },
-    holdBrain: (ms) => { engine.nextDecision = Math.max(engine.nextDecision || 0, Date.now() + ms); }, makeProbe: () => createProbe(), char: () => store.get().active, cursor: () => devCursor || screen.getCursorScreenPoint(),
+    holdBrain: (ms) => { engine.nextDecision = Math.max(engine.nextDecision || 0, Date.now() + ms); }, makeProbe: () => createProbe(), char: () => store.get().active, tint: () => Number((store.get().colors || {})[store.get().active]) || 0, cursor: () => devCursor || screen.getCursorScreenPoint(),
     emit: petEventOut, setFx: (fx) => { engine.mischief = fx; }, sleep: (ms) => new Promise(r => setTimeout(r, ms)),
     spriteBox: () => mlogic.R(engine.pos.x, engine.pos.y - engine.size * 0.3, engine.size, engine.size * 1.3),
     // keep the buddy ON SCREEN but out of the capture (Windows 10 2004+ WDA_EXCLUDEFROMCAPTURE): no blink right before a gag

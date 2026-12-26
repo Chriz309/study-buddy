@@ -91,7 +91,7 @@
   const DRAGON = { w: 96, h: 80, poses: {
     idle: drg(0), idle2: drg(0), happy: drg(0), surprised: drg(-1), proud: drg(-1), roar: drg(-1), read: drg(2, false), roast: drg(0), munch: drg(0),
     walk1: drs(0, 0), walk2: drs(0, -1), walk3: drs(0, 0), walk4: drs(0, -1), fly1: drs(4, 7, false), fly2: drs(4, 6, false), fly3: drs(4, 5, false),
-    sleep: drs(-29, 32, false), inhale: drs(-33, -3, false), fire1: drs(-29, 0, false), fire2: drs(-29, 0, false), fire3: drs(-29, 0, false),
+    sleep: drs(-29, 32, false), inhale: drs(-33, -3, false), blow: drs(-29, 0, false), fire1: drs(-29, 0, false), fire2: drs(-29, 0, false), fire3: drs(-29, 0, false),
   } };
 
   // ---- Pebble: 72x72 frames, items at 2x; the tuft pokes out behind a hat. Things in the flippers cover the tie. ----

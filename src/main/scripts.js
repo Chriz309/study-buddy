@@ -757,14 +757,14 @@ function penguinFishing(R = Math.random) {
   }, R);
 }
 
-// ---------------------------------------------------------------- Ember (baby dragon)
+// ---------------------------------------------------------------- Ember (the dragon). The big moves across the screen are in src/mischief/dragon.js
 // toast: takes out a marshmallow, breathes on it (a little too much), enjoys it.
 function dragonToast(R = Math.random) {
   return spell('toast', 12000, (c) => {
     const { e } = c;
     return [
       { d: 1.7, st: 'roast', on: () => ev(e, 'popup', { text: 'Snack time!' }), f: gnd },
-      { d: 0.5, st: 'spark', f: gnd }, { d: 1.2, st: 'fire', on: () => ev(e, 'squash', { a: 0.25 }), f: gnd }, { d: 0.4, st: 'spark', f: gnd },
+      { d: 0.8, st: 'inhale', f: gnd }, { d: 0.25, st: 'spark', f: gnd }, { d: 1.6, st: 'fire', on: () => ev(e, 'squash', { a: 0.25 }), f: gnd }, { d: 0.3, st: 'spark', f: gnd },
       { d: 1.8, st: 'munch', on: () => { ev(e, 'sparkle', { n: 6 }); ev(e, 'popup', { text: 'Golden brown!' }); }, f: gnd },
       { d: 1.5, st: 'happy', on: () => { ev(e, 'sparkle', { n: 8 }); ev(e, 'popup', { text: 'Yum!' }); }, f: gnd },
     ];
@@ -792,9 +792,40 @@ function dragonHiccups(R = Math.random) {
   return spell('hiccups', 10000, (c) => {
     const { e } = c, hic = (text, st, d) => [{ d: 0.55, st: 'sit', f: gnd }, { d, st, on: () => { ev(e, 'squash', { a: 0.35 }); ev(e, 'popup', { text }); }, f: gnd }];
     return [
-      { d: 0.5, st: 'surprised', f: gnd }, ...hic('Hic!', 'spark', 0.4), ...hic('Hic!', 'spark', 0.4), ...hic('HIC!', 'fire', 1.0),
+      { d: 0.5, st: 'surprised', f: gnd }, ...hic('Hic!', 'spark', 0.4), ...hic('Hic!', 'spark', 0.4), { d: 0.7, st: 'inhale', f: gnd }, ...hic('HIC!', 'fire', 1.3),
       { d: 1.1, st: 'surprised', on: () => ev(e, 'popup', { text: 'Oops' }), f: gnd },
       { d: 0.9, st: 'happy', on: () => ev(e, 'sparkle', { n: 6 }), f: gnd },
+    ];
+  }, R);
+}
+
+// soar: a real flight. Up, out across the desktop on slow wing beats with a swoop in the middle, round, a dive, and a landing that shakes the floor.
+function dragonSoar(R = Math.random) {
+  return spell('soar', 19000, (c) => {
+    const { e, S, D } = c, top = Math.max(D.y0 + 6, c.y0 - S * (2.6 + c.R() * 1.6)), room = c.dir > 0 ? D.x1 - S - c.x0 : c.x0 - D.x0, dist = Math.min(room, S * (8 + c.R() * 5)), secs = clamp(dist / (S * 2.6), 1.4, 4.2);
+    let xs = c.x0, ys = c.y0; const trail = pace(0.09), swoop = Math.min(S * 1.1, (c.y0 - top) * 0.45), slope = (k) => Math.cos(k * Math.PI * 2 - Math.PI / 2);
+    const leg = (dir) => ({ d: secs, st: 'fly', on: () => { xs = e.pos.x; e.facing = dir; }, f: (e, k, dt) => { e.pos.x = xs + dir * dist * ease(k); e.pos.y = top + Math.sin(k * Math.PI) ** 2 * swoop; wfx(e, { rot: dir * 16 * slope(k) * Math.min(1, k * 6, (1 - k) * 6) }); trail(dt, () => ev(e, 'sparkle', { n: 1 })); } });
+    return [
+      { d: 0.7, st: 'proud', on: () => ev(e, 'popup', { text: 'Take off!' }), f: gnd },
+      { d: 1.1, st: 'fly', on: () => { ev(e, 'launch'); ev(e, 'dust'); }, f: (e, k) => { e.pos.y = c.y0 + (top - c.y0) * ease(k); wfx(e, { rot: -c.dir * 24 * Math.sin(Math.PI * k) }); } },
+      leg(c.dir), leg(-c.dir),
+      { d: 0.55, st: 'dive', on: () => { ys = e.pos.y; xs = e.pos.x; }, f: (e, k) => { e.pos.y = ys + (e.floorAt(e.pos.x) - ys) * k * k; wfx(e, { rot: 0 }); } },
+      { d: 0.6, st: 'surprised', on: () => { wclear(e); gnd(e); ev(e, 'land', { vy: 1000 }); ev(e, 'dust'); ev(e, 'burst', { n: 12 }); }, f: gnd },
+      { d: 1.3, st: 'proud', on: () => ev(e, 'popup', { text: 'King of the skies!' }), f: gnd },
+    ];
+  }, R);
+}
+
+// roar: fills its chest until it glows, then lets the whole street know.
+function dragonRoar(R = Math.random) {
+  return spell('roar', 9000, (c) => {
+    const { e, S } = c, x0 = c.x0; let q = 0;
+    return [
+      { d: 1.0, st: 'inhale', on: () => ev(e, 'squash', { a: 0.2 }), f: gnd },
+      { d: 1.5, st: 'roar', on: () => { ev(e, 'popup', { text: 'RAAAWR!' }); ev(e, 'squash', { a: 0.6 }); ev(e, 'burst', { n: 14 }); }, f: (e, k, dt) => { q += dt; gnd(e); e.pos.x = clamp(x0 + Math.sin(q * 70) * S * 0.02 * (1 - k), c.D.x0, c.D.x1 - S); } },
+      { d: 1.3, st: 'fire', on: () => { e.pos.x = x0; }, f: gnd },
+      { d: 0.5, st: 'surprised', on: () => ev(e, 'smoke', { ms: 1200 }), f: gnd },
+      { d: 1.2, st: 'proud', on: () => ev(e, 'popup', { text: 'Did you hear that?' }), f: gnd },
     ];
   }, R);
 }
@@ -804,15 +835,15 @@ const ANTICS = { cat: { chase }, hero: { landing: heroLanding, patrol: heroPatro
   wizard: { levitate: wizLevitate, potion: wizPotion, blink: wizBlink, study: wizStudy, starshow: wizStarshow },
   panda: { teatime: pandaTea, tumble: pandaTumble, bookworm: pandaBook },
   owl: { flyby: owlFlyby, headspin: owlHeadspin, lecture: owlLecture },
-  dragon: { toast: dragonToast, loop: dragonLoop, hiccups: dragonHiccups },
+  dragon: { soar: dragonSoar, loop: dragonLoop, roar: dragonRoar, toast: dragonToast, hiccups: dragonHiccups },
   penguin: { slide: penguinSlide, pebble: penguinPebble, fishing: penguinFishing },
   fox: { pounce: foxPounce, dig: foxDig, zoomies: foxZoomies },
   octopus: { ink: octoInk, juggle: octoJuggle, multitask: octoMultitask },
   capybara: { bath: capyBath, oranges: capyOranges, melon: capyMelon },
   robot: { dance: cogDance, scan: cogScan, update: cogUpdate } };
-const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['toast', 'loop', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
+const ANTIC_NAMES = { cat: ['chase'], hero: ['landing', 'patrol', 'powerup'], blob: ['wallscale', 'spree'], ghost: ['wallphase', 'swoop'], wizard: ['levitate', 'potion', 'blink', 'study', 'starshow'], panda: ['teatime', 'tumble', 'bookworm'], owl: ['flyby', 'headspin', 'lecture'], dragon: ['soar', 'loop', 'roar', 'toast', 'hiccups'], penguin: ['slide', 'pebble', 'fishing'], fox: ['pounce', 'dig', 'zoomies'], octopus: ['ink', 'juggle', 'multitask'], capybara: ['bath', 'oranges', 'melon'], robot: ['dance', 'scan', 'update'] };
 // the hero flies a lot: patrol is the favourite
-const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { toast: 0.35, loop: 0.4, hiccups: 0.25 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
+const ANTIC_WEIGHTS = { hero: { patrol: 0.55, landing: 0.28, powerup: 0.17 }, wizard: { levitate: 0.25, potion: 0.3, blink: 0.15, study: 0.15, starshow: 0.15 }, panda: { teatime: 0.35, tumble: 0.4, bookworm: 0.25 }, owl: { flyby: 0.45, headspin: 0.3, lecture: 0.25 }, dragon: { soar: 0.36, loop: 0.2, roar: 0.18, toast: 0.16, hiccups: 0.1 }, penguin: { slide: 0.45, pebble: 0.3, fishing: 0.25 }, fox: { pounce: 0.45, dig: 0.25, zoomies: 0.3 }, octopus: { ink: 0.35, juggle: 0.35, multitask: 0.3 }, capybara: { bath: 0.35, oranges: 0.4, melon: 0.25 }, robot: { dance: 0.4, scan: 0.35, update: 0.25 } };
 // name optional (weighted random pick); returns null for characters with no antics
 function makeScript(charId, name, R = Math.random) {
   const set = ANTICS[charId]; if (!set) return null;

@@ -548,7 +548,7 @@ function refreshTrayMenu() {
     { type: 'separator' },
     { label: 'About', click: () => openSettings() },
     ...(process.platform === 'win32' ? [{ label: 'Stop mischief', enabled: mischiefEnabled(), click: () => stopMischief() }] : []),
-    ...(DEV ? [{ type: 'separator' }, { label: devStatusLine(), enabled: false }, { label: 'DEV: unlock Captain Cram', click: () => devUnlock('hero') }, { label: 'DEV: unlock Pib (cat)', click: () => devUnlock('cat') },
+    ...(DEV ? [{ type: 'separator' }, { label: devStatusLine(), enabled: false }, { label: 'DEV: unlock every buddy', click: () => devUnlock('all') }, { label: 'DEV: unlock Captain Cram', click: () => devUnlock('hero') }, { label: 'DEV: unlock Pib (cat)', click: () => devUnlock('cat') },
       { label: 'DEV: cat chase', click: () => devTrigger('chase') }, { label: 'DEV: hero landing', click: () => devTrigger('landing') },
       { label: 'DEV: hero patrol', click: () => devTrigger('patrol') }, { label: 'DEV: hero power up', click: () => devTrigger('powerup') },
       { label: 'DEV: unlock Merlo (wizard)', click: () => devUnlock('wizard') }, ...['levitate', 'potion', 'blink', 'study', 'starshow'].map(n => ({ label: 'DEV: wizard ' + n, click: () => devTrigger(n) })),
@@ -1118,7 +1118,9 @@ async function devVerify(id) {
 // --- dev helpers (STUDYBUDDY_DEV=1 only) -------------------------------------------------------
 function devUnlock(id) {
   if (!DEV) return;
-  const s = store.get(); if (!characterById(id)) return;
+  const s = store.get();
+  if (id === 'all') { store.set({ owned: [...new Set([...s.owned, ...CHARACTERS.filter(c => c.implemented).map(c => c.id)])] }); syncActiveChar(); companions.sync(); pushState(); devLog('dev unlocked', store.get().owned.length); return; }
+  if (!characterById(id)) return;
   store.set({ owned: s.owned.includes(id) ? s.owned : [...s.owned, id], active: id });
   syncActiveChar(); pushState(); devLog('dev unlocked', id);
 }

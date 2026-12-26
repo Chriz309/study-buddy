@@ -61,6 +61,19 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: npx electron-builder --win --publish never
 
+      # "Study Buddy Dev": installs beside the normal app, with its own save, endless Sparks and test items in the tray menu.
+      - name: Build the separate dev version (no release)
+        if: github.ref != 'refs/heads/main'
+        run: npm run dist:dev
+
+      - name: Upload the dev version
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-buddy-dev-win
+          path: dist-dev/*.exe
+          if-no-files-found: error
+
       # Always expose the built installer as a downloadable artifact.
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

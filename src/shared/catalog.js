@@ -77,6 +77,7 @@ const DEFAULTS = {
   levels: {},
   shopSeen: false,             // the Shop & Settings window has been opened at least once
   shopTips: 0,                 // how often the buddy has told the user how to open it (three times at most)
+  newsSeen: '', newsTold: '',  // "What's new": the news whose card was dismissed / that the buddy mentioned (src/shared/whatsnew.js)
   names: {},                   // per-character custom names { blob: 'Gloop' }
   colors: {},                  // per-character hue-rotate degrees { blob: 120 }
   cosmetics: { owned: [], equipped: {} },   // Wardrobe: owned item ids + per-buddy equipped { charId: { head, face, neck } } (src/shared/wardrobe.js)

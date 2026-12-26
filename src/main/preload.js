@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld('buddy', {
 
   // mutations (settings window)
   patchSettings: (patch) => ipcRenderer.invoke('settings:patch', patch),
+  newsSeen:      () => ipcRenderer.invoke('news:seen'),
   roll:          () => ipcRenderer.invoke('buddy:roll'),
   setActive:     (id) => ipcRenderer.invoke('buddy:setActive', id),
   rename:        (id, name) => ipcRenderer.invoke('buddy:rename', id, name),

@@ -21,6 +21,7 @@ const toy = require('./toy');
 const devrun = require('./devrun');
 const study = require('./study');                 // pomodoro state machine (pure): see "study timer" below
 const studyView_ = require('../shared/studyview');   // Study tab helpers (pure): command validation, labels, explainer copy
+const whatsnew = require('../shared/whatsnew');   // the news card after an update
 const badges = require('./badges');               // one-time milestones (pure): rules, rewards
 const tasks = require('./tasks');                 // to-do list (pure): list rules
 const exams = require('./exams');                 // exam countdown (pure): list rules, labels, when the buddy may mention one
@@ -462,8 +463,9 @@ function moveOffFullscreen() {
 // --- settings / shop window ---------------------------------------------
 function shopTip(tries = 0) {
   try {
-    const s = store.get(); if (!launch.wantsShopTip(s)) return;
+    const s = store.get(), news = whatsnew.wantsHint(s); if (!news && !launch.wantsShopTip(s)) return;
     if (examQuiet()) { if (tries < 20) setTimeout(shopTip, 15000, tries + 1); return; }   // hidden, busy, already talking or studying: a little later
+    if (news) { petEventOut('say', { kind: 'news', force: true }); store.set({ newsTold: whatsnew.NEWS.id }); return; }   // says how to open the window too, so no tip as well
     petEventOut('say', { kind: 'shopTip', force: true }); store.set({ shopTips: (Number(s.shopTips) || 0) + 1 });
   } catch (e) { logError('shop tip', e); }
 }
@@ -488,7 +490,7 @@ function fullState() {
   const pool = rollPool(s.owned).map(c => c.id);
   return { ...s, lockedIds: lockedIds(s.owned), catalog: CHARACTERS, currency: CURRENCY, rarities: RARITIES, personalities: PERSONALITIES,
     cosmeticCatalog: COSMETICS, rate: sparkRate(), gumballCost: gumballCost(), gumballPool: pool, buddyHidden: userHidden,
-    study: studyView(), softwareGL: useSoftwareGL, devTools: DEV_TOOLS, infiniteSparks: economy.infinite, mischiefOn: mischiefEnabled(), update, platform: process.platform, appVersion: app.getVersion() };
+    news: whatsnew.unread(s) ? whatsnew.NEWS : null, study: studyView(), softwareGL: useSoftwareGL, devTools: DEV_TOOLS, infiniteSparks: economy.infinite, mischiefOn: mischiefEnabled(), update, platform: process.platform, appVersion: app.getVersion() };
 }
 function pushState() {
   const payload = fullState();
@@ -669,6 +671,7 @@ function initUpdates() {
 
 // --- IPC -----------------------------------------------------------------
 ipcMain.handle('state:get', () => fullState());
+ipcMain.handle('news:seen', () => { store.set({ newsSeen: whatsnew.NEWS.id }); pushState(); return true; });
 ipcMain.handle('settings:patch', (_e, patch) => applySettingsPatch(patch));
 function applySettingsPatch(patch) {
   patch = cleanPatch(patch); if (!Object.keys(patch).length) return fullState();   // unknown settings and impossible values stop here

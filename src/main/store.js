@@ -14,6 +14,7 @@ const path = require('path');
 const { DEFAULTS, GUMBALL_COST } = require('../shared/catalog');
 const { cleanSettings } = require('../shared/settings');
 const { normalizeCosmetics } = require('../shared/wardrobe');
+const { NEWS } = require('../shared/whatsnew');
 
 const FILE = () => path.join(app.getPath('userData'), 'buddy-save.json');
 const BAK = () => FILE() + '.bak';
@@ -55,6 +56,7 @@ function load() {
   }
   if (!saved) { try { saved = readSave(BAK()); } catch { saved = null; } }
   state = saved ? deepMerge(DEFAULTS, saved) : JSON.parse(JSON.stringify(DEFAULTS));
+  if (!saved) state.newsSeen = NEWS.id;   // a new user: everything is new, nothing is news
   if (!Array.isArray(state.owned)) state.owned = ['blob'];
   state.cosmetics = normalizeCosmetics(state.cosmetics);   // Wardrobe: the old empty `{}` becomes { owned: [], equipped: {} }; junk and stale ids are dropped
   // guarantee the default character is always owned

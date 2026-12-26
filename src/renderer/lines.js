@@ -939,6 +939,24 @@
     dragon: ["Goal roasted! You were on fire!", "Daily goal done. Into the hoard it goes!", "You did it! Victory puff!"],
   };
 
+  // Said once after an update that brought something new: the card is in the window, and the window never opens by itself.
+  EXTRA.news = {
+    any: ["I have news! Double-click me.", "Something is new here. Double-click me!"],
+    blob: ["I got an update! Double-click me!", "New friends! New stuff! Double-click me!"],
+    ghost: ["Boo! News! Double-click me to see it.", "Something new appeared. Double-click me."],
+    cat: ["There's news, human. Double-click me.", "New things. I sat on them. Double-click."],
+    hero: ["Breaking news, citizen! Double-click me!", "New powers unlocked! Double-click me!"],
+    wizard: ["I foresee... news! Double-click me.", "New magic has arrived. Double-click me."],
+    panda: ["Tea and news! Double-click me.", "I brought news. Double-click me!"],
+    owl: ["Extra lesson: news! Double-click me.", "Hoo wants news? Double-click me."],
+    robot: ["Update installed. No smoke! Double-click me.", "New features found. Double-click me."],
+    capybara: ["There's news. No rush. Double-click me.", "Something new. It's nice. Double-click me."],
+    octopus: ["News in all eight arms! Double-click me!", "So much is new! Double-click me."],
+    fox: ["I dug up some news! Double-click me!", "News! News! News! Double-click me!"],
+    penguin: ["I waddled here with news. Double-click me!", "Fresh news, still cold! Double-click me."],
+    dragon: ["Hot news! Double-click me!", "New treasure! Double-click me to see."],
+  };
+
   // Said a few times after start-up until the Shop & Settings window has been opened once: it never opens by itself.
   EXTRA.shopTip = {
     any: ["Double-click me to open the shop!", "Psst. Double-click me for the shop."],

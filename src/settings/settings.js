@@ -33,6 +33,13 @@
     r.textContent = off ? 'Paused' : '+' + (state.rate || 1).toFixed(1) + ' / sec'; r.classList.toggle('off', off); r.title = off ? 'Idle points are paused in Settings' : '';
   }
 
+  // ---- what's new: after an update, until "Got it" ----
+  function paintNews() {
+    const n = state.news, box = $('#news'); box.hidden = !n; if (!n || box.dataset.id === n.id) return; box.dataset.id = n.id;
+    $('#newsT').textContent = n.title; $('#newsList').innerHTML = n.items.map(([t, d]) => '<li><b>' + esc(t) + '</b><span>' + esc(d) + '</span></li>').join('');
+  }
+  $('#newsOk').addEventListener('click', () => { window.buddy.newsSeen(); $('#news').hidden = true; $('#tabs button.active').focus(); });
+
   // ---- gumball machine ----
   const BALL_COLORS = ['#ff7a90', '#ffd23f', '#53d6ff', '#54e0a0', '#c08bff', '#ff9f4f', '#7ad1ff'];
   function buildDome() {
@@ -310,7 +317,7 @@
 
   // ---- wire state ----
   function paintAll() {
-    paintWallet(); paintBuddies(); paintSettings(); paintAbout();
+    paintWallet(); paintNews(); paintBuddies(); paintSettings(); paintAbout();
     $('#aboutVer').textContent = 'current version ' + (state.appVersion || '-');
     const dv = $('#ctlDev'); if (dv) dv.style.display = state.devTools ? '' : 'none';
   }

@@ -483,8 +483,8 @@ function openSettings() {
   if (store.get().shopSeen !== true) store.set({ shopSeen: true });
   if (settingsWin) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
-    width: 940, height: 680, minWidth: 760, minHeight: 540, title: 'Study Buddy',
-    backgroundColor: '#13131a', show: false,
+    width: 1040, height: 720, minWidth: 760, minHeight: 560, title: 'Study Buddy',
+    backgroundColor: '#0a0e19', show: false,
     icon: path.join(ASSETS, process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
@@ -636,7 +636,7 @@ function showUpdatePopup(version) {
   pendingPopup = null; updatePopupVersion = version;
   if (updatePopupWin && !updatePopupWin.isDestroyed()) { updatePopupWin.showInactive(); return; }
   const wa = screen.getPrimaryDisplay().workArea;
-  const W = 360, H = 150;
+  const W = 360, H = 168;
   updatePopupWin = new BrowserWindow({
     width: W, height: H, x: wa.x + wa.width - W - 18, y: wa.y + wa.height - H - 18,
     frame: false, transparent: true, resizable: false, movable: false, skipTaskbar: true,

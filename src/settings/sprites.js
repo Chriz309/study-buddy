@@ -48,10 +48,10 @@
   // The sprite a buddy really shows on the desktop for its chosen colour: the pixel buddies get a clothes-recoloured copy (same maths as
   // the desktop pet, src/shared/recolor.js); everyone else keeps the plain art (their colour is the CSS filter from tintFor).
   const RC = window.Recolor, rcCache = {};
-  function recoloredSrc(id, colors, cb) {
-    const src = artSrc(id), v = colors && typeof colors[id] === 'number' ? colors[id] : 0;
+  function recoloredSrc(id, colors, cb, other) {   // other: another frame of the same buddy (the reading pose)
+    const src = other || artSrc(id), v = colors && typeof colors[id] === 'number' ? colors[id] : 0;
     if (!src || !RC || !RC.has(id) || !RC.shiftFor(id, v)) return cb(src);
-    const key = id + '@' + v; if (rcCache[key]) return cb(rcCache[key]);
+    const key = id + '@' + v + (other && other !== artSrc(id) ? '@' + other.length : ''); if (rcCache[key]) return cb(rcCache[key]);
     const im = new Image();
     im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height); RC.recolorPixels(d.data, id, v); g.putImageData(d, 0, 0); rcCache[key] = c.toDataURL(); } catch { rcCache[key] = src; } cb(rcCache[key]); };

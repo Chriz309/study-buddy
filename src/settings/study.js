@@ -1,4 +1,4 @@
-/* Study section: pomodoro controls with a progress ring, live countdown, stats and a short explainer. State comes from main
+/* Study section: the countdown, the block as a line from its start to its end, controls, stats and a short explainer. State comes from main
    (study view inside the state push, plus a 'study' tick every second while a block runs); commands go over the bridge
    (studyCmd) and main validates them. All styling lives in settings.css. */
 (function () {
@@ -8,78 +8,85 @@
   let view = null;   // { ...status, stats }
   const li = (a) => a.map(t => '<li>' + esc(t) + '</li>').join('');
   const E = SV.EXPLAINER;
-  const R = 90, C = 2 * Math.PI * R;   // progress ring radius and circumference
   root.innerHTML = `
-    <div class="st-grid">
-      <div class="st-timer card">
-        <div class="st-ring idle" id="stRing">
-          <svg viewBox="0 0 208 208" aria-hidden="true"><circle class="bg" cx="104" cy="104" r="${R}"></circle><circle class="fg" id="stArc" cx="104" cy="104" r="${R}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="0"></circle></svg>
-          <div class="st-mid"><div class="st-phase" id="stPhase">Ready</div><div class="st-clock" id="stClock" role="timer">25:00</div></div>
-        </div>
-        <div class="st-dots" id="stDots"></div>
-        <div class="st-sub" id="stSub"></div>
-        <div class="st-btns">
-          <button class="btn primary" data-c="start" data-p="25/5">Start 25 / 5</button>
-          <button class="btn" data-c="start" data-p="50/10">Start 50 / 10</button>
-        </div>
-        <div class="st-btns">
-          <button class="btn sm" id="stPause" data-c="pause">Pause</button>
-          <button class="btn sm" data-c="skip">Skip</button>
-          <button class="btn sm" data-c="stop">Stop</button>
-        </div>
-        <form class="st-form st-custom" id="stCustom" aria-label="Custom timer" novalidate>
-          <label class="st-lab">Focus (min)<input class="field sm" id="stFocus" type="number" inputmode="numeric" step="5" min="${SV.CUSTOM.focus[0]}" max="${SV.CUSTOM.focus[1]}"></label>
-          <label class="st-lab">Break (min)<input class="field sm" id="stBreak" type="number" inputmode="numeric" step="1" min="${SV.CUSTOM.brk[0]}" max="${SV.CUSTOM.brk[1]}"></label>
-          <button class="btn" type="submit" data-when="start">Start custom</button>
-        </form>
+    <div class="hero">
+      <div class="lead">
+        <p class="over" id="stPhase">Ready</p>
+        <h1 class="big st-clock" id="stClock" role="timer">25:00</h1>
+        <p class="under" id="stSub"></p>
       </div>
-      <div class="card st-stats" id="stStats"></div>
+      <div class="next glass" id="stCard">
+        <div class="st-run" id="stRun">
+          <div class="st-ends"><div><b id="stFromT">Focus</b><span id="stFrom"></span></div><div><b id="stToT">Break</b><span id="stTo"></span></div></div>
+          <div class="track" id="stTrack" aria-hidden="true"><i></i><b></b></div>
+          <div class="st-btns">
+            <div class="st-dots" id="stDots"></div>
+            <button class="btn" data-c="stop">Stop</button>
+            <button class="btn" data-c="skip">Skip</button>
+            <button class="btn" id="stPause" data-c="pause">Pause</button>
+          </div>
+        </div>
+        <div class="st-pick" id="stPick">
+          <div class="st-btns">
+            <button class="btn primary" data-c="start" data-p="25/5">Start 25 / 5</button>
+            <button class="btn" data-c="start" data-p="50/10">Start 50 / 10</button>
+          </div>
+          <form class="st-form st-custom" id="stCustom" aria-label="Custom timer" novalidate>
+            <label class="st-lab">Focus<input class="field" id="stFocus" type="number" inputmode="numeric" step="5" min="${SV.CUSTOM.focus[0]}" max="${SV.CUSTOM.focus[1]}" title="Minutes of focus"></label>
+            <label class="st-lab">Break<input class="field" id="stBreak" type="number" inputmode="numeric" step="1" min="${SV.CUSTOM.brk[0]}" max="${SV.CUSTOM.brk[1]}" title="Minutes of break"></label>
+            <button class="btn" type="submit" data-when="start">Start custom</button>
+          </form>
+        </div>
+        <dl class="facts" id="stFacts"></dl>
+      </div>
+      <button type="button" class="more" data-more="#stTdT">To do, goal and exams<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <!-- to-do list -->
-    <div class="card st-exams st-tasks">
+    <div class="pane st-exams st-tasks">
       <h3 id="stTdT">To do</h3>
       <p class="hint" id="stTdSum"></p>
       <ul id="stTdList" aria-labelledby="stTdT"></ul>
       <form class="st-form" id="stTdForm" aria-label="Add a task" novalidate>
-        <label class="st-lab grow">New task<input class="field sm" id="stTdName" type="text" maxlength="${SV.TASK.name}" autocomplete="off" placeholder="For example: Read chapter 4"></label>
+        <label class="st-lab grow">New task<input class="field" id="stTdName" type="text" maxlength="${SV.TASK.name}" autocomplete="off" placeholder="For example: Read chapter 4"></label>
         <button class="btn" type="submit">Add task</button>
       </form>
       <p class="hint" id="stTdMsg" role="status"></p>
     </div>
     <!-- history and goal -->
     <div class="st-grid">
-      <div class="card st-week"><h3 id="stWeekT">Last 7 days</h3><p class="hint" id="stWeekSum"></p><div class="st-plot" id="stPlot"></div></div>
-      <div class="card st-goal">
+      <div class="pane st-week"><h3 id="stWeekT">Last 7 days</h3><p class="hint" id="stWeekSum"></p><div class="st-plot" id="stPlot"></div></div>
+      <div class="pane st-goal">
         <h3 id="stGoalT">Daily goal</h3>
         <div class="st-goalnum" id="stGoalNum"></div>
         <div class="st-bar" id="stGoalBar" role="progressbar" aria-labelledby="stGoalT" aria-valuemin="0"><i></i></div>
         <p class="hint" id="stGoalMsg"></p>
         <form class="st-form" id="stGoalForm" novalidate>
-          <label class="st-lab">Goal (minutes a day)<input class="field sm" id="stGoal" type="number" inputmode="numeric" step="10" min="${SV.GOAL.range[0]}" max="${SV.GOAL.range[1]}" aria-describedby="stGoalHint"></label>
+          <label class="st-lab">Minutes a day<input class="field" id="stGoal" type="number" inputmode="numeric" step="10" min="${SV.GOAL.range[0]}" max="${SV.GOAL.range[1]}" aria-describedby="stGoalHint"></label>
           <p class="hint" id="stGoalHint">0 turns the goal off.</p>
         </form>
       </div>
     </div>
     <!-- badges -->
-    <div class="card st-badges">
+    <div class="pane st-badges">
       <h3 id="stBdT">Badges</h3>
       <p class="hint" id="stBdSum"></p>
       <ul id="stBdList" aria-labelledby="stBdT"></ul>
     </div>
     <!-- exams -->
-    <div class="card st-exams">
+    <div class="pane st-exams">
       <h3 id="stExT">Exams</h3>
       <p class="hint">From two weeks before, your buddy cheers you on now and then.</p>
       <ul id="stExList" aria-labelledby="stExT"></ul>
       <form class="st-form" id="stExForm" aria-label="Add an exam" novalidate>
-        <label class="st-lab grow">Exam name<input class="field sm" id="stExName" type="text" maxlength="${SV.EXAM.name}" autocomplete="off" spellcheck="false" placeholder="For example: Maths paper 1"></label>
-        <label class="st-lab">Date<input class="field sm" id="stExDate" type="date" max="2100-12-31"></label>
+        <label class="st-lab grow">Exam name<input class="field" id="stExName" type="text" maxlength="${SV.EXAM.name}" autocomplete="off" spellcheck="false" placeholder="For example: Maths paper 1"></label>
+        <label class="st-lab">Date<input class="field" id="stExDate" type="date" max="2100-12-31"></label>
         <button class="btn" type="submit" id="stExSave">Add exam</button>
         <button class="btn" type="button" id="stExCancel" hidden>Cancel</button>
       </form>
       <p class="hint" id="stExMsg" role="status"></p>
     </div>
-    <details class="card st-help">
+    <div class="pane st-stats" id="stStats"></div>
+    <details class="pane st-help">
       <summary><span>${esc(E.title)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="body"><p>${esc(E.intro)}</p><ul>${li(E.rhythm)}</ul>
         <h4>${esc(E.buddyTitle)}</h4><ul>${li(E.buddy)}</ul><h4>${esc(E.tipsTitle)}</h4><ul>${li(E.tips)}</ul><p class="hint">${esc(E.tray)}</p></div>
@@ -93,33 +100,38 @@
     const st = view || { phase: 'idle', remainingMs: 0 }, idle = st.phase === 'idle', c = SV.controls(st), d = SV.dots(st);
     $('#stPhase').textContent = SV.phaseLabel(st) + (st.paused ? ' (paused)' : '');
     $('#stClock').textContent = SV.clock(idle ? 25 * 60000 : st.remainingMs);
-    $('#stClock').classList.toggle('dim', idle || !!st.paused);
-    const frac = idle || !st.totalMs ? 1 : Math.min(1, Math.max(0, st.remainingMs / st.totalMs));
-    $('#stArc').setAttribute('stroke-dashoffset', (C * (1 - frac)).toFixed(2));
-    const ring = $('#stRing'); ring.classList.toggle('idle', idle); ring.classList.toggle('brk', !idle && st.phase !== 'focus');
+    $('#stClock').classList.toggle('dim', !!st.paused);
+    // the block as a line: when it started, when it ends, and how far along it is
+    $('#stRun').hidden = idle; $('#stPick').hidden = !idle;
+    const focus = st.phase === 'focus', total = st.totalMs || 0, at = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }), end = Date.now() + (st.remainingMs || 0), stuck = st.paused || st.waiting;
+    $('#stFromT').textContent = focus ? 'Focus' : 'Break'; $('#stToT').textContent = focus ? 'Break' : 'Focus';
+    $('#stFrom').textContent = Math.round(total / 60000) + ' min'; $('#stTo').textContent = st.waiting ? 'when you are ready' : stuck ? 'when you resume' : 'at ' + at(end);
+    $('#stTrack').style.setProperty('--p', (idle || !total ? 0 : Math.min(100, Math.max(0, (1 - st.remainingMs / total) * 100))).toFixed(2) + '%'); $('#stTrack').classList.toggle('brk', !idle && !focus);
     $('#stDots').innerHTML = d.show ? Array.from({ length: d.of }, (_, i) => '<span class="dot' + (i < d.done ? ' on' : i + 1 === d.current ? ' now' : '') + '"></span>').join('') +
       '<span class="lbl">Block ' + (d.current || Math.min(d.done + 1, d.of)) + ' of ' + d.of + '</span>' : '';
-    $('#stSub').textContent = idle ? 'Pick a rhythm to begin. Your buddy will keep you company.' : st.waiting ? 'Break is over. Start the next block when you are ready.' : st.phase === 'focus' ? (firstTask() ? 'Now: ' + firstTask() : 'Stay with one task. Your buddy is being quiet.') : 'Break time. Stand up, stretch, drink some water.';
+    $('#stSub').textContent = idle ? 'Pick a rhythm to begin.' : st.waiting ? 'Start the next block when you are ready.' : st.phase === 'focus' ? (firstTask() ? 'Now: ' + firstTask() : 'Stay with one task.') : 'Stand up, stretch, drink some water.';
     root.querySelectorAll('[data-c],[data-when]').forEach(b => { b.disabled = !c[b.dataset.when || b.dataset.c]; });
-    const pb = $('#stPause'); pb.dataset.c = c.resume ? 'resume' : 'pause'; pb.textContent = st.waiting ? 'Start next block' : c.resume ? 'Resume' : 'Pause'; pb.classList.toggle('primary', !!st.waiting); pb.disabled = !(c.pause || c.resume);
+    const pb = $('#stPause'); pb.dataset.c = c.resume ? 'resume' : 'pause'; pb.textContent = st.waiting ? 'Start next block' : c.resume ? 'Resume' : 'Pause'; pb.classList.toggle('primary', !!c.resume); pb.disabled = !(c.pause || c.resume);
   }
   function paintStats() {
     const st = view && view.stats; if (!st) return;
     const row = (k, v, cls) => '<div class="st-row"><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>';
     const h = view.history, focus = h ? row('Focus today', SV.dur(h.today)) + row('Last 7 days', SV.dur(h.days.reduce((a, d) => a + d.min, 0))) + row('Best day', SV.dur(h.best || 0)) : '';
+    const fact = (k, v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
+    $('#stFacts').innerHTML = fact('Focus today', h ? SV.dur(h.today) : '0 min') + fact('Daily goal', h && h.goal ? SV.dur(h.goal) : 'Off') + fact('Streak', st.streak + (st.streak === 1 ? ' day' : ' days'));
     $('#stStats').innerHTML = '<h3>Study stats</h3>' + focus + row('Sessions today', st.today) + row('Total sessions', st.total) + row('Daily streak', st.streak + (st.streak === 1 ? ' day' : ' days')) +
-      row('Sparks from studying', (st.sparks || 0).toLocaleString() + ' ⚡', 'gold') + '<p class="hint">Finished focus time pays ' + (st.perMin || 240).toLocaleString() + ' Sparks per minute, 4 times what your buddies earn on their own (feeding not counted).</p>';
+      row('Sparks from studying', (st.sparks || 0).toLocaleString(), 'gold') + '<p class="hint">Finished focus time pays ' + (st.perMin || 240).toLocaleString() + ' Sparks per minute, 4 times what your buddies earn on their own (feeding not counted).</p>';
   }
   // ---- last 7 days and the daily goal ----
-  const fGoal = $('#stGoal'), PLOT = 100;   // px of the tallest bar
+  const fGoal = $('#stGoal'), PLOT = 96;   // px of the tallest bar
   const mins = (n) => n + (n === 1 ? ' minute' : ' minutes');
   function paintHistory() {
     const h = view && view.history; if (!h) return;
     const sum = h.days.reduce((a, d) => a + d.min, 0), top = Math.max(1, h.goal, ...h.days.map(d => d.min)), px = (m) => Math.round(m / top * PLOT);
     $('#stWeekSum').textContent = sum ? mins(sum).replace(/^\d+/, (n) => (+n).toLocaleString()) + ' of focus.' : 'Finish a focus block and it shows up here.';
-    $('#stPlot').innerHTML = (h.goal ? '<div class="goal" style="bottom:' + (px(h.goal) + 24) + 'px" aria-hidden="true"><span>Goal</span></div>' : '') +
+    $('#stPlot').innerHTML = (h.goal ? '<div class="goal" style="bottom:' + (px(h.goal) + 32) + 'px" aria-hidden="true"><span>Goal</span></div>' : '') +
       '<ul aria-labelledby="stWeekT">' + h.days.map(d => { const say = d.label + ': ' + mins(d.min) + (d.hit ? ', goal reached' : '');
-        return '<li title="' + esc(say) + '"' + (d.label === 'Today' ? ' class="now"' : '') + '><span class="vh">' + esc(say) + '</span><span class="v" aria-hidden="true">' + (d.min || '') + '</span>' +
+        return '<li title="' + esc(say) + '"' + (d.label === 'Today' ? ' class="now"' : '') + '><span class="vh">' + esc(say) + '</span><span class="v' + (h.goal && Math.abs(px(d.min) + 12 - px(h.goal)) < 14 ? ' over' : '') + '" aria-hidden="true">' + (d.min || '') + '</span>' +
           '<i style="height:' + (d.min ? Math.max(4, px(d.min)) : 2) + 'px"' + (d.min ? '' : ' class="none"') + '></i><span class="d" aria-hidden="true">' + (d.hit ? TICK : '') + esc(d.label) + '</span></li>'; }).join('') + '</ul>';
     const bar = $('#stGoalBar'), left = h.goal - h.today;
     $('#stGoalNum').innerHTML = '<b>' + h.today + '</b> ' + (h.goal ? 'of ' + mins(h.goal) + ' today' : (h.today === 1 ? 'minute' : 'minutes') + ' today');
@@ -171,7 +183,7 @@
     painters.push(() => {
       const b = view && view.badges, key = JSON.stringify(b || 0); if (!b || key === drawn) return; drawn = key;
       $('#stBdSum').textContent = b.done === b.of ? 'You have all ' + b.of + '. Amazing!' : b.done + ' of ' + b.of + ' earned. Each one pays its Sparks once.';
-      $('#stBdList').innerHTML = b.list.map(x => { const u = x.unit ? ' ' + x.unit : '', pay = x.pay.toLocaleString() + ' ⚡';
+      $('#stBdList').innerHTML = b.list.map(x => { const u = x.unit ? ' ' + x.unit : '', pay = x.pay.toLocaleString() + ' Sparks';
         return '<li class="' + (x.done ? 'got' : '') + '"><span class="bd-ic">' + (ICON[x.kind] || '') + '</span><div class="bd-t"><b>' + esc(x.name) + '</b><span>' + esc(x.text) + '</span>' +
           (x.done ? '<small>' + TICK + 'Earned, +' + pay + '</small>' : '<div class="st-bar" aria-hidden="true"><i style="width:' + Math.round(x.now / x.need * 100) + '%"></i></div><small>' + x.now + ' of ' + x.need + u + ', pays ' + pay + '</small>') + '</div></li>'; }).join('');
     });

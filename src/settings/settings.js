@@ -20,66 +20,59 @@
       tabBtns.forEach(x => { x.classList.remove('active'); x.removeAttribute('aria-current'); });
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); b.setAttribute('aria-current', 'page'); $('#' + b.dataset.tab).classList.add('active');
-      $('main').scrollTop = 0;
+      document.body.dataset.tab = b.dataset.tab; $('main').scrollTop = 0; document.dispatchEvent(new Event('sb:tab'));
     });
+  });
+
+  // the line under the hero: down to what is below it
+  $('main').addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-more]'), to = b && $(b.dataset.more); if (!to) return;
+    const m = $('main'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; m.scrollTo({ top: m.scrollTop + to.getBoundingClientRect().top - 96, behavior: still ? 'auto' : 'smooth' });
   });
 
   // ---- header: Sparks balance ----
   const affordable = (cost) => !!state && (state.infiniteSparks === true || state.sparks >= cost);
   function paintWallet() {
     if (!state) return;
-    $('#sparks').textContent = state.infiniteSparks ? '∞' : fmt(state.sparks);   // dev builds: Sparks never run out
-    const off = !!state.settings.paused, r = $('#rate');
-    r.textContent = off ? 'Paused' : '+' + (state.rate || 1).toFixed(1) + ' / sec'; r.classList.toggle('off', off); r.title = off ? 'Idle points are paused in Settings' : '';
+    const have = state.infiniteSparks ? '∞' : fmt(state.sparks), off = !!state.settings.paused, r = $('#rate');   // dev builds: Sparks never run out
+    setText($('#sparks'), have); setText($('#sparksPill'), have); $('#sparks').classList.toggle('long', have.length > 12);
+    setText(r, off ? 'Paused' : '+' + (state.rate || 1).toFixed(1) + ' a second'); $('#live').classList.toggle('off', off); r.title = off ? 'Idle points are paused in Settings' : '';
   }
 
   // ---- what's new: after an update, until "Got it" ----
   function paintNews() {
-    const n = state.news, box = $('#news'); box.hidden = !n; if (!n || box.dataset.id === n.id) return; box.dataset.id = n.id;
+    const n = state.news, box = $('#news'); if (!n) { closeNews(); return; } if (box.dataset.id === n.id) return; box.dataset.id = n.id;
     $('#newsT').textContent = n.title; $('#newsList').innerHTML = n.items.map(([t, d]) => '<li><b>' + esc(t) + '</b><span>' + esc(d) + '</span></li>').join('');
+    box.hidden = false; $('#app').inert = true; $('#newsOk').focus({ preventScroll: true });
   }
-  $('#newsOk').addEventListener('click', () => { window.buddy.newsSeen(); $('#news').hidden = true; $('#tabs button.active').focus(); });
+  function closeNews() { if ($('#news').hidden) return; $('#news').hidden = true; $('#app').inert = false; }
+  const newsRead = () => { window.buddy.newsSeen(); closeNews(); $('#tabs button.active').focus(); };
+  $('#newsOk').addEventListener('click', newsRead);
+  $('#news').addEventListener('click', (e) => { if (e.target === e.currentTarget) newsRead(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#news').hidden) newsRead(); });
 
   // ---- gumball machine ----
-  const BALL_COLORS = ['#ff7a90', '#ffd23f', '#53d6ff', '#54e0a0', '#c08bff', '#ff9f4f', '#7ad1ff'];
-  function buildDome() {
-    const dome = $('#gmDome'); if (!dome || dome._built) return; dome._built = true;
-    // a little pile of gumballs in the lower half of the dome
-    const spots = [[18, 70], [44, 78], [70, 74], [32, 54], [58, 56], [84, 64], [46, 40], [72, 42], [24, 88], [60, 86], [86, 84], [8, 86]];
-    spots.forEach((p, i) => {
-      const b = document.createElement('span'); b.className = 'ball';
-      b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px';
-      b.style.background = `radial-gradient(circle at 35% 30%, #fff8, ${BALL_COLORS[i % BALL_COLORS.length]} 60%)`;
-      dome.appendChild(b);
-    });
-  }
   function paintGumball() {
-    buildDome();
-    const cost = state.gumballCost || 500, pool = state.gumballPool || [];
-    $('#gmCost').textContent = cost.toLocaleString() + '⚡';
-    const crank = $('#gmCrank'), desc = $('#gmDesc'), res = $('#gmResult');
+    const cost = state.gumballCost || 500, pool = state.gumballPool || [], crank = $('#gmCrank'), res = $('#gmResult');
+    setText($('#gmCost'), pool.length ? fmt(cost) : ''); setText($('#gmTitle'), pool.length ? 'Next friend' : 'Everyone is here');
     crank.hidden = pool.length === 0; paintProgress();
-    if (pool.length === 0) {
-      crank.disabled = true;
-      desc.textContent = 'You’ve adopted every friend available right now, more are on the way!';
-      if (!res.querySelector('.gm-reveal')) { res.textContent = 'Collection complete'; res.classList.add('none'); }
-    } else {
-      crank.disabled = !affordable(cost);
-      desc.textContent = `Crank the handle to adopt a random new buddy you don’t own yet. ${pool.length} still hiding inside.`;
-    }
+    crank.disabled = pool.length === 0 || !affordable(cost);
+    if (pool.length === 0 && !res.querySelector('.gm-reveal')) { res.textContent = ''; res.classList.add('none'); }
+    const st = state.study && state.study.stats, days = (st && st.streak) || 0, have = state.owned.length, total = state.catalog.filter(c => c.implemented).length;
+    setText($('#fCount'), have + (total >= have ? ' of ' + total : '')); setText($('#fStreak'), days + (days === 1 ? ' day' : ' days')); setText($('#fDesk'), (1 + state.desktopIds.length) + (state.desktopIds.length ? ' buddies' : ' buddy'));
   }
   // how far the next crank is, and what that means in focus time (updated every second with the Sparks)
   function paintProgress() {
-    const box = $('#gmProg'), cost = state.gumballCost || 500, open = (state.gumballPool || []).length > 0 && !affordable(cost); box.hidden = !open; if (!open) return;
-    const pct = Math.max(0, Math.min(100, Math.floor(state.sparks / cost * 100))), perMin = (state.study && state.study.stats && state.study.stats.perMin) || 240, track = box.querySelector('.gm-track');
-    track.firstElementChild.style.width = pct + '%'; if (track.getAttribute('aria-valuenow') !== String(pct)) track.setAttribute('aria-valuenow', pct);
-    setText(box.querySelector('small'), window.StudyView.toGo(cost - state.sparks, perMin));
+    const cost = state.gumballCost || 500, pool = state.gumballPool || [], ready = affordable(cost), track = $('#gmTrack'); track.hidden = pool.length === 0;
+    const pct = ready ? 100 : Math.max(0, Math.min(100, Math.floor(state.sparks / cost * 100))), perMin = (state.study && state.study.stats && state.study.stats.perMin) || 240;
+    track.style.setProperty('--p', pct + '%'); if (track.getAttribute('aria-valuenow') !== String(pct)) track.setAttribute('aria-valuenow', pct);
+    setText($('#gmDesc'), pool.length === 0 ? 'You have adopted every friend there is right now. More are on the way.' : ready ? 'Ready. Crank the handle and one of ' + pool.length + ' hidden friends comes out.' : window.StudyView.toGo(cost - state.sparks, perMin));
   }
   let rolling = false;
   function setResult(msg, muted) { const r = $('#gmResult'); r.textContent = msg; r.classList.toggle('none', !!muted); }
   function reveal(r) {
     const res = $('#gmResult'); res.classList.remove('none');
-    res.innerHTML = '<span class="gm-reveal"><span class="gm-spr" data-sprite></span><span>You adopted <b>' + esc(r.name || 'a new buddy') + '</b>! It’s now your main buddy.</span></span>';
+    res.innerHTML = '<span class="gm-reveal"><span class="gm-spr" data-sprite></span><span>You adopted <b>' + esc(r.name || 'a new buddy') + '</b>! </span></span>';
     spriteInto(res.querySelector('[data-sprite]'), r.got, state && state.colors);
   }
   function wireCrank() {
@@ -87,14 +80,14 @@
     crank.addEventListener('click', async () => {
       if (rolling || crank.disabled) return;
       if ((state.gumballPool || []).length === 0) return;
-      if (!affordable(state.gumballCost || 500)) { setResult('Not enough ⚡, keep studying!', true); return; }
+      if (!affordable(state.gumballCost || 500)) { setResult('Not enough Sparks yet.', true); return; }
       rolling = true; $('#gumball').classList.add('spin'); setResult('…', true);
       let r; try { r = await window.buddy.roll(); } catch { r = null; }
       setTimeout(() => {
         $('#gumball').classList.remove('spin'); rolling = false;
         if (r && r.ok) reveal(r);
         else if (r && r.reason === 'complete') setResult('You’ve collected them all!', true);
-        else if (r && r.reason === 'poor') setResult('Not enough ⚡', true);
+        else if (r && r.reason === 'poor') setResult('Not enough Sparks', true);
         else setResult('Something went wrong, try again.', true);
       }, 750);
     });
@@ -110,16 +103,13 @@
   function cardKind(c, owned) { return owned ? 'own' : c.implemented ? 'mys' : 'soon'; }
   function buildCard(c, kind) {
     const el = document.createElement('article');
-    el.className = 'bcard card ' + (kind === 'own' ? '' : kind === 'mys' ? 'mystery' : 'soon');
+    el.className = 'bcard pane ' + (kind === 'own' ? '' : kind === 'mys' ? 'mystery' : 'soon');
     el.dataset.id = c.id; el.dataset.kind = kind;
+    const head = '<div class="b-body"><div class="b-head"><h3 class="b-name"></h3><span class="b-rar"></span></div>';
     if (kind === 'own') {
       el.innerHTML = `
         <div class="b-art"><span data-sprite></span><span class="b-mark">${STAR_SVG}<span>Main buddy</span></span></div>
-        <div class="b-body">
-          <div class="b-head"><h3 class="b-name"></h3><span class="chip b-rar"></span></div>
-          <div class="b-meta"></div>
-          <p class="b-blurb"></p>
-        </div>
+        ${head}<div class="b-meta"></div><p class="b-blurb"></p></div>
         <div class="b-actions">
           <div class="b-btns"><button class="btn sm" data-feed="${c.id}"></button><button class="btn sm" data-use="${c.id}">Set as main</button></div>
           <label class="check"><input type="checkbox" data-desk="${c.id}"><span class="box">${CHECK_SVG}</span><span>On desktop</span><small></small></label>
@@ -129,30 +119,25 @@
     } else {
       el.innerHTML = `
         <div class="b-art"><span class="b-q">${kind === 'mys' ? '?' : '…'}</span></div>
-        <div class="b-body">
-          <div class="b-head"><h3 class="b-name"></h3><span class="chip b-rar"></span></div>
-          <p class="b-blurb"></p>
-        </div>
-        <div class="b-actions"><button class="btn sm block" disabled></button></div>`;
+        ${head}<p class="b-blurb"></p></div>`;
     }
     return el;
   }
   function updateCard(el, c, kind) {
     const rar = rarOf(c), chip = el.querySelector('.b-rar');
-    setText(chip, rar.label); chip.style.color = rar.color; chip.style.background = rar.color + '22';
+    setText(chip, rar.label); chip.style.setProperty('--rar', rar.color);
     if (kind !== 'own') {
       setText(el.querySelector('.b-name'), kind === 'mys' ? '???' : c.name);
-      setText(el.querySelector('.b-blurb'), kind === 'mys' ? 'A mystery friend waiting in the gumball machine.' : c.blurb);
-      setText(el.querySelector('.b-actions .btn'), kind === 'mys' ? 'In the machine' : 'Coming soon');
+      setText(el.querySelector('.b-blurb'), kind === 'mys' ? 'Still hiding in the gumball machine.' : 'Coming soon. ' + c.blurb);
       return;
     }
     const main = state.active === c.id, lvl = (state.levels && state.levels[c.id]) || 0, cost = feedCost(lvl);
     el.classList.toggle('main', main);
     setText(el.querySelector('.b-name'), displayName(c));
-    el.querySelector('.b-meta').innerHTML = `Level <b>${lvl}</b> · <b>+${(0.1 * lvl).toFixed(1)}</b> ⚡/s bonus`;
+    el.querySelector('.b-meta').innerHTML = `Level <b>${lvl}</b>, <b>+${(0.1 * lvl).toFixed(1)}</b> a second`;
     setText(el.querySelector('.b-blurb'), c.blurb);
     const feed = el.querySelector('[data-feed]');
-    if (!feed._flash) { feed.innerHTML = `Feed · <span class="cost">${cost}⚡</span>`; feed.disabled = !affordable(cost); }
+    if (!feed._flash) { feed.innerHTML = `Feed <span class="cost">${fmt(cost)}</span>`; feed.disabled = !affordable(cost); }
     el.querySelector('[data-use]').hidden = main;
     // On desktop: the main buddy is always out; the others are ticked when they are really out. With every place taken the rest cannot be ticked.
     const cb = el.querySelector('[data-desk]'), out = main || state.desktopIds.includes(c.id), full = !out && deskFull();
@@ -179,9 +164,7 @@
       if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
     });
     [...grid.children].forEach(el => { if (!keep.has(el)) el.remove(); });
-    const have = state.owned.length, total = state.catalog.filter(c => c.implemented).length;
     setText($('#deskHint'), deskFull() ? `${state.maxExtras} of ${state.maxExtras} extras are out. Untick one to make room for another.` : `Tick “On desktop” to let a buddy roam beside your main one (${state.desktopIds.length} of ${state.maxExtras} extras out).`);
-    setText($('#collTitle'), 'Your collection · ' + have + (total >= have ? ' of ' + total : ''));
   }
   function flash(btn, msg) {
     btn._flash = true; btn.textContent = msg;
@@ -222,7 +205,7 @@
     return `<div class="row"><div class="txt"><div class="label">${label}</div><div class="sub">${sub}</div></div>
       <div class="ctrl"><label class="switch"><input type="checkbox" data-set="${key}" aria-label="${label}"><span class="slider"></span></label></div></div>`;
   }
-  const group = (title, rows) => `<div class="group"><span class="eyebrow">${title}</span><div class="card rows">${rows}</div></div>`;
+  const group = (title, rows) => `<div class="group"><h3>${title}</h3><div class="pane rows">${rows}</div></div>`;
   function buildSettings() {
     const win = state.platform === 'win32';
     $('#settingsRoot').innerHTML =
@@ -319,7 +302,7 @@
   // ---- wire state ----
   function paintAll() {
     paintWallet(); paintNews(); paintBuddies(); paintSettings(); paintAbout();
-    $('#aboutVer').textContent = 'current version ' + (state.appVersion || '-');
+    $('#aboutVer').textContent = 'Version ' + (state.appVersion || '-');
     const dv = $('#ctlDev'); if (dv) dv.style.display = state.devTools ? '' : 'none';
   }
   // the Sparks tick arrives every second without a state push: keep the crank and the Feed buttons honest
@@ -344,7 +327,7 @@
     if (feedBusy) return true; feedBusy = true;
     try {
       const r = await window.buddy.feed(id);
-      if (r && !r.ok) { const b = document.querySelector('[data-feed="' + id + '"]'); if (b && r.reason === 'poor') flash(b, 'Not enough ⚡'); return false; }
+      if (r && !r.ok) { const b = document.querySelector('[data-feed="' + id + '"]'); if (b && r.reason === 'poor') flash(b, 'Not enough Sparks'); return false; }
       return true;
     } catch { return false; } finally { feedBusy = false; }
   }

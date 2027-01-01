@@ -2,6 +2,7 @@
 (function () {
   const v = new URLSearchParams(location.search).get('v');
   const mac = new URLSearchParams(location.search).get('mac') === '1';
+  if (window.Daylight) document.documentElement.dataset.light = window.Daylight.lightAt(new Date());
   const go = document.getElementById('go');
   if (mac) {
     // macOS: no silent self-install for unsigned apps, offer the download instead

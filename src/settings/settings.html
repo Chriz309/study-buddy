@@ -1,109 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-light="dusk">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; font-src data:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'" />
   <link rel="stylesheet" href="settings.css" />
   <title>Study Buddy</title>
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f3c254" aria-hidden="true"><path d="M13.2 2 4.5 13.6h6.1L9.8 22l8.7-11.7h-6.1z"/></svg></span>
-      <span>Study&nbsp;Buddy</span>
-    </div>
-    <div class="spacer"></div>
-    <div class="pill" title="Your Sparks balance and how fast it grows">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="#f3c254" aria-hidden="true"><path d="M13.2 2 4.5 13.6h6.1L9.8 22l8.7-11.7h-6.1z"/></svg>
-      <span class="bal" id="sparks">0</span><span class="unit">Sparks</span>
-      <span class="sep"></span>
-      <span class="rate" id="rate">+1.0 / sec</span>
-    </div>
-    <div class="hdrctl">
-      <button class="btn sm" id="ctlHide" title="Hide buddy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="ctlHideLabel">Hide</span></button>
-      <button class="btn sm" id="ctlDrive" title="Open the Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Drive</span></button>
-      <button class="btn sm danger" id="ctlQuit" title="Quit Study Buddy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg><span>Quit</span></button>
-      <button class="btn sm dev" id="ctlDev" title="DEV: +500,000 Sparks" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/></svg><span>+500k</span></button>
-    </div>
-  </header>
+<body data-tab="buddies">
+  <!-- the picture behind everything: scene.js -->
+  <div id="scene" aria-hidden="true">
+    <div class="sc-pic"></div>
+    <div class="sc-pic sc-soft"></div>
+    <div class="sc-veil"></div>
+    <div id="sceneBuddy"><div class="sc-shadow"></div><div class="sc-body"></div></div>
+  </div>
 
-  <div class="shell">
-    <nav id="tabs" aria-label="Sections">
-      <button data-tab="buddies" class="active" aria-current="page" title="Buddies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.4-1.8-2.3 1.8-2.3-1.8-2.3 1.8-2.3-1.8z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg><span>Buddies</span></button>
-      <button data-tab="customise" title="Customise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Customise</span></button>
-      <button data-tab="study" title="Study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Study</span></button>
-      <button data-tab="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span>Settings</span></button>
-      <button data-tab="about" title="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg><span>About</span></button>
+  <div class="app" id="app">
+    <nav id="tabs" class="glass" aria-label="Sections">
+      <button data-tab="buddies" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.4-1.8-2.3 1.8-2.3-1.8-2.3 1.8-2.3-1.8z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg><span>Buddies</span></button>
+      <button data-tab="customise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg><span>Customise</span></button>
+      <button data-tab="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Study</span></button>
+      <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span>Settings</span></button>
+      <button data-tab="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg><span>About</span></button>
     </nav>
+
+    <header class="topbar">
+      <div class="pill glass" id="wallet" title="Your Sparks and how fast they grow">
+        <i class="live" id="live"></i>
+        <span class="bal"><span id="sparksPill">0</span> Sparks</span>
+        <span class="rate" id="rate">+1.0 a second</span>
+      </div>
+      <div class="hdrctl">
+        <button class="btn dev" id="ctlDev" title="DEV: +500,000 Sparks" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/></svg><span>+500k</span></button>
+        <button class="btn" id="ctlDrive" title="Open the past-paper Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Drive</span></button>
+        <button class="btn" id="ctlHide" title="Hide buddy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="ctlHideLabel">Hide</span></button>
+        <button class="btn round danger" id="ctlQuit" title="Quit Study Buddy" aria-label="Quit Study Buddy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+      </div>
+    </header>
 
     <main>
       <section id="buddies" class="tab active">
-        <div class="news card" id="news" role="region" aria-labelledby="newsT" hidden>
-          <h3 id="newsT"></h3>
-          <ul id="newsList"></ul>
-          <button type="button" class="btn primary" id="newsOk">Got it</button>
-        </div>
-        <div class="pagehead">
-          <h2>Buddies</h2>
-          <p>Your buddy earns Sparks on its own while it roams, even when this window is closed. Collect more friends and feed them to earn faster.</p>
-        </div>
-
-        <div class="gumball card" id="gumball">
-          <div class="gm-machine">
-            <div class="gm-dome" id="gmDome"></div>
-            <div class="gm-base"><span class="gm-knob"></span><span class="gm-slot"></span></div>
+        <div class="hero">
+          <div class="lead">
+            <p class="over" id="heroOver">Your Sparks</p>
+            <h1 class="big" id="sparks">0</h1>
           </div>
-          <div class="gm-info">
-            <h3>Gumball machine</h3>
-            <p id="gmDesc">Crank the handle to adopt a random new buddy you don’t own yet.</p>
-            <button class="btn primary lg" id="gmCrank">Crank · <span class="cost" id="gmCost">500⚡</span></button>
-            <div class="gm-prog" id="gmProg" hidden><div class="gm-track" role="progressbar" aria-label="Sparks for the next crank" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small></div>
-            <div class="gm-result none" id="gmResult"></div>
+          <div class="next glass" id="nextCard">
+            <div class="next-top" id="gumball">
+              <img class="gm" id="gmPic" src="../../assets/scene/gumball.webp" alt="" />
+              <div class="gm-info">
+                <div class="next-head"><h2 id="gmTitle">Next friend</h2><span class="price" id="gmCost">500</span></div>
+                <div class="track" id="gmTrack" role="progressbar" aria-label="Sparks for the next crank" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div>
+                <div class="next-foot">
+                  <p><span id="gmDesc"></span> <span class="gm-result none" id="gmResult" role="status"></span></p>
+                  <button class="btn primary" id="gmCrank">Crank the machine</button>
+                </div>
+              </div>
+            </div>
+            <dl class="facts" id="facts">
+              <div><dt>Collection</dt><dd id="fCount"></dd></div>
+              <div><dt>Study streak</dt><dd id="fStreak"></dd></div>
+              <div><dt>On the desktop</dt><dd id="fDesk"></dd></div>
+            </dl>
           </div>
+          <button type="button" class="more" data-more="#collTitle">Your collection<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
 
         <div class="sechead">
-          <h3 id="collTitle">Your collection</h3>
-          <p class="hint" id="deskHint">Tick “On desktop” to let a buddy roam beside your main one (up to 4 extras).</p>
+          <h2 id="collTitle">Your collection</h2>
+          <p class="hint" id="deskHint"></p>
         </div>
         <div id="buddyGrid"></div>
       </section>
 
       <section id="customise" class="tab">
-        <div class="pagehead">
-          <h2>Customise</h2>
-          <p>Pick a buddy, give it a name, a colour and a little outfit. Outfits show up on the desktop in every pose.</p>
-        </div>
         <div id="wardrobeRoot"></div>
       </section>
 
       <section id="study" class="tab">
-        <div class="pagehead">
-          <h2>Study</h2>
-          <p>Short, focused blocks with real breaks. Your buddy keeps you company and pays you Sparks for every minute you finish.</p>
-        </div>
         <div id="studyRoot"></div>
       </section>
 
       <section id="settings" class="tab">
-        <div class="pagehead">
+        <div class="sechead first">
           <h2>Settings</h2>
-          <p>Tune how your buddy behaves. Changes apply straight away.</p>
+          <p class="hint">Changes apply straight away.</p>
         </div>
         <div id="settingsRoot"></div>
       </section>
 
       <section id="about" class="tab">
-        <div class="about card">
-          <div class="aboutLogo"><svg width="30" height="30" viewBox="0 0 24 24" fill="#f3c254" aria-hidden="true"><path d="M13.2 2 4.5 13.6h6.1L9.8 22l8.7-11.7h-6.1z"/></svg></div>
-          <h1>Study Buddy</h1>
+        <div class="about glass">
+          <h2>Study Buddy</h2>
           <p class="ver" id="aboutVer">version</p>
           <p>A little desktop companion that lives on your screen while you study.</p>
-          <p class="credit">
-            Built for, and with, <strong>Christopher&nbsp;Blair&nbsp;Hook</strong>,<br/>
-            alongside the <strong>“Study time with Chris”</strong> past-paper drive for NWU students.
-          </p>
+          <p class="credit">Built for, and with, <strong>Christopher&nbsp;Blair&nbsp;Hook</strong>, alongside the <strong>“Study time with Chris”</strong> past-paper drive for NWU students.</p>
           <div class="contact">
             <span>Say hi or report a bug</span>
             <button type="button" class="mail" id="mail">christopherblairhook@gmail.com</button>
@@ -112,15 +104,25 @@
           <div class="updates">
             <button class="btn" id="checkUpdate">Check for updates</button>
             <button class="btn primary" id="installUpdate" style="display:none">Restart &amp; update now</button>
-            <span id="updateStatus"></span>
+            <span id="updateStatus" role="status"></span>
           </div>
-          <p class="fineprint">Earned Sparks, unlocks and settings are saved locally on this computer.</p>
+          <p class="hint">Earned Sparks, unlocks and settings are saved locally on this computer.</p>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- what's new: once after an update, over everything, until it is closed -->
+  <div class="newswrap" id="news" hidden>
+    <div class="news glass" role="dialog" aria-modal="true" aria-labelledby="newsT">
+      <h2 id="newsT"></h2>
+      <ul id="newsList"></ul>
+      <button type="button" class="btn primary" id="newsOk">Got it</button>
+    </div>
+  </div>
+
   <script src="../shared/recolor.js"></script>
+  <script src="../shared/daylight.js"></script>
   <script src="sprites.js"></script>
   <script src="../shared/studyview.js"></script>
   <script src="settings.js"></script>
@@ -128,5 +130,6 @@
   <script src="../renderer/cosmetics.js"></script>
   <script src="wardrobe.js"></script>
   <script src="study.js"></script>
+  <script src="scene.js"></script>
 </body>
 </html>

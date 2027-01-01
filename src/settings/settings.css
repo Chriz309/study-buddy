@@ -28,7 +28,7 @@
   --text:#10172a; --dim:#35405a; --mute:#435070;
   --glass:rgba(255,255,255,.56); --pane:rgba(255,255,255,.72); --panel:rgba(255,255,255,.74); --solid:#f3f6fb;
   --faint:rgba(16,23,42,.04); --fill:rgba(16,23,42,.08); --fill2:rgba(16,23,42,.14); --line:rgba(16,23,42,.12); --edge:rgba(255,255,255,.72);
-  --gold:#f2b632; --gold-text:#6b4000; --cool:#0c559f; --good:#0a6642; --bad:#a61b35;
+  --gold:#f2b632; --gold-text:#6b4000; --cool:#084684; --good:#0a6642; --bad:#a61b35;
   --veil:linear-gradient(100deg,rgba(255,255,255,.44),rgba(255,255,255,.14) 46%,rgba(255,255,255,0) 70%); --deep:rgba(232,239,248,.52);
   --top:#e6ecf5; --shade:rgba(60,36,20,.42); --drop:0 24px 48px -24px rgba(24,38,72,.36); --scheme:light;
 }
@@ -57,7 +57,7 @@ h3{font-size:var(--t-body);line-height:24px}
 
 /* ---- the picture ---- */
 #scene,#scene>.sc-pic,#scene>.sc-veil{position:fixed;inset:0;overflow:hidden}
-.sc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 62%;opacity:0;transition:opacity 1.6s ease}
+.sc-pic img{position:absolute;left:0;top:calc(-1*var(--lift,0px));width:100%;height:calc(100% + var(--lift,0px));object-fit:cover;object-position:70% 62%;opacity:0;transition:opacity 1.6s ease}
 .sc-pic img.in{opacity:1}
 .sc-soft{opacity:0;transition:opacity 320ms var(--ease);filter:blur(24px);transform:scale(1.08)}
 .sc-veil{background:var(--veil)}
@@ -96,15 +96,15 @@ h3{font-size:var(--t-body);line-height:24px}
 .topbar{grid-area:1/2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px 0 16px;min-width:0;z-index:2;pointer-events:none}
 .topbar>*{pointer-events:auto}
 /* lists slide under the top bar and fade out there */
-.topbar::before{content:"";position:fixed;left:0;right:0;top:0;height:96px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t);background:linear-gradient(var(--top) 40%,transparent)}
+.topbar::before{content:"";position:fixed;left:0;right:0;top:0;height:96px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t);background:linear-gradient(var(--top) 58%,transparent)}
 .scrolled .topbar::before{opacity:1}
 .pill{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:24px;font-size:var(--t-small);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0}
 .pill .live{width:8px;height:8px;border-radius:50%;background:var(--good)}
 .pill .live.off{background:var(--mute)}
 .pill .bal{font-weight:600}
 .pill .rate{color:var(--dim)}
-[data-tab=buddies] .pill .bal{display:none}              /* there the balance is the big number */
-[data-tab=buddies] .pill .rate{color:var(--text)}
+[data-tab=buddies]:not(.scrolled) .pill .bal{display:none}              /* there the balance is the big number, until it is scrolled away */
+[data-tab=buddies]:not(.scrolled) .pill .rate{color:var(--text)}
 .hdrctl{display:flex;gap:8px}
 main{grid-area:1/2/3/3;overflow:hidden auto;scrollbar-gutter:stable;padding:72px 8px 0 16px;min-width:0}
 .tab{display:none;max-width:1408px;padding-bottom:32px}
@@ -251,7 +251,7 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
 .wr-item{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px;border-radius:var(--r);background:var(--faint)}
 .wr-item.worn{box-shadow:inset 0 0 0 2px var(--gold)}
 .wr-item .pic{height:48px;display:flex;align-items:center;margin-bottom:8px}
-.wr-item .pic img{image-rendering:pixelated;height:48px;max-width:96px;object-fit:contain}
+.wr-item .pic img{filter:drop-shadow(0 0 1px var(--mute));image-rendering:pixelated;height:48px;max-width:96px;object-fit:contain}
 .wr-item b{font-size:var(--t-small)}
 .wr-item .have{font-size:var(--t-small);color:var(--dim)}
 .wr-item .btn{width:100%;margin-top:auto}
@@ -360,13 +360,14 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.2)}
   .st-grid{grid-template-columns:1fr}
   .lead .under{max-width:216px}
   .pill .rate{display:none}
-  [data-tab=buddies] .pill .rate{display:block}
+  [data-tab=buddies]:not(.scrolled) .pill .rate{display:block}
   input[type=range]{width:136px}
 }
 @media (max-height:640px){
   .hero{gap:8px}
   .more{margin:0 0 8px}
   .lead{padding-top:0}
+  .lead .under{width:fit-content;margin-left:-8px;padding:0 8px;border-radius:8px;background:var(--panel)}
   .next{padding:16px 24px}
 }
 @media (prefers-reduced-motion:reduce){

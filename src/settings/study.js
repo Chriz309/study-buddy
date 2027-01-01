@@ -102,7 +102,9 @@
     $('#stClock').textContent = SV.clock(idle ? 25 * 60000 : st.remainingMs);
     $('#stClock').classList.toggle('dim', !!st.paused);
     // the block as a line: when it started, when it ends, and how far along it is
+    const had = document.activeElement, gone = idle ? $('#stRun') : $('#stPick'), move = !gone.hidden && gone.contains(had);
     $('#stRun').hidden = idle; $('#stPick').hidden = !idle;
+    if (move) setTimeout(() => (idle ? root.querySelector('[data-p="25/5"]') : $('#stPause')).focus({ preventScroll: true }), 0);   // the buttons change places: keep the keyboard here
     const focus = st.phase === 'focus', total = st.totalMs || 0, at = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }), end = Date.now() + (st.remainingMs || 0), stuck = st.paused || st.waiting;
     $('#stFromT').textContent = focus ? 'Focus' : 'Break'; $('#stToT').textContent = focus ? 'Break' : 'Focus';
     $('#stFrom').textContent = Math.round(total / 60000) + ' min'; $('#stTo').textContent = st.waiting ? 'when you are ready' : stuck ? 'when you resume' : 'at ' + at(end);

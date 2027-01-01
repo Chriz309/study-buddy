@@ -31,12 +31,21 @@
   const DESK = [.55, .68];                                         // the strip of the picture where feet look right (the far edge of the desk is at .52)
   const tab = () => body.dataset.tab || 'buddies';
   function place() {
-    const w = innerWidth, h = innerHeight, k = Math.max(w / PW, h / PH), ox = (w - PW * k) * POS_X, oy = (h - PH * k) * POS_Y;
+    const w = innerWidth, h = innerHeight; let k, ox, oy;
     const card = tab() === 'buddies' ? $('#nextCard') : tab() === 'study' ? $('#stCard') : null;
     let y = h * .66; if (card) y = card.getBoundingClientRect().top + main.scrollTop - 16;   // just behind the glass
+    // a low window: the picture moves up until there is desk to stand on above the card
+    for (let lift = 0; lift <= 160; lift += 8) {
+      k = Math.max(w / PW, (h + lift) / PH); ox = (w - PW * k) * POS_X; oy = (h + lift - PH * k) * POS_Y - lift;
+      if (oy + DESK[0] * PH * k <= y || lift === 160) { scene.style.setProperty('--lift', lift + 'px'); break; }
+    }
     y = Math.max(oy + DESK[0] * PH * k, Math.min(oy + DESK[1] * PH * k, y));
     const size = Math.round(Math.max(112, Math.min(264, h * .29, w * .17))), panel = tab() === 'customise' && $('.cz-panel'), about = tab() === 'about' && $('.about');
-    let x = ox + SPOT[tab()] * PW * k; if (panel) x = (120 + panel.getBoundingClientRect().left) / 2; else if (about) x = Math.max(x, about.getBoundingClientRect().right + size * .6); else if (w < 880) x += 24;
+    let x = ox + SPOT[tab()] * PW * k; if (panel) { const p = panel.getBoundingClientRect(); x = (120 + p.left) / 2; y = Math.max(y, p.top + main.scrollTop + size); }   // below the row of buddies, however many there are
+    else if (about) x = Math.max(x, about.getBoundingClientRect().right + size * .6); else if (w < 880) x += 24;
+    // never behind the big number: a low window leaves no room under it
+    const big = card && $(tab() === 'buddies' ? '#sparks' : '#stClock'), ink = document.createRange();
+    if (big) { ink.selectNodeContents(big); const b = ink.getBoundingClientRect(); if (y - size < b.bottom + main.scrollTop) x = Math.min(w - size * .6 - 24, Math.max(x, b.right + size * .56)); }
     stage.style.left = Math.round(x) + 'px'; stage.style.top = Math.round(y) + 'px';
     if (stage._size !== size) { stage._size = size; draw(); }
   }

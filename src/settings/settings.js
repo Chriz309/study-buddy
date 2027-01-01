@@ -66,13 +66,13 @@
     const cost = state.gumballCost || 500, pool = state.gumballPool || [], ready = affordable(cost), track = $('#gmTrack'); track.hidden = pool.length === 0;
     const pct = ready ? 100 : Math.max(0, Math.min(100, Math.floor(state.sparks / cost * 100))), perMin = (state.study && state.study.stats && state.study.stats.perMin) || 240;
     track.style.setProperty('--p', pct + '%'); if (track.getAttribute('aria-valuenow') !== String(pct)) track.setAttribute('aria-valuenow', pct);
-    setText($('#gmDesc'), pool.length === 0 ? 'You have adopted every friend there is right now. More are on the way.' : ready ? 'Ready. Crank the handle and one of ' + pool.length + ' hidden friends comes out.' : window.StudyView.toGo(cost - state.sparks, perMin));
+    setText($('#gmDesc'), pool.length === 0 ? 'You have adopted every friend there is right now. More are on the way.' : ready ? 'Ready. Crank the handle and ' + (pool.length === 1 ? 'the last hidden friend' : 'one of ' + pool.length + ' hidden friends') + ' comes out.' : window.StudyView.toGo(cost - state.sparks, perMin));
   }
   let rolling = false;
   function setResult(msg, muted) { const r = $('#gmResult'); r.textContent = msg; r.classList.toggle('none', !!muted); }
   function reveal(r) {
     const res = $('#gmResult'); res.classList.remove('none');
-    res.innerHTML = '<span class="gm-reveal"><span class="gm-spr" data-sprite></span><span>You adopted <b>' + esc(r.name || 'a new buddy') + '</b>! </span></span>';
+    res.innerHTML = '<span class="gm-reveal"><span class="gm-spr" data-sprite></span><span>You adopted <b>' + esc(r.name || 'a new buddy') + '</b>! It is your main buddy now.</span></span>';
     spriteInto(res.querySelector('[data-sprite]'), r.got, state && state.colors);
   }
   function wireCrank() {

@@ -135,7 +135,7 @@
     el.classList.toggle('main', main);
     setText(el.querySelector('.b-name'), displayName(c));
     el.querySelector('.b-meta').innerHTML = `Level <b>${lvl}</b>, <b>+${(0.1 * lvl).toFixed(1)}</b> a second`;
-    setText(el.querySelector('.b-blurb'), c.blurb);
+    setText(el.querySelector('.b-blurb'), state.platform === 'win32' ? c.blurb : c.blurb.replace(' along your taskbar', ''));   // that trick needs the Windows taskbar
     const feed = el.querySelector('[data-feed]');
     if (!feed._flash) { feed.innerHTML = `Feed <span class="cost">${fmt(cost)}</span>`; feed.disabled = !affordable(cost); }
     el.querySelector('[data-use]').hidden = main;
@@ -216,7 +216,7 @@
         rowSelect('Size', 'How big it appears on screen.', 'size', sizeOpts(state.settings.size)) +
         rowToggle('Stay in one spot', 'Naughty corner: it stops roaming and just idles, hops and reacts where it stands.', 'stayPut') +
         rowToggle('Reduce motion', 'Calmer, minimal animation.', 'reduceMotion')) +
-      group('Antics and desktop mischief',
+      group(win ? 'Antics and desktop mischief' : 'Antics',
         rowToggle('Special antics', 'Every buddy has its own stunts, like Pib chasing a butterfly or Captain Cram flying a patrol. They happen more often the higher Mischief is, and never in fullscreen.', 'antics') +
         (win ? rowToggle('Desktop mischief', 'Now and then your buddy appears to play with your taskbar, icons and windows. It is only a drawn illusion on top: nothing is ever moved, clicked or typed, and it stops the moment you come near. Windows only.', 'deskMischief') +
                rowSelect('Mischief frequency', 'How often the desktop pranks happen.', 'deskMischiefFreq', [['rare', 'Rare'], ['normal', 'Normal'], ['chaos', 'Chaos']]) : '')) +

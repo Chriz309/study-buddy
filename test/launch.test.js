@@ -21,6 +21,7 @@ test('a second launch during start-up shows the buddy only; later it is the user
 
 test('macOS: the activate event of the launch itself is ignored, a later Dock click opens the window', () => {
   assert.equal(launch.activateOpensWindow(500), false);
+  assert.equal(launch.activateOpensWindow(4000), false); assert.equal(launch.activateOpensWindow(8000), true, 'a Dock click soon after the start');
   assert.equal(launch.activateOpensWindow(60000), true);
 });
 

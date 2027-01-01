@@ -102,6 +102,10 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
+      # the same gate as the Windows build
+      - name: Run tests
+        run: npm test
+
       - name: Build & publish release (main)
         if: github.ref == 'refs/heads/main'
         env:

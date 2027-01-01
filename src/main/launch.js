@@ -17,8 +17,10 @@ function onSecondLaunch(argv, uptimeMs) {
   if (isBackgroundLaunch(argv)) return 'ignore';
   return uptimeMs < STARTUP_QUIET_MS ? 'buddy' : 'window';
 }
-// macOS raises "activate" for the launch itself as well as for a click on the Dock icon.
-const activateOpensWindow = (uptimeMs) => uptimeMs >= STARTUP_QUIET_MS;
+// macOS raises "activate" for the launch itself (within the first moments) as well as for a click on the Dock icon. There is no second copy at
+// login there, so the quiet time is short: someone who starts the app and clicks its icon again wants the window.
+const MAC_QUIET_MS = 5000;
+const activateOpensWindow = (uptimeMs) => uptimeMs >= MAC_QUIET_MS;
 
 // Start on login may have been switched off in Task Manager. Windows keeps that apart from the entry itself, and re-registering the
 // entry (done on every start) would silently switch it back on. items = getLoginItemSettings().launchItems. true = register as enabled.

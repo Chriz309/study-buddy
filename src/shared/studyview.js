@@ -77,8 +77,9 @@
       'Stand up, stretch and drink water on your breaks.',
     ],
     tray: 'The tray menu has the same controls: right-click the buddy icon and open Study timer.',
+    trayMac: 'The menu bar has the same controls: click the buddy icon at the top of the screen and open Study timer.',
   };
-  const allText = () => [EXPLAINER.title, EXPLAINER.intro, ...EXPLAINER.rhythm, EXPLAINER.buddyTitle, ...EXPLAINER.buddy, EXPLAINER.tipsTitle, ...EXPLAINER.tips, EXPLAINER.tray];
+  const allText = () => [EXPLAINER.title, EXPLAINER.intro, ...EXPLAINER.rhythm, EXPLAINER.buddyTitle, ...EXPLAINER.buddy, EXPLAINER.tipsTitle, ...EXPLAINER.tips, EXPLAINER.tray, EXPLAINER.trayMac];
   Object.assign(api, { PRESET_KEYS, ACTIONS, clock, phaseLabel, dots, controls, clampNumber, parseCommand, EXPLAINER, allText });
 
   // ---- exams: { id, name, date: 'YYYY-MM-DD' }; the list itself is kept by src/main/exams.js ----

@@ -89,7 +89,7 @@
     <details class="pane st-help">
       <summary><span>${esc(E.title)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="body"><p>${esc(E.intro)}</p><ul>${li(E.rhythm)}</ul>
-        <h4>${esc(E.buddyTitle)}</h4><ul>${li(E.buddy)}</ul><h4>${esc(E.tipsTitle)}</h4><ul>${li(E.tips)}</ul><p class="hint">${esc(E.tray)}</p></div>
+        <h4>${esc(E.buddyTitle)}</h4><ul>${li(E.buddy)}</ul><h4>${esc(E.tipsTitle)}</h4><ul>${li(E.tips)}</ul><p class="hint">${esc(/^Mac/.test(navigator.platform) ? E.trayMac : E.tray)}</p></div>
     </details>`;
   const $ = (s) => root.querySelector(s);
 
